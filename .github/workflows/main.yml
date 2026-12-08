@@ -30,8 +30,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK Licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses || true
 
       - name: Install dependencies & prepare www/
         run: |
@@ -96,7 +98,8 @@ jobs:
             -keypass "$KEY_PASS" \
             release_output/BioHelix-v1.0.0-SIGNED.aab "$ALIAS_NAME"
 
-          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BUILD_TOOLS=$(ls -d "$SDK_DIR/build-tools/"* | sort -V | tail -n 1)
           "$BUILD_TOOLS/zipalign" -v -p 4 \
             android/app/build/outputs/apk/release/app-release-unsigned.apk \
             release_output/app-aligned.apk
@@ -117,4 +120,3 @@ jobs:
         with:
           name: BioHelix-v1.0.0-Signed-Release
           path: release_output/*
-          
