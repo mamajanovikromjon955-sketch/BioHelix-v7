@@ -1,0 +1,1399 @@
+// ============================================================================
+// BIOHELIX V8.0 — CHUQURLASHTIRILGAN GENETIKA MODULI (genetics.js)
+// 1. Universal Pennet katagi (1, 2, 3 belgili 8x8, Jinsiy X/Y, Avlod N, Filtr)
+// 2. Birikkan irsiylanish / Krossingover (2/3 gen, Sis/Trans, 6 ko'rsatkich)
+// 3. Qon guruhlari AB0 + Rh (Ota-ona -> Farzand va Teskari qidiruv)
+// 4. Epistaz, Komplementarlik va Polimeriya (8 ta shablon + rangli 4x4 jadval)
+// 5. Xardi-Vaynberg qonuni (3 bosqichli kiritish + to'liq tahlil jadvali)
+// 100% UZ / EN / RU sinxron (i18n.js -> t() funksiyasi bilan)
+// ============================================================================
+
+(function () {
+  'use strict';
+
+  function tr(key, lang) {
+    if (typeof window !== 'undefined' && typeof window.t === 'function') {
+      return window.t(key, lang);
+    }
+    return key;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatSuper(geno) {
+    return escapeHtml(geno).replace(/\^([A-Za-z0-9+\-]+)/g, '<sup>$1</sup>');
+  }
+
+  // Normalize superscripts like XᴴXʰ -> X^HX^h for internal parsing, and restore for display
+  const SUPER_TO_CARET = {
+    'ᴴ': '^H', 'ʰ': '^h', 'ᴰ': '^D', 'ᵈ': '^d',
+    'ᴬ': '^A', 'ᴮ': '^B', '⁺': '^+', '⁻': '^-'
+  };
+  const CARET_TO_SUPER = {
+    '^H': 'ᴴ', '^h': 'ʰ', '^D': 'ᴰ', '^d': 'ᵈ',
+    '^A': 'ᴬ', '^B': 'ᴮ', '^+': '⁺', '^-': '⁻'
+  };
+
+  function normalizeGenotypeInput(raw) {
+    let s = (raw || '').trim().replace(/\s+/g, '');
+    Object.keys(SUPER_TO_CARET).forEach(ch => {
+      s = s.split(ch).join(SUPER_TO_CARET[ch]);
+    });
+    return s;
+  }
+
+  function prettifyGenotype(internal) {
+    let s = internal;
+    Object.keys(CARET_TO_SUPER).forEach(k => {
+      s = s.split(k).join(CARET_TO_SUPER[k]);
+    });
+    return s;
+  }
+
+  // Parse autosomal (Aa, AaBb, AaBbCc) or sex-linked (X^HX^h, X^hY, X^HX^hAa) genotypes into allele pairs
+  function parseGenotypeLoci(rawInput) {
+    const s = normalizeGenotypeInput(rawInput);
+    if (!s) return [];
+
+    const tokens = [];
+    let i = 0;
+    while (i < s.length) {
+      if ((s[i] === 'X' || s[i] === 'Y') && i + 1 < s.length && s[i + 1] === '^') {
+        let tok = s[i] + '^';
+        i += 2;
+        while (i < s.length && /[A-Za-z0-9+\-]/.test(s[i])) {
+          tok += s[i];
+          i++;
+        }
+        tokens.push(tok);
+      } else if (s[i] === 'Y') {
+        tokens.push('Y');
+        i++;
+      } else if (/[A-Za-z]/.test(s[i])) {
+        let tok = s[i];
+        i++;
+        if (i < s.length && s[i] === '^') {
+          tok += '^';
+          i++;
+          while (i < s.length && /[A-Za-z0-9+\-]/.test(s[i])) {
+            tok += s[i];
+            i++;
+          }
+        }
+        tokens.push(tok);
+      } else {
+        i++;
+      }
+    }
+
+    const loci = [];
+    for (let j = 0; j + 1 < tokens.length; j += 2) {
+      loci.push([tokens[j], tokens[j + 1]]);
+    }
+    return loci;
+  }
+
+  function generateGametesFromLoci(loci) {
+    if (!loci || loci.length === 0) return [];
+    let results = [''];
+    for (let i = 0; i < loci.length; i++) {
+      const [a1, a2] = loci[i];
+      const next = [];
+      for (const prefix of results) {
+        next.push(prefix + a1);
+        next.push(prefix + a2);
+      }
+      results = next;
+    }
+    // Unique gametes while preserving biological order
+    const seen = new Set();
+    const unique = [];
+    for (const g of results) {
+      if (!seen.has(g)) {
+        seen.add(g);
+        unique.push(g);
+      }
+    }
+    return unique;
+  }
+
+  function splitGameteTokens(gamete) {
+    const tokens = [];
+    let i = 0;
+    while (i < gamete.length) {
+      if ((gamete[i] === 'X' || gamete[i] === 'Y') && i + 1 < gamete.length && gamete[i + 1] === '^') {
+        let tok = gamete[i] + '^';
+        i += 2;
+        while (i < gamete.length && /[A-Za-z0-9+\-]/.test(gamete[i])) {
+          tok += gamete[i];
+          i++;
+        }
+        tokens.push(tok);
+      } else if (gamete[i] === 'Y') {
+        tokens.push('Y');
+        i++;
+      } else {
+        let tok = gamete[i];
+        i++;
+        if (i < gamete.length && gamete[i] === '^') {
+          tok += '^';
+          i++;
+          while (i < gamete.length && /[A-Za-z0-9+\-]/.test(gamete[i])) {
+            tok += gamete[i];
+            i++;
+          }
+        }
+        tokens.push(tok);
+      }
+    }
+    return tokens;
+  }
+
+  function combineTwoGametes(gF, gM) {
+    const tF = splitGameteTokens(gF);
+    const tM = splitGameteTokens(gM);
+    const len = Math.min(tF.length, tM.length);
+    let child = '';
+    for (let i = 0; i < len; i++) {
+      const a = tF[i];
+      const b = tM[i];
+      // Canonical ordering: X before Y; dominant uppercase before recessive lowercase
+      if (a === 'Y' && b.startsWith('X')) {
+        child += b + a;
+      } else if (b === 'Y' && a.startsWith('X')) {
+        child += a + b;
+      } else if (a.startsWith('X^') && b.startsWith('X^')) {
+        const supA = a.slice(2);
+        const supB = b.slice(2);
+        if (supA === supA.toLowerCase() && supB === supB.toUpperCase() && supA !== supB) {
+          child += b + a;
+        } else {
+          child += a + b;
+        }
+      } else {
+        const isAUpper = a[0] === a[0].toUpperCase() && a[0] !== a[0].toLowerCase();
+        const isBUpper = b[0] === b[0].toUpperCase() && b[0] !== b[0].toLowerCase();
+        if (!isAUpper && isBUpper) {
+          child += b + a;
+        } else {
+          child += a + b;
+        }
+      }
+    }
+    return child;
+  }
+
+  function getPhenotypeLabel(internalGeno, lang) {
+    const tokens = splitGameteTokens(internalGeno);
+    const parts = [];
+    for (let i = 0; i + 1 < tokens.length; i += 2) {
+      const a = tokens[i];
+      const b = tokens[i + 1];
+      if (a.startsWith('X') || b.startsWith('X') || a === 'Y' || b === 'Y') {
+        const isMale = (a === 'Y' || b === 'Y');
+        const sexStr = isMale ? (lang === 'ru' ? '♂' : (lang === 'en' ? '♂' : '♂')) : '♀';
+        const hasDom = (a.includes('^') && a.split('^')[1] === a.split('^')[1].toUpperCase()) ||
+                       (b.includes('^') && b.split('^')[1] === b.split('^')[1].toUpperCase());
+        const domAllele = a.includes('^') ? a.split('^')[1].toUpperCase() : (b.includes('^') ? b.split('^')[1].toUpperCase() : 'H');
+        parts.push(hasDom ? `${sexStr} ${domAllele}_` : `${sexStr} ${domAllele.toLowerCase()}`);
+      } else {
+        const letter = a[0];
+        const hasDom = (a[0] === a[0].toUpperCase()) || (b[0] === b[0].toUpperCase());
+        parts.push(hasDom ? `${letter.toUpperCase()}_` : `${letter.toLowerCase()}${letter.toLowerCase()}`);
+      }
+    }
+    return parts.join(' ');
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b) {
+      const tmp = b;
+      b = a % b;
+      a = tmp;
+    }
+    return a || 1;
+  }
+
+  function gcdArray(arr) {
+    return arr.reduce((acc, v) => gcd(acc, v));
+  }
+
+  // ==========================================================================
+  // 1. UNIVERSAL PUNNETT SQUARE (1, 2, 3 TRAITS + SEX CHROMOSOMES + N + FILTER)
+  // ==========================================================================
+  function initPunnettModule(pane, lang) {
+    pane.innerHTML = `
+      <div class="landscape-hint-bar">${tr('gen_landscapeTip', lang)}</div>
+      <div class="gen-form-grid">
+        <div class="col-field-row">
+          <label>${tr('gen_traitCount', lang)}</label>
+          <select id="punTraitMode" class="bio-input">
+            <option value="1">${tr('gen_trait1', lang)}</option>
+            <option value="2" selected>${tr('gen_trait2', lang)}</option>
+            <option value="3">${tr('gen_trait3', lang)}</option>
+            <option value="sex">${tr('gen_sexMode', lang)}</option>
+          </select>
+        </div>
+        <div class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_p1', lang)}</label>
+            <input type="text" id="punP1" class="bio-input" value="AaBb" placeholder="AaBb" />
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_p2', lang)}</label>
+            <input type="text" id="punP2" class="bio-input" value="AaBb" placeholder="AaBb" />
+          </div>
+        </div>
+        <div class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_offspringN', lang)}</label>
+            <input type="number" id="punOffspringN" class="bio-input" min="1" placeholder="160" />
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_filterGeno', lang)}</label>
+            <input type="text" id="punFilterGeno" class="bio-input" placeholder="AaBb / AaBbCc / XᴴY" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnSolvePunnett" class="primary-action-btn" style="flex:1;">${tr('solveBtn', lang)}</button>
+          <button id="btnClearPunnett" class="clear-mini-btn">${tr('clearBtn', lang)}</button>
+        </div>
+      </div>
+      <div id="punResultBox" class="seq-results" style="margin-top:12px;"></div>
+    `;
+
+    const modeSel = pane.querySelector('#punTraitMode');
+    const p1Inp = pane.querySelector('#punP1');
+    const p2Inp = pane.querySelector('#punP2');
+    const nInp = pane.querySelector('#punOffspringN');
+    const filterInp = pane.querySelector('#punFilterGeno');
+    const resBox = pane.querySelector('#punResultBox');
+
+    modeSel.addEventListener('change', () => {
+      const m = modeSel.value;
+      if (m === '1') {
+        p1Inp.value = 'Aa';
+        p2Inp.value = 'Aa';
+        filterInp.placeholder = 'Aa';
+      } else if (m === '2') {
+        p1Inp.value = 'AaBb';
+        p2Inp.value = 'AaBb';
+        filterInp.placeholder = 'AaBb';
+      } else if (m === '3') {
+        p1Inp.value = 'AaBbCc';
+        p2Inp.value = 'AaBbCc';
+        filterInp.placeholder = 'AaBbCc';
+      } else if (m === 'sex') {
+        p1Inp.value = 'XᴴXʰ';
+        p2Inp.value = 'XʰY';
+        filterInp.placeholder = 'XᴴY';
+      }
+      solvePunnett();
+    });
+
+    function solvePunnett() {
+      const loci1 = parseGenotypeLoci(p1Inp.value);
+      const loci2 = parseGenotypeLoci(p2Inp.value);
+      if (loci1.length === 0 || loci2.length === 0 || loci1.length !== loci2.length) {
+        resBox.innerHTML = `<div class="warn-banner">${tr('invalidInputWarn', lang)}</div>`;
+        return;
+      }
+
+      const gF = generateGametesFromLoci(loci1);
+      const gM = generateGametesFromLoci(loci2);
+      const totalCells = gF.length * gM.length;
+      const totalN = parseFloat(nInp.value);
+      const hasN = !isNaN(totalN) && totalN > 0;
+
+      const filterNorm = normalizeGenotypeInput(filterInp.value);
+      const genoCounts = {};
+      const phenoCounts = {};
+      let filteredMatchCount = 0;
+
+      let tableHtml = `<div class="punnett-scroll-box" style="overflow-x:auto; margin-top:10px;">
+        <table class="punnett-grid-table" style="width:100%; border-collapse:collapse; text-align:center; font-size:12px;">
+          <thead>
+            <tr>
+              <th style="background:#0D7A5F; color:#fff; padding:6px;">♀ \\ ♂</th>`;
+      for (const gm of gM) {
+        tableHtml += `<th style="background:#0D7A5F; color:#fff; padding:6px;">${formatSuper(prettifyGenotype(gm))}</th>`;
+      }
+      tableHtml += `</tr></thead><tbody>`;
+
+      for (const gf of gF) {
+        tableHtml += `<tr><th style="background:#E6F4F0; color:#0D7A5F; padding:6px; font-weight:700;">${formatSuper(prettifyGenotype(gf))}</th>`;
+        for (const gm of gM) {
+          const childInternal = combineTwoGametes(gf, gm);
+          const childPretty = prettifyGenotype(childInternal);
+          const pheno = getPhenotypeLabel(childInternal, lang);
+
+          genoCounts[childPretty] = (genoCounts[childPretty] || 0) + 1;
+          phenoCounts[pheno] = (phenoCounts[pheno] || 0) + 1;
+
+          const isMatch = filterNorm && (childInternal.toLowerCase() === filterNorm.toLowerCase());
+          if (isMatch) filteredMatchCount++;
+
+          const isRec = childInternal === childInternal.toLowerCase();
+          let cellStyle = isRec
+            ? 'background:#FEF3C7; color:#92400E; border:1px solid #CBD5E1; padding:5px;'
+            : 'background:#FFFFFF; color:#1E293B; border:1px solid #CBD5E1; padding:5px;';
+          if (isMatch) {
+            cellStyle = 'background:#0D7A5F; color:#FFFFFF; font-weight:700; border:2px solid #064E3B; padding:5px; box-shadow:inset 0 0 0 1px #A7F3D0;';
+          }
+
+          tableHtml += `<td style="${cellStyle}">${formatSuper(childPretty)}<div style="font-size:10px; opacity:0.8;">${formatSuper(pheno)}</div></td>`;
+        }
+        tableHtml += `</tr>`;
+      }
+      tableHtml += `</tbody></table></div>`;
+
+      // Compute ratios
+      const gVals = Object.values(genoCounts);
+      const gDiv = gcdArray(gVals);
+      const genoRatioStr = Object.entries(genoCounts)
+        .map(([k, v]) => `${prettifyGenotype(k)} (${v / gDiv})`)
+        .join(' : ');
+
+      const pVals = Object.values(phenoCounts);
+      const pDiv = gcdArray(pVals);
+      const phenoRatioStr = Object.entries(phenoCounts)
+        .map(([k, v]) => `${k} (${v / pDiv})`)
+        .join(' : ');
+
+      let filterBanner = '';
+      if (filterNorm) {
+        const pct = ((filteredMatchCount / totalCells) * 100).toFixed(2);
+        const estN = hasN ? ` | N = ${((filteredMatchCount / totalCells) * totalN).toFixed(1)}` : '';
+        filterBanner = `
+          <div class="seq-res-item" style="border-left:4px solid #0D7A5F; background:#ECFDF5;">
+            <strong>${tr('gen_filteredCount', lang)}</strong> <code>${formatSuper(prettifyGenotype(filterNorm))}</code> →
+            <b>${filteredMatchCount} / ${totalCells}</b> (${pct}%${estN})
+          </div>`;
+      }
+
+      // Detailed Genotype & Phenotype breakdown table
+      let statsTable = `
+        <div style="overflow-x:auto; margin-top:10px;">
+          <table class="punnett-grid-table" style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#1E293B; color:#fff;">
+                <th style="padding:6px; text-align:left;">${tr('tbl_genotype', lang)}</th>
+                <th style="padding:6px; text-align:left;">${tr('tbl_phenotype', lang)}</th>
+                <th style="padding:6px; text-align:center;">${tr('tbl_ratio', lang)}</th>
+                <th style="padding:6px; text-align:center;">${tr('tbl_percent', lang)}</th>
+                ${hasN ? `<th style="padding:6px; text-align:center;">${tr('tbl_count', lang)}</th>` : ''}
+              </tr>
+            </thead>
+            <tbody>`;
+
+      Object.entries(genoCounts).forEach(([gKey, cnt]) => {
+        const pct = ((cnt / totalCells) * 100).toFixed(2);
+        const expN = hasN ? ((cnt / totalCells) * totalN).toFixed(1) : '';
+        const ph = getPhenotypeLabel(normalizeGenotypeInput(gKey), lang);
+        const isHighlighted = filterNorm && normalizeGenotypeInput(gKey).toLowerCase() === filterNorm.toLowerCase();
+        statsTable += `
+          <tr style="${isHighlighted ? 'background:#D1FAE5; font-weight:700;' : 'background:#fff;'} border-bottom:1px solid #E2E8F0;">
+            <td style="padding:5px 6px;">${formatSuper(gKey)}</td>
+            <td style="padding:5px 6px;">${formatSuper(ph)}</td>
+            <td style="padding:5px 6px; text-align:center;">${cnt}/${totalCells}</td>
+            <td style="padding:5px 6px; text-align:center;">${pct}%</td>
+            ${hasN ? `<td style="padding:5px 6px; text-align:center; color:#0D7A5F; font-weight:700;">${expN}</td>` : ''}
+          </tr>`;
+      });
+      statsTable += `</tbody></table></div>`;
+
+      resBox.innerHTML = `
+        <div class="seq-res-item"><strong>${tr('gen_gametesF', lang)}</strong> ${gF.map(x => formatSuper(prettifyGenotype(x))).join(', ')}</div>
+        <div class="seq-res-item"><strong>${tr('gen_gametesM', lang)}</strong> ${gM.map(x => formatSuper(prettifyGenotype(x))).join(', ')}</div>
+        <div class="seq-res-item"><strong>${tr('gen_genoRatio', lang)}</strong> ${formatSuper(genoRatioStr)}</div>
+        <div class="seq-res-item"><strong>${tr('gen_phenoRatio', lang)}</strong> ${formatSuper(phenoRatioStr)}</div>
+        ${filterBanner}
+        ${tableHtml}
+        ${statsTable}
+      `;
+    }
+
+    pane.querySelector('#btnSolvePunnett').addEventListener('click', solvePunnett);
+    filterInp.addEventListener('input', solvePunnett);
+    nInp.addEventListener('input', solvePunnett);
+    pane.querySelector('#btnClearPunnett').addEventListener('click', () => {
+      nInp.value = '';
+      filterInp.value = '';
+      resBox.innerHTML = '';
+    });
+
+    solvePunnett();
+  }
+
+  // ==========================================================================
+  // 2. LINKED GENES / CROSSING-OVER (2 OR 3 GENES, CIS/TRANS, 6 METRICS)
+  // ==========================================================================
+  function initCrossingOverModule(pane, lang) {
+    pane.innerHTML = `
+      <div class="gen-form-grid">
+        <div class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_linkGenes', lang)}</label>
+            <select id="coGeneCount" class="bio-input">
+              <option value="2" selected>${tr('gen_link2', lang)}</option>
+              <option value="3">${tr('gen_link3', lang)}</option>
+            </select>
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_cisTrans', lang)}</label>
+            <select id="coCisTrans" class="bio-input">
+              <option value="cis" selected>${tr('gen_cis', lang)}</option>
+              <option value="trans">${tr('gen_trans', lang)}</option>
+            </select>
+          </div>
+        </div>
+        <div class="hint-mini">${tr('gen_coHint', lang)}</div>
+        <div class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_coPercent', lang)}</label>
+            <input type="number" id="coPctAB" class="bio-input" step="0.1" min="0" max="50" placeholder="20" />
+          </div>
+          <div class="col-field-row" id="coDistBCWrap" style="display:none;">
+            <label>${tr('gen_coDistBC', lang)}</label>
+            <input type="number" id="coPctBC" class="bio-input" step="0.1" min="0" max="50" placeholder="12" />
+          </div>
+        </div>
+        <div class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_coTotalN', lang)}</label>
+            <input type="number" id="coTotalN" class="bio-input" min="1" placeholder="1000" />
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_coCrossN', lang)}</label>
+            <input type="number" id="coCrossN" class="bio-input" min="0" placeholder="200" />
+          </div>
+        </div>
+        <div class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_coNonCrossN', lang)}</label>
+            <input type="number" id="coNonCrossN" class="bio-input" min="0" placeholder="800" />
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_coRecN', lang)}</label>
+            <input type="number" id="coRecN" class="bio-input" min="0" placeholder="400" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnSolveCO" class="primary-action-btn" style="flex:1;">${tr('solveBtn', lang)}</button>
+          <button id="btnSampleCO" class="clear-mini-btn">${tr('sampleBtn', lang)}</button>
+          <button id="btnClearCO" class="clear-mini-btn">${tr('clearBtn', lang)}</button>
+        </div>
+      </div>
+      <div id="coResultBox" class="seq-results" style="margin-top:12px;"></div>
+    `;
+
+    const geneSel = pane.querySelector('#coGeneCount');
+    const cisSel = pane.querySelector('#coCisTrans');
+    const distBCWrap = pane.querySelector('#coDistBCWrap');
+    const inpPct = pane.querySelector('#coPctAB');
+    const inpBC = pane.querySelector('#coPctBC');
+    const inpN = pane.querySelector('#coTotalN');
+    const inpCross = pane.querySelector('#coCrossN');
+    const inpNonCross = pane.querySelector('#coNonCrossN');
+    const inpRec = pane.querySelector('#coRecN');
+    const resBox = pane.querySelector('#coResultBox');
+
+    geneSel.addEventListener('change', () => {
+      distBCWrap.style.display = geneSel.value === '3' ? 'flex' : 'none';
+    });
+
+    function solveCrossingOver() {
+      const isCis = cisSel.value === 'cis';
+      const is3 = geneSel.value === '3';
+
+      let p = parseFloat(inpPct.value);
+      let pBC = parseFloat(inpBC.value);
+      let N = parseFloat(inpN.value);
+      let C = parseFloat(inpCross.value);
+      let NC = parseFloat(inpNonCross.value);
+      let R = parseFloat(inpRec.value);
+
+      const hasP = !isNaN(p) && p >= 0 && p <= 50;
+      const hasBC = !isNaN(pBC) && pBC >= 0 && pBC <= 50;
+      const hasN = !isNaN(N) && N > 0;
+      const hasC = !isNaN(C) && C >= 0;
+      const hasNC = !isNaN(NC) && NC >= 0;
+      const hasR = !isNaN(R) && R >= 0;
+
+      // Analytical test-cross solver (AB/ab x ab/ab)
+      // In Cis (AB/ab): parental gametes are AB & ab -> each is (100 - p)/2 %; recombinant Ab & aB -> each is p/2 %
+      // So ab/ab fraction = (100 - p) / 200
+      // In Trans (Ab/aB): parental gametes are Ab & aB -> each is (100 - p)/2 %; recombinant AB & ab -> each is p/2 %
+      // So ab/ab fraction = p / 200
+      let solvedP = hasP ? p : null;
+      let solvedN = hasN ? N : null;
+      let solvedC = hasC ? C : null;
+      let solvedNC = hasNC ? NC : null;
+      let solvedR = hasR ? R : null;
+
+      if (solvedC !== null && solvedNC !== null && solvedN === null) {
+        solvedN = solvedC + solvedNC;
+      }
+      if (solvedN !== null && solvedC !== null && solvedNC === null) {
+        solvedNC = solvedN - solvedC;
+      }
+      if (solvedN !== null && solvedNC !== null && solvedC === null) {
+        solvedC = solvedN - solvedNC;
+      }
+      if (solvedP !== null && solvedN !== null) {
+        if (solvedC === null) solvedC = (solvedP / 100) * solvedN;
+        if (solvedNC === null) solvedNC = solvedN - solvedC;
+      }
+      if (solvedP === null && solvedC !== null && solvedN !== null && solvedN > 0) {
+        solvedP = (solvedC / solvedN) * 100;
+      }
+      if (solvedP === null && solvedNC !== null && solvedN !== null && solvedN > 0) {
+        solvedP = ((solvedN - solvedNC) / solvedN) * 100;
+      }
+      if (solvedP !== null && solvedC !== null && solvedN === null && solvedP > 0) {
+        solvedN = (solvedC * 100) / solvedP;
+        solvedNC = solvedN - solvedC;
+      }
+      if (solvedP !== null && solvedNC !== null && solvedN === null && solvedP < 100) {
+        solvedN = (solvedNC * 100) / (100 - solvedP);
+        solvedC = solvedN - solvedNC;
+      }
+      // Using recessive ab/ab count (R)
+      if (solvedR !== null) {
+        if (solvedP !== null && solvedN === null) {
+          const frac = isCis ? (100 - solvedP) / 200 : solvedP / 200;
+          if (frac > 0) {
+            solvedN = solvedR / frac;
+            solvedC = (solvedP / 100) * solvedN;
+            solvedNC = solvedN - solvedC;
+          }
+        } else if (solvedN !== null && solvedP === null) {
+          const frac = solvedR / solvedN;
+          solvedP = isCis ? (100 - 200 * frac) : (200 * frac);
+          solvedC = (solvedP / 100) * solvedN;
+          solvedNC = solvedN - solvedC;
+        }
+      }
+      if (solvedP !== null && solvedN !== null && solvedR === null) {
+        const frac = isCis ? (100 - solvedP) / 200 : solvedP / 200;
+        solvedR = frac * solvedN;
+      }
+
+      if (solvedP === null && solvedN === null && solvedC === null && solvedNC === null && solvedR === null) {
+        resBox.innerHTML = `<div class="warn-banner">${tr('invalidInputWarn', lang)}</div>`;
+        return;
+      }
+
+      // Gamete percentages
+      const pVal = solvedP !== null ? solvedP : 20;
+      const nonCrossPct = 100 - pVal;
+      const eachParentPct = (nonCrossPct / 2).toFixed(2);
+      const eachCrossPct = (pVal / 2).toFixed(2);
+
+      let gameteBreakdown = '';
+      if (isCis) {
+        gameteBreakdown = `AB = ${eachParentPct}%, ab = ${eachParentPct}% (Nokrossover) | Ab = ${eachCrossPct}%, aB = ${eachCrossPct}% (Krossover)`;
+      } else {
+        gameteBreakdown = `Ab = ${eachParentPct}%, aB = ${eachParentPct}% (Nokrossover) | AB = ${eachCrossPct}%, ab = ${eachCrossPct}% (Krossover)`;
+      }
+
+      // 3-gene map distances if selected
+      let mapHtml = '';
+      if (is3) {
+        const dAB = pVal;
+        const dBC = hasBC ? pBC : 10;
+        const dAC = +(dAB + dBC).toFixed(2);
+        const doubleCO = +((dAB / 100) * (dBC / 100) * 100).toFixed(3);
+        const mapLabel = lang === 'ru'
+          ? `Карта хромосомы (A — B — C): A–B = ${dAB.toFixed(1)} cM, B–C = ${dBC.toFixed(1)} cM, A–C = ${dAC} cM | Двойной кроссинговер ≈ ${doubleCO}%`
+          : (lang === 'en'
+            ? `Chromosome Map (A — B — C): A–B = ${dAB.toFixed(1)} cM, B–C = ${dBC.toFixed(1)} cM, A–C = ${dAC} cM | Double crossover ≈ ${doubleCO}%`
+            : `Xromosoma xaritasi (A — B — C): A–B = ${dAB.toFixed(1)} cM, B–C = ${dBC.toFixed(1)} cM, A–C = ${dAC} cM | Qo‘sh krossingover ≈ ${doubleCO}%`);
+        mapHtml = `<div class="seq-res-item" style="background:#EFF6FF; border-left:4px solid #2563EB;"><strong>🧬 ${mapLabel}</strong></div>`;
+      }
+
+      const stepTitle = tr('gen_coStepsTitle', lang);
+      const formulaNote = isCis
+        ? (lang === 'ru' ? 'Цис (AB/ab): рецессивные ab/ab = (100% − p) / 2' : (lang === 'en' ? 'Cis (AB/ab): recessive ab/ab = (100% − p) / 2' : 'Sis (AB/ab): retsessiv ab/ab = (100% − p) / 2'))
+        : (lang === 'ru' ? 'Транс (Ab/aB): рецессивные ab/ab = p / 2' : (lang === 'en' ? 'Trans (Ab/aB): recessive ab/ab = p / 2' : 'Trans (Ab/aB): retsessiv ab/ab = p / 2'));
+
+      resBox.innerHTML = `
+        ${mapHtml}
+        <table class="punnett-grid-table" style="width:100%; border-collapse:collapse; font-size:12.5px;">
+          <thead>
+            <tr style="background:#0D7A5F; color:#fff;">
+              <th style="padding:6px; text-align:left;">${tr('tbl_param', lang)}</th>
+              <th style="padding:6px; text-align:right;">${tr('tbl_value', lang)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#fff; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px;">${tr('gen_coPercent', lang)}</td>
+              <td style="padding:6px; text-align:right; font-weight:700; color:#0D7A5F;">${solvedP !== null ? solvedP.toFixed(2) + ' % (cM)' : '—'}</td>
+            </tr>
+            <tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px;">${tr('gen_coTotalN', lang)}</td>
+              <td style="padding:6px; text-align:right; font-weight:700;">${solvedN !== null ? Math.round(solvedN) : '—'}</td>
+            </tr>
+            <tr style="background:#fff; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px;">${tr('gen_coCrossN', lang)}</td>
+              <td style="padding:6px; text-align:right; font-weight:700;">${solvedC !== null ? Math.round(solvedC) : '—'}</td>
+            </tr>
+            <tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px;">${tr('gen_coNonCrossN', lang)}</td>
+              <td style="padding:6px; text-align:right; font-weight:700;">${solvedNC !== null ? Math.round(solvedNC) : '—'}</td>
+            </tr>
+            <tr style="background:#fff;">
+              <td style="padding:6px;">${tr('gen_coRecN', lang)}</td>
+              <td style="padding:6px; text-align:right; font-weight:700; color:#B45309;">${solvedR !== null ? Math.round(solvedR) : '—'}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="seq-res-item" style="margin-top:8px;">
+          <strong>${stepTitle}</strong><br>
+          • ${formulaNote}<br>
+          • Gametalar: <b>${gameteBreakdown}</b>
+        </div>
+      `;
+    }
+
+    pane.querySelector('#btnSolveCO').addEventListener('click', solveCrossingOver);
+    pane.querySelector('#btnSampleCO').addEventListener('click', () => {
+      inpPct.value = '20';
+      inpBC.value = '12';
+      inpN.value = '1000';
+      inpCross.value = '';
+      inpNonCross.value = '';
+      inpRec.value = '';
+      solveCrossingOver();
+    });
+    pane.querySelector('#btnClearCO').addEventListener('click', () => {
+      [inpPct, inpBC, inpN, inpCross, inpNonCross, inpRec].forEach(el => { el.value = ''; });
+      resBox.innerHTML = '';
+    });
+
+    inpPct.value = '20';
+    inpN.value = '1000';
+    solveCrossingOver();
+  }
+
+  // ==========================================================================
+  // 3. AB0 & RHESUS BLOOD GROUPS (PARENTS -> CHILD & CHILD -> MISSING PARENT)
+  // ==========================================================================
+  function initBloodGroupModule(pane, lang) {
+    const aboGenotypesByPheno = {
+      'I': [['i', 'i']],
+      'II': [['I^A', 'I^A'], ['I^A', 'i']],
+      'III': [['I^B', 'I^B'], ['I^B', 'i']],
+      'IV': [['I^A', 'I^B']]
+    };
+
+    const aboSpecificMap = {
+      'ii': ['i', 'i'],
+      'IAIA': ['I^A', 'I^A'],
+      'IAi': ['I^A', 'i'],
+      'IBIB': ['I^B', 'I^B'],
+      'IBi': ['I^B', 'i'],
+      'IAIB': ['I^A', 'I^B']
+    };
+
+    function getABOPheno(a, b) {
+      const pair = [a, b].sort().join('');
+      if (pair === 'ii') return 'I (0)';
+      if (pair === 'I^AI^A' || pair === 'I^Ai') return 'II (A)';
+      if (pair === 'I^BI^B' || pair === 'I^Bi') return 'III (B)';
+      return 'IV (AB)';
+    }
+
+    function getABOGroupCode(a, b) {
+      const pair = [a, b].sort().join('');
+      if (pair === 'ii') return 'I';
+      if (pair === 'I^AI^A' || pair === 'I^Ai') return 'II';
+      if (pair === 'I^BI^B' || pair === 'I^Bi') return 'III';
+      return 'IV';
+    }
+
+    pane.innerHTML = `
+      <div class="gen-form-grid">
+        <div class="col-field-row">
+          <select id="bloodDirMode" class="bio-input">
+            <option value="forward" selected>${tr('gen_bloodModeForward', lang)}</option>
+            <option value="reverse">${tr('gen_bloodModeReverse', lang)}</option>
+          </select>
+        </div>
+
+        <!-- FORWARD MODE -->
+        <div id="bloodForwardBox">
+          <div class="gen-parents-row">
+            <div class="col-field-row">
+              <label>${tr('gen_bgP1', lang)}</label>
+              <select id="bgM_abo" class="bio-input">
+                <option value="ii">I (0) — ii</option>
+                <option value="IAi" selected>II (A) — Iᴬi</option>
+                <option value="IAIA">II (A) — IᴬIᴬ</option>
+                <option value="IBi">III (B) — Iᴮi</option>
+                <option value="IBIB">III (B) — IᴮIᴮ</option>
+                <option value="IAIB">IV (AB) — IᴬIᴮ</option>
+              </select>
+            </div>
+            <div class="col-field-row">
+              <label>${tr('gen_bgP2', lang)}</label>
+              <select id="bgF_abo" class="bio-input">
+                <option value="ii">I (0) — ii</option>
+                <option value="IAi">II (A) — Iᴬi</option>
+                <option value="IAIA">II (A) — IᴬIᴬ</option>
+                <option value="IBi" selected>III (B) — Iᴮi</option>
+                <option value="IBIB">III (B) — IᴮIᴮ</option>
+                <option value="IAIB">IV (AB) — IᴬIᴮ</option>
+              </select>
+            </div>
+          </div>
+          <div class="gen-parents-row" style="margin-top:8px;">
+            <div class="col-field-row">
+              <label>${tr('gen_rhP1', lang)}</label>
+              <select id="bgM_rh" class="bio-input">
+                <option value="dd" selected>Rh− (dd)</option>
+                <option value="Dd">Rh+ (Dd)</option>
+                <option value="DD">Rh+ (DD)</option>
+              </select>
+            </div>
+            <div class="col-field-row">
+              <label>${tr('gen_rhP2', lang)}</label>
+              <select id="bgF_rh" class="bio-input">
+                <option value="dd">Rh− (dd)</option>
+                <option value="Dd" selected>Rh+ (Dd)</option>
+                <option value="DD">Rh+ (DD)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- REVERSE MODE (Child -> Missing Parent) -->
+        <div id="bloodReverseBox" style="display:none;">
+          <div class="gen-parents-row">
+            <div class="col-field-row">
+              <label>${tr('gen_childKnownGroup', lang)}</label>
+              <select id="revChildABO" class="bio-input">
+                <option value="I">I (0)</option>
+                <option value="II">II (A)</option>
+                <option value="III">III (B)</option>
+                <option value="IV" selected>IV (AB)</option>
+              </select>
+            </div>
+            <div class="col-field-row">
+              <label>${tr('gen_childKnownRh', lang)}</label>
+              <select id="revChildRh" class="bio-input">
+                <option value="Rh+" selected>Rh+</option>
+                <option value="Rh-">Rh−</option>
+              </select>
+            </div>
+          </div>
+          <div class="gen-parents-row" style="margin-top:8px;">
+            <div class="col-field-row">
+              <label>${tr('gen_knownParent', lang)}</label>
+              <select id="revKnownRole" class="bio-input">
+                <option value="mother" selected>${tr('gen_parentMother', lang)}</option>
+                <option value="father">${tr('gen_parentFather', lang)}</option>
+              </select>
+            </div>
+            <div class="col-field-row">
+              <label>${tr('gen_bgP1', lang)}</label>
+              <select id="revKnownABO" class="bio-input">
+                <option value="I">I (0)</option>
+                <option value="II" selected>II (A)</option>
+                <option value="III">III (B)</option>
+                <option value="IV">IV (AB)</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-field-row" style="margin-top:8px;">
+            <label>${tr('gen_rhP1', lang)}</label>
+            <select id="revKnownRh" class="bio-input">
+              <option value="Rh-" selected>Rh−</option>
+              <option value="Rh+">Rh+</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btnSolveBlood" class="primary-action-btn">${tr('solveBtn', lang)}</button>
+      </div>
+      <div id="bloodResultBox" class="seq-results" style="margin-top:12px;"></div>
+    `;
+
+    const dirSel = pane.querySelector('#bloodDirMode');
+    const fwdBox = pane.querySelector('#bloodForwardBox');
+    const revBox = pane.querySelector('#bloodReverseBox');
+    const resBox = pane.querySelector('#bloodResultBox');
+
+    dirSel.addEventListener('change', () => {
+      const isFwd = dirSel.value === 'forward';
+      fwdBox.style.display = isFwd ? 'block' : 'none';
+      revBox.style.display = isFwd ? 'none' : 'block';
+      solveBlood();
+    });
+
+    function solveBlood() {
+      if (dirSel.value === 'forward') {
+        const mAlleles = aboSpecificMap[pane.querySelector('#bgM_abo').value];
+        const fAlleles = aboSpecificMap[pane.querySelector('#bgF_abo').value];
+        const mRh = pane.querySelector('#bgM_rh').value.split('');
+        const fRh = pane.querySelector('#bgF_rh').value.split('');
+
+        const aboCounts = {};
+        for (const a of mAlleles) {
+          for (const b of fAlleles) {
+            const ph = getABOPheno(a, b);
+            aboCounts[ph] = (aboCounts[ph] || 0) + 1;
+          }
+        }
+
+        const rhCounts = { 'Rh+': 0, 'Rh−': 0 };
+        for (const r1 of mRh) {
+          for (const r2 of fRh) {
+            if (r1 === 'D' || r2 === 'D') rhCounts['Rh+']++;
+            else rhCounts['Rh−']++;
+          }
+        }
+
+        const hasConflict = (pane.querySelector('#bgM_rh').value === 'dd' && pane.querySelector('#bgF_rh').value !== 'dd');
+        const conflictHtml = hasConflict
+          ? `<div class="warn-banner">${tr('gen_rhConflictWarn', lang)}</div>`
+          : `<div class="seq-res-item" style="border-left:4px solid #0D7A5F;">${tr('gen_rhSafeMsg', lang)}</div>`;
+
+        let rows = '';
+        Object.entries(aboCounts).forEach(([aboPh, cntA]) => {
+          Object.entries(rhCounts).forEach(([rhPh, cntR]) => {
+            if (cntR === 0) return;
+            const prob = ((cntA / 4) * (cntR / 4) * 100).toFixed(2);
+            rows += `
+              <tr style="background:#fff; border-bottom:1px solid #E2E8F0;">
+                <td style="padding:6px; font-weight:700;">${aboPh} ${rhPh}</td>
+                <td style="padding:6px; text-align:right; color:#0D7A5F; font-weight:700;">${prob}%</td>
+              </tr>`;
+          });
+        });
+
+        resBox.innerHTML = `
+          ${conflictHtml}
+          <table class="punnett-grid-table" style="width:100%; border-collapse:collapse; font-size:13px; margin-top:8px;">
+            <thead>
+              <tr style="background:#0D7A5F; color:#fff;">
+                <th style="padding:6px; text-align:left;">${tr('tbl_phenotype', lang)}</th>
+                <th style="padding:6px; text-align:right;">${tr('tbl_percent', lang)}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else {
+        // REVERSE SEARCH: Child + Known Parent -> Find Possible & Impossible Other Parent
+        const childABO = pane.querySelector('#revChildABO').value;
+        const childRh = pane.querySelector('#revChildRh').value;
+        const knownABO = pane.querySelector('#revKnownABO').value;
+        const knownRh = pane.querySelector('#revKnownRh').value;
+
+        const allGroups = ['I', 'II', 'III', 'IV'];
+        const groupDisplay = { 'I': 'I (0)', 'II': 'II (A)', 'III': 'III (B)', 'IV': 'IV (AB)' };
+        const possibleABO = [];
+        const impossibleABO = [];
+
+        for (const candGroup of allGroups) {
+          let canProduce = false;
+          const matchingGenos = [];
+          for (const gKnown of aboGenotypesByPheno[knownABO]) {
+            for (const gCand of aboGenotypesByPheno[candGroup]) {
+              for (const a of gKnown) {
+                for (const b of gCand) {
+                  if (getABOGroupCode(a, b) === childABO) {
+                    canProduce = true;
+                    const prettyCand = prettifyGenotype(gCand.join(''));
+                    if (!matchingGenos.includes(prettyCand)) matchingGenos.push(prettyCand);
+                  }
+                }
+              }
+            }
+          }
+          if (canProduce) {
+            possibleABO.push(`${groupDisplay[candGroup]} [${matchingGenos.join(', ')}]`);
+          } else {
+            impossibleABO.push(groupDisplay[candGroup]);
+          }
+        }
+
+        // Rh reverse check
+        const rhGenos = { 'Rh+': [['D', 'D'], ['D', 'd']], 'Rh−': [['d', 'd']] };
+        const possibleRh = [];
+        const impossibleRh = [];
+        for (const candRh of ['Rh+', 'Rh−']) {
+          let ok = false;
+          for (const gK of rhGenos[knownRh]) {
+            for (const gC of rhGenos[candRh]) {
+              for (const r1 of gK) {
+                for (const r2 of gC) {
+                  const resRh = (r1 === 'D' || r2 === 'D') ? 'Rh+' : 'Rh−';
+                  if (resRh === childRh) ok = true;
+                }
+              }
+            }
+          }
+          if (ok) possibleRh.push(candRh);
+          else impossibleRh.push(candRh);
+        }
+
+        resBox.innerHTML = `
+          <div class="seq-res-item" style="background:#ECFDF5; border-left:4px solid #0D7A5F;">
+            <strong>✅ ${tr('gen_possibleParentRes', lang)}</strong><br>
+            • AB0: <b>${possibleABO.length ? formatSuper(possibleABO.join(' | ')) : '—'}</b><br>
+            • Rhesus (Rh): <b>${possibleRh.join(', ')}</b>
+          </div>
+          <div class="warn-banner" style="margin-top:8px;">
+            <strong>⛔ ${tr('gen_impossibleParentRes', lang)}</strong><br>
+            • AB0: <b>${impossibleABO.length ? impossibleABO.join(', ') : (lang === 'ru' ? 'Нет (все группы возможны)' : (lang === 'en' ? 'None (all groups possible)' : 'Yo‘q (barcha guruhlar mumkin)'))}</b><br>
+            • Rhesus (Rh): <b>${impossibleRh.length ? impossibleRh.join(', ') : (lang === 'ru' ? 'Нет' : (lang === 'en' ? 'None' : 'Yo‘q'))}</b>
+          </div>
+        `;
+      }
+    }
+
+    pane.querySelector('#btnSolveBlood').addEventListener('click', solveBlood);
+    solveBlood();
+  }
+
+  // ==========================================================================
+  // 4. EPISTASIS, COMPLEMENTARITY & POLYMERIA (8 TEMPLATES + COLORED 4x4)
+  // ==========================================================================
+  function initInteractionModule(pane, lang) {
+    const templates = {
+      '13:3': {
+        labelKey: 'gen_tpl_13_3',
+        note: {
+          uz: 'Dominant ingibitor gen (I) ikkinchi gen (C) ta’sirini bo‘g‘adi. I_C_, I_cc va iicc — bir xil fenotip (13), faqat iiC_ — boshqa fenotip (3).',
+          en: 'Dominant inhibitor allele (I) suppresses color gene (C). I_C_, I_cc, and iicc yield one phenotype (13), while iiC_ yields the second (3).',
+          ru: 'Доминантный ген-ингибитор (I) подавляет действие гена (C). I_C_, I_cc и iicc дают один фенотип (13), а iiC_ — второй (3).'
+        },
+        classify: (A, B) => (!A && B)
+          ? { idx: 1, name: 'iiC_ (3/16)', bg: '#DBEAFE', fg: '#1E40AF' }
+          : { idx: 0, name: 'I_C_ / I_cc / iicc (13/16)', bg: '#FEF3C7', fg: '#92400E' }
+      },
+      '12:3:1': {
+        labelKey: 'gen_tpl_12_3_1',
+        note: {
+          uz: 'Dominant epistaz (qovoq rangi): W geni rangni yashiradi (12 oq), wwY_ — sariq (3), wwyy — yashil (1).',
+          en: 'Dominant epistasis (summer squash): W masks color (12 white), wwY_ is yellow (3), and wwyy is green (1).',
+          ru: 'Доминантный эпистаз (окраска тыквы): ген W подавляет окраску (12 белых), wwY_ — жёлтые (3), wwyy — зелёные (1).'
+        },
+        classify: (A, B) => {
+          if (A) return { idx: 0, name: 'W_Y_ / W_yy (12/16)', bg: '#F1F5F9', fg: '#334155' };
+          if (B) return { idx: 1, name: 'wwY_ (3/16)', bg: '#FEF08A', fg: '#854D0E' };
+          return { idx: 2, name: 'wwyy (1/16)', bg: '#DCFCE7', fg: '#166534' };
+        }
+      },
+      '9:3:4': {
+        labelKey: 'gen_tpl_9_3_4',
+        note: {
+          uz: 'Retsessiv epistaz (kriptomeriya): aa gomozigota B genining namoyon bo‘lishini to‘sadi (aaB_ va aabb — 4/16).',
+          en: 'Recessive epistasis: homozygous aa masks expression of B (aaB_ and aabb combine into 4/16).',
+          ru: 'Рецессивный эпистаз (криптомерия): гомозигота aa подавляет проявление гена B (aaB_ и aabb объединяются в 4/16).'
+        },
+        classify: (A, B) => {
+          if (A && B) return { idx: 0, name: 'A_B_ (9/16)', bg: '#D1FAE5', fg: '#065F46' };
+          if (A && !B) return { idx: 1, name: 'A_bb (3/16)', bg: '#E0E7FF', fg: '#3730A3' };
+          return { idx: 2, name: 'aaB_ / aabb (4/16)', bg: '#FCE7F3', fg: '#9D174D' };
+        }
+      },
+      '9:7': {
+        labelKey: 'gen_tpl_9_7',
+        note: {
+          uz: 'Komplementarlik (xushbo‘y no‘xat guli): rang hosil bo‘lishi uchun ikkala dominant gen (A_B_) birga bo‘lishi shart (9), qolganlari rangsiz (7).',
+          en: 'Complementarity (sweet pea flower): both dominant alleles (A_B_) are required for pigment (9), others are white (7).',
+          ru: 'Комплементарность (душистый горошек): для окраски нужны оба доминантных гена (A_B_ — 9), остальные белые (7).'
+        },
+        classify: (A, B) => (A && B)
+          ? { idx: 0, name: 'A_B_ (9/16)', bg: '#F3E8FF', fg: '#6B21A8' }
+          : { idx: 1, name: 'A_bb / aaB_ / aabb (7/16)', bg: '#F8FAFC', fg: '#475569' }
+      },
+      '9:6:1': {
+        labelKey: 'gen_tpl_9_6_1',
+        note: {
+          uz: 'Komplementarlik (qovoq mevasi shakli): A_B_ — gardishsimon (9), A_bb va aaB_ — sharsimon (6), aabb — cho‘zinchoq (1).',
+          en: 'Complementarity (squash fruit shape): A_B_ is disk (9), A_bb & aaB_ are spherical (6), aabb is elongated (1).',
+          ru: 'Комплементарность (форма тыквы): A_B_ — дисковидная (9), A_bb и aaB_ — шаровидная (6), aabb — удлинённая (1).'
+        },
+        classify: (A, B) => {
+          if (A && B) return { idx: 0, name: 'A_B_ (9/16)', bg: '#FFEDD5', fg: '#9A3412' };
+          if (A || B) return { idx: 1, name: 'A_bb / aaB_ (6/16)', bg: '#FEF9C3', fg: '#854D0E' };
+          return { idx: 2, name: 'aabb (1/16)', bg: '#DCFCE7', fg: '#166534' };
+        }
+      },
+      '15:1': {
+        labelKey: 'gen_tpl_15_1',
+        note: {
+          uz: 'Nokumulyativ polimeriya: kamida bitta dominant gen (A₁ yoki A₂) bo‘lsa belgi yuzaga chiqadi (15), faqat a₁a₁a₂a₂ da yuzaga chiqmaydi (1).',
+          en: 'Non-cumulative polymeria: any single dominant allele produces the trait (15), absent only in double recessive (1).',
+          ru: 'Некумулятивная полимерия: наличие хотя бы одного доминантного аллеля даёт признак (15), только a₁a₁a₂a₂ — без признака (1).'
+        },
+        classify: (A, B) => (A || B)
+          ? { idx: 0, name: 'A₁_ / A₂_ (15/16)', bg: '#CCFBF1', fg: '#115E59' }
+          : { idx: 1, name: 'a₁a₁a₂a₂ (1/16)', bg: '#FEE2E2', fg: '#991B1B' }
+      },
+      '1:4:6:4:1': {
+        labelKey: 'gen_tpl_1_4_6_4_1',
+        note: {
+          uz: 'Kumulyativ polimeriya (teri rangi / boshoq rangi): belgi darajasi genotipdagi dominant allellar soniga (4, 3, 2, 1, 0) bog‘liq.',
+          en: 'Cumulative polymeria (skin pigmentation): trait intensity depends on the count of dominant alleles (4, 3, 2, 1, or 0).',
+          ru: 'Кумулятивная полимерия (пигментация кожи): степень признака зависит от числа доминантных аллелей (4, 3, 2, 1 или 0).'
+        },
+        classify: (_A, _B, domCount) => {
+          const palette = [
+            { idx: 4, name: '0 dom (1/16)', bg: '#F8FAFC', fg: '#334155' },
+            { idx: 3, name: '1 dom (4/16)', bg: '#FEF3C7', fg: '#92400E' },
+            { idx: 2, name: '2 dom (6/16)', bg: '#FDE68A', fg: '#78350F' },
+            { idx: 1, name: '3 dom (4/16)', bg: '#D97706', fg: '#FFFFFF' },
+            { idx: 0, name: '4 dom (1/16)', bg: '#78350F', fg: '#FFFFFF' }
+          ];
+          return palette[domCount];
+        }
+      },
+      '9:3:3:1': {
+        labelKey: 'gen_tpl_9_3_3_1',
+        note: {
+          uz: 'Mendelning III qonuni: ikki juft belgi mustaqil irsiylanib 9 : 3 : 3 : 1 fenotipik nisbat beradi.',
+          en: 'Mendel’s 3rd Law: two unlinked traits assort independently in a 9 : 3 : 3 : 1 phenotypic ratio.',
+          ru: 'III закон Менделя: две пары признаков наследуются независимо в расщеплении 9 : 3 : 3 : 1.'
+        },
+        classify: (A, B) => {
+          if (A && B) return { idx: 0, name: 'A_B_ (9/16)', bg: '#D1FAE5', fg: '#065F46' };
+          if (A && !B) return { idx: 1, name: 'A_bb (3/16)', bg: '#DBEAFE', fg: '#1E40AF' };
+          if (!A && B) return { idx: 2, name: 'aaB_ (3/16)', bg: '#FEF3C7', fg: '#92400E' };
+          return { idx: 3, name: 'aabb (1/16)', bg: '#FEE2E2', fg: '#991B1B' };
+        }
+      }
+    };
+
+    const optionsHtml = Object.entries(templates)
+      .map(([key, obj]) => `<option value="${key}">${tr(obj.labelKey, lang)}</option>`)
+      .join('');
+
+    pane.innerHTML = `
+      <div class="gen-form-grid">
+        <div class="col-field-row">
+          <label>${tr('gen_interSelect', lang)}</label>
+          <select id="interTplSel" class="bio-input">${optionsHtml}</select>
+        </div>
+      </div>
+      <div id="interResultBox" class="seq-results" style="margin-top:12px;"></div>
+    `;
+
+    const sel = pane.querySelector('#interTplSel');
+    const resBox = pane.querySelector('#interResultBox');
+
+    function renderTemplate() {
+      const tpl = templates[sel.value];
+      const gametes = ['AB', 'Ab', 'aB', 'ab'];
+      const noteText = tpl.note[lang] || tpl.note.uz;
+
+      let gridHtml = `<div class="punnett-scroll-box" style="overflow-x:auto; margin-top:10px;">
+        <table class="punnett-grid-table" style="width:100%; border-collapse:collapse; text-align:center; font-size:12px;">
+          <thead>
+            <tr>
+              <th style="background:#0D7A5F; color:#fff; padding:6px;">♀ \\ ♂ (AaBb)</th>
+              ${gametes.map(g => `<th style="background:#0D7A5F; color:#fff; padding:6px;">${g}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>`;
+
+      const summaryMap = {};
+      for (const gf of gametes) {
+        gridHtml += `<tr><th style="background:#E6F4F0; color:#0D7A5F; padding:6px;">${gf}</th>`;
+        for (const gm of gametes) {
+          const geno = combineTwoGametes(gf, gm);
+          const hasA = geno.includes('A');
+          const hasB = geno.includes('B');
+          const domCount = (geno.match(/[AB]/g) || []).length;
+          const cls = tpl.classify(hasA, hasB, domCount);
+
+          summaryMap[cls.name] = (summaryMap[cls.name] || 0) + 1;
+          gridHtml += `<td style="background:${cls.bg}; color:${cls.fg}; border:1px solid #CBD5E1; padding:6px; font-weight:700;">
+            ${geno}<div style="font-size:10px; font-weight:500;">${cls.name}</div>
+          </td>`;
+        }
+        gridHtml += `</tr>`;
+      }
+      gridHtml += `</tbody></table></div>`;
+
+      const ratioSummary = Object.entries(summaryMap)
+        .map(([k, v]) => `${k}: <b>${v}/16</b> (${((v / 16) * 100).toFixed(2)}%)`)
+        .join(' &nbsp;|&nbsp; ');
+
+      resBox.innerHTML = `
+        <div class="seq-res-item" style="background:#F0FDF4; border-left:4px solid #0D7A5F;">
+          <strong>${tr('gen_ruleNote', lang)}</strong> ${noteText}
+        </div>
+        <div class="seq-res-item" style="margin-top:6px;">
+          <strong>${tr('gen_phenoRatio', lang)}</strong> ${ratioSummary}
+        </div>
+        ${gridHtml}
+      `;
+    }
+
+    sel.addEventListener('change', renderTemplate);
+    renderTemplate();
+  }
+
+  // ==========================================================================
+  // 5. HARDY-WEINBERG LAW (3 INPUT STAGES + COMPLETE ANALYSIS TABLE)
+  // ==========================================================================
+  function initHardyWeinbergModule(pane, lang) {
+    pane.innerHTML = `
+      <div class="gen-form-grid">
+        <div class="col-field-row">
+          <label>${tr('gen_hwMode', lang)}</label>
+          <select id="hwStageSel" class="bio-input">
+            <option value="1" selected>${tr('gen_hwStage1', lang)}</option>
+            <option value="2">${tr('gen_hwStage2', lang)}</option>
+            <option value="3">${tr('gen_hwStage3', lang)}</option>
+          </select>
+        </div>
+
+        <!-- Stage 1: Allele frequencies p / q -->
+        <div id="hwBox1" class="gen-parents-row">
+          <div class="col-field-row">
+            <label>${tr('gen_hwFreqP', lang)}</label>
+            <input type="number" id="hwInpP" class="bio-input" step="0.01" min="0" max="1" value="0.7" placeholder="0.7" />
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_hwFreqQ', lang)}</label>
+            <input type="number" id="hwInpQ" class="bio-input" step="0.01" min="0" max="1" placeholder="0.3" />
+          </div>
+        </div>
+
+        <!-- Stage 2: Genotype shares % -->
+        <div id="hwBox2" class="gen-parents-row" style="display:none;">
+          <div class="col-field-row">
+            <label>AA (%):</label>
+            <input type="number" id="hwPctAA" class="bio-input" step="0.1" min="0" max="100" placeholder="49" />
+          </div>
+          <div class="col-field-row">
+            <label>Aa (%):</label>
+            <input type="number" id="hwPctAa" class="bio-input" step="0.1" min="0" max="100" placeholder="42" />
+          </div>
+          <div class="col-field-row">
+            <label>aa (%):</label>
+            <input type="number" id="hwPctaa" class="bio-input" step="0.1" min="0" max="100" placeholder="9" />
+          </div>
+        </div>
+
+        <!-- Stage 3: Population counts N and recessive aa -->
+        <div id="hwBox3" class="gen-parents-row" style="display:none;">
+          <div class="col-field-row">
+            <label>${tr('gen_hwTotalN', lang)}</label>
+            <input type="number" id="hwCountN" class="bio-input" min="1" placeholder="10000" />
+          </div>
+          <div class="col-field-row">
+            <label>${tr('gen_hwRecCount', lang)}</label>
+            <input type="number" id="hwCountaa" class="bio-input" min="0" placeholder="900" />
+          </div>
+        </div>
+
+        <div class="col-field-row" id="hwOptNWrap">
+          <label>${tr('gen_hwTotalN', lang)}</label>
+          <input type="number" id="hwOptN" class="bio-input" min="1" value="1000" placeholder="1000" />
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button id="btnSolveHW" class="primary-action-btn" style="flex:1;">${tr('solveBtn', lang)}</button>
+          <button id="btnClearHW" class="clear-mini-btn">${tr('clearBtn', lang)}</button>
+        </div>
+      </div>
+      <div id="hwResultBox" class="seq-results" style="margin-top:12px;"></div>
+    `;
+
+    const stageSel = pane.querySelector('#hwStageSel');
+    const b1 = pane.querySelector('#hwBox1');
+    const b2 = pane.querySelector('#hwBox2');
+    const b3 = pane.querySelector('#hwBox3');
+    const optNWrap = pane.querySelector('#hwOptNWrap');
+    const resBox = pane.querySelector('#hwResultBox');
+
+    stageSel.addEventListener('change', () => {
+      const s = stageSel.value;
+      b1.style.display = s === '1' ? 'flex' : 'none';
+      b2.style.display = s === '2' ? 'flex' : 'none';
+      b3.style.display = s === '3' ? 'flex' : 'none';
+      optNWrap.style.display = s === '3' ? 'none' : 'flex';
+    });
+
+    function solveHW() {
+      const stage = stageSel.value;
+      let p = NaN;
+      let q = NaN;
+      let N = parseFloat(pane.querySelector('#hwOptN').value);
+      if (isNaN(N) || N <= 0) N = 1000;
+
+      if (stage === '1') {
+        const valP = parseFloat(pane.querySelector('#hwInpP').value);
+        const valQ = parseFloat(pane.querySelector('#hwInpQ').value);
+        if (!isNaN(valP) && valP >= 0 && valP <= 1) {
+          p = valP;
+          q = +(1 - p).toFixed(6);
+        } else if (!isNaN(valQ) && valQ >= 0 && valQ <= 1) {
+          q = valQ;
+          p = +(1 - q).toFixed(6);
+        }
+      } else if (stage === '2') {
+        const pctAA = parseFloat(pane.querySelector('#hwPctAA').value);
+        const pctAa = parseFloat(pane.querySelector('#hwPctAa').value);
+        const pctaa = parseFloat(pane.querySelector('#hwPctaa').value);
+        if (!isNaN(pctaa) && pctaa >= 0 && pctaa <= 100) {
+          q = Math.sqrt(pctaa / 100);
+          p = 1 - q;
+        } else if (!isNaN(pctAA) && pctAA >= 0 && pctAA <= 100) {
+          p = Math.sqrt(pctAA / 100);
+          q = 1 - p;
+        } else if (!isNaN(pctAa) && pctAa >= 0 && pctAa <= 50) {
+          // 2pq = pctAa/100 => p(1-p) = pctAa/200
+          const disc = 1 - 4 * (pctAa / 200);
+          if (disc >= 0) {
+            p = (1 + Math.sqrt(disc)) / 2;
+            q = 1 - p;
+          }
+        }
+      } else if (stage === '3') {
+        const totN = parseFloat(pane.querySelector('#hwCountN').value);
+        const recN = parseFloat(pane.querySelector('#hwCountaa').value);
+        if (!isNaN(totN) && totN > 0 && !isNaN(recN) && recN >= 0 && recN <= totN) {
+          N = totN;
+          q = Math.sqrt(recN / totN);
+          p = 1 - q;
+        }
+      }
+
+      if (isNaN(p) || isNaN(q) || p < 0 || p > 1 || q < 0 || q > 1) {
+        resBox.innerHTML = `<div class="warn-banner">${tr('invalidInputWarn', lang)}</div>`;
+        return;
+      }
+
+      const fAA = p * p;
+      const fAa = 2 * p * q;
+      const faa = q * q;
+      const domTotalPct = ((fAA + fAa) * 100).toFixed(2);
+
+      resBox.innerHTML = `
+        <div class="seq-res-item" style="background:#ECFDF5; border-left:4px solid #0D7A5F;">
+          <strong>p + q = 1:</strong> p (A) = <b>${p.toFixed(4)}</b> (${(p * 100).toFixed(2)}%) &nbsp;|&nbsp;
+          q (a) = <b>${q.toFixed(4)}</b> (${(q * 100).toFixed(2)}%)
+        </div>
+        <table class="punnett-grid-table" style="width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;">
+          <thead>
+            <tr style="background:#0D7A5F; color:#fff;">
+              <th style="padding:6px; text-align:left;">${tr('tbl_genotype', lang)}</th>
+              <th style="padding:6px; text-align:center;">${tr('tbl_formula', lang)}</th>
+              <th style="padding:6px; text-align:center;">${tr('tbl_percent', lang)}</th>
+              <th style="padding:6px; text-align:right;">${tr('tbl_count', lang)} (N=${Math.round(N)})</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#fff; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px; font-weight:700;">AA (Dominant gomozigota)</td>
+              <td style="padding:6px; text-align:center;">p² = ${fAA.toFixed(4)}</td>
+              <td style="padding:6px; text-align:center;">${(fAA * 100).toFixed(2)}%</td>
+              <td style="padding:6px; text-align:right; font-weight:700;">${Math.round(fAA * N)}</td>
+            </tr>
+            <tr style="background:#F8FAFC; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px; font-weight:700;">Aa (Geterozigota / Tashuvchi)</td>
+              <td style="padding:6px; text-align:center;">2pq = ${fAa.toFixed(4)}</td>
+              <td style="padding:6px; text-align:center;">${(fAa * 100).toFixed(2)}%</td>
+              <td style="padding:6px; text-align:right; font-weight:700; color:#0D7A5F;">${Math.round(fAa * N)}</td>
+            </tr>
+            <tr style="background:#fff; border-bottom:1px solid #E2E8F0;">
+              <td style="padding:6px; font-weight:700;">aa (Retsessiv gomozigota)</td>
+              <td style="padding:6px; text-align:center;">q² = ${faa.toFixed(4)}</td>
+              <td style="padding:6px; text-align:center;">${(faa * 100).toFixed(2)}%</td>
+              <td style="padding:6px; text-align:right; font-weight:700; color:#B45309;">${Math.round(faa * N)}</td>
+            </tr>
+            <tr style="background:#F0FDF4;">
+              <td style="padding:6px; font-weight:700;">${tr('gen_hwDomCount', lang)}</td>
+              <td style="padding:6px; text-align:center;">p² + 2pq</td>
+              <td style="padding:6px; text-align:center; font-weight:700;">${domTotalPct}%</td>
+              <td style="padding:6px; text-align:right; font-weight:700;">${Math.round((fAA + fAa) * N)}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    pane.querySelector('#btnSolveHW').addEventListener('click', solveHW);
+    pane.querySelector('#btnClearHW').addEventListener('click', () => {
+      ['#hwInpP', '#hwInpQ', '#hwPctAA', '#hwPctAa', '#hwPctaa', '#hwCountN', '#hwCountaa'].forEach(id => {
+        const el = pane.querySelector(id);
+        if (el) el.value = '';
+      });
+      resBox.innerHTML = '';
+    });
+
+    solveHW();
+  }
+
+  // ==========================================================================
+  // MAIN ENTRY POINT FOR GENETICS SECTION (CALLED BY app.js ON OPEN & LANG CHANGE)
+  // ==========================================================================
+  function renderGenetikaModule(container, lang) {
+    if (!container) return;
+    const activeLang = lang || (typeof window !== 'undefined' && window.BIOHELIX_LANG) || 'uz';
+
+    container.innerHTML = `
+      <div class="card-panel">
+        <div class="gen-subtabs-scroll subtab-bar" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px;">
+          <button class="gen-tab-btn subtab-btn active" data-gtab="punnett">${tr('gen_tabPunnett', activeLang)}</button>
+          <button class="gen-tab-btn subtab-btn" data-gtab="cross">${tr('gen_tabCross', activeLang)}</button>
+          <button class="gen-tab-btn subtab-btn" data-gtab="blood">${tr('gen_tabBlood', activeLang)}</button>
+          <button class="gen-tab-btn subtab-btn" data-gtab="inter">${tr('gen_tabInter', activeLang)}</button>
+          <button class="gen-tab-btn subtab-btn" data-gtab="hw">${tr('gen_tabHW', activeLang)}</button>
+        </div>
+
+        <div id="gpane_punnett" class="gpane"></div>
+        <div id="gpane_cross" class="gpane hidden"></div>
+        <div id="gpane_blood" class="gpane hidden"></div>
+        <div id="gpane_inter" class="gpane hidden"></div>
+        <div id="gpane_hw" class="gpane hidden"></div>
+      </div>
+    `;
+
+    const tabBtns = container.querySelectorAll('.gen-tab-btn');
+    const panes = {
+      punnett: container.querySelector('#gpane_punnett'),
+      cross: container.querySelector('#gpane_cross'),
+      blood: container.querySelector('#gpane_blood'),
+      inter: container.querySelector('#gpane_inter'),
+      hw: container.querySelector('#gpane_hw')
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.gtab;
+        tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+        Object.entries(panes).forEach(([k, el]) => {
+          el.classList.toggle('hidden', k !== target);
+        });
+      });
+    });
+
+    initPunnettModule(panes.punnett, activeLang);
+    initCrossingOverModule(panes.cross, activeLang);
+    initBloodGroupModule(panes.blood, activeLang);
+    initInteractionModule(panes.inter, activeLang);
+    initHardyWeinbergModule(panes.hw, activeLang);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.renderGenetikaModule = renderGenetikaModule;
+  }
+})();
