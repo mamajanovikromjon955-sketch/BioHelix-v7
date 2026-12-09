@@ -39,7 +39,12 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build web bundle (www + libs/three.min.js) and sync Capacitor Android
-        run: npm run cap:sync
+        run: |
+          npm run build:web
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
 
       - name: Update Android versionCode and versionName to v8.0
         run: |
