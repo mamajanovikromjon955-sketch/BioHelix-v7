@@ -10,6 +10,8 @@ on:
 env:
   VERSION_CODE: "81"
   VERSION_NAME: "8.1.0"
+  APP_ID: "uz.biohelix.app"
+  APP_NAME: "BioHelix"
 
 jobs:
   build-android:
@@ -38,13 +40,23 @@ jobs:
       - name: Install npm dependencies (including Three.js)
         run: npm install --no-audit --no-fund
 
-      - name: Build web bundle (www + libs/three.min.js) and sync Capacitor Android
-        run: npm run cap:sync
+      - name: Build web bundle (www + libs/three.min.js)
+        run: npm run build:web
 
-      - name: Update Android versionCode and versionName to v8.1
+      - name: Initialize or sync Capacitor Android project
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android "${{ env.APP_NAME }}" "${{ env.APP_ID }}"
+          else
+            npx cap sync android
+          fi
+          npx cap copy android
+
+      - name: Update Android versionCode, versionName and applicationId
         run: |
           GRADLE_FILE="android/app/build.gradle"
           if [ -f "$GRADLE_FILE" ]; then
+            sed -i "s/applicationId \"[^\"]*\"/applicationId \"${{ env.APP_ID }}\"/g" "$GRADLE_FILE"
             sed -i "s/versionCode [0-9]*/versionCode ${{ env.VERSION_CODE }}/g" "$GRADLE_FILE"
             sed -i "s/versionName \"[^\"]*\"/versionName \"${{ env.VERSION_NAME }}\"/g" "$GRADLE_FILE"
           fi
@@ -94,6 +106,6 @@ jobs:
       - name: Upload APK and Signed AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BioHelix-v8.1.0-Android-Builds
+          name: BioHelix-v${{ env.VERSION_NAME }}-Android-Builds
           path: dist-artifacts/*
           if-no-files-found: warn
