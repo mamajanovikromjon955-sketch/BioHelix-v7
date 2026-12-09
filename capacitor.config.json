@@ -1,0 +1,13 @@
+{
+  "appId": "uz.biohelix.app",
+  "appName": "BioHelix",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#0D7A5F"
+  }
+}
