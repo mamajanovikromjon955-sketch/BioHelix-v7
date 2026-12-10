@@ -1508,3 +1508,183 @@ window.hdT=s=>{const i={ru:1,en:2}[window.BIOHELIX_LANG||window.currentLang];ret
 if(!window.MutationObserver||!document.documentElement)return;
 const fix=()=>document.querySelectorAll('.hd,.pnw').forEach(el=>{const w=document.createTreeWalker(el,4);let n;while(n=w.nextNode()){if(n.parentNode.nodeName==='STYLE')continue;const t=window.hdT(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t}});
 new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true,characterData:true});})();
+
+
+/* v9.0: 3 genli krossingover (ABC/abc), har bir Pennet hisobida genotip + fenotip jadvali (soni, kasr, %), mukammal Xardi–Vaynberg */
+(function(){const old=window.renderGenetikaModule;if(!old)return;
+let LG='uz';
+const L=(uz,ru,en)=>LG==='ru'?ru:LG==='en'?en:uz;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const prod=ls=>ls.reduce((a,l)=>a.flatMap(x=>l.map(y=>[...x,y])),[[]]);
+const dom=a=>a[0]===a[0].toUpperCase();
+const order=(x,y)=>!dom(x)&&dom(y)?[y,x]:[x,y];
+const pc=v=>+(v*100).toFixed(2)+'%';
+const dec=v=>+v.toFixed(4);
+const TH='border:1px solid #0d7a5f;padding:5px 7px;text-align:center;white-space:nowrap;background:#0d7a5f;color:#fff';
+const TD='border:1px solid #14b8a6;padding:5px 7px;text-align:center;white-space:nowrap';
+const td=(s,b)=>`<td style="${TD}">${b?'<b>'+s+'</b>':s}</td>`;
+const table=(head,rows)=>`<table style="border-collapse:collapse;font-size:12.5px;margin:6px 0"><tr>${head.map(h=>`<th style="${TH}">${h}</th>`).join('')}</tr>${rows.map(r=>'<tr>'+r.map((c,i)=>td(c,i===0)).join('')+'</tr>').join('')}</table>`;
+const h4=s=>`<h4 style="margin:12px 0 2px;font-size:13.5px">${s}</h4>`;
+const note=(s,bg,bd)=>`<div style="background:${bg||'#ECFDF5'};border-left:4px solid ${bd||'#0D7A5F'};padding:8px 10px;margin:8px 0;border-radius:8px;font-size:12.5px">${s}</div>`;
+
+/* ---- tahlil (parse) ---- */
+function auto(s){s=s.replace(/\s/g,'');const a=s.match(/[A-Za-z]\d?/g)||[];if(a.length%2||a.length>8||a.join('')!==s)throw 0;const p=[];for(let i=0;i<a.length;i+=2){if(a[i].toUpperCase()!==a[i+1].toUpperCase())throw 0;p.push(order(a[i],a[i+1]))}return p}
+function sex(s){s=s.replace(/\s/g,'');if(!s)return null;const a=s.match(/X[A-WZa-wz0-9]*|Y/g);if(!a||a.length!==2||a.join('')!==s)throw 0;return a}
+function normalG(s,x){const A=auto(s),X=sex(x);if(!A.length&&!X)throw 0;const Ls=X?[...A,X]:A;const all=prod(Ls).map(g=>({a:g.slice(0,A.length),x:X?g[A.length]:'',p:1/2**Ls.length}));const m=new Map();all.forEach(g=>{const k=g.a.join(',')+'|'+g.x;if(m.has(k))m.get(k).p+=g.p;else m.set(k,{...g})});return{list:[...m.values()],n:all.length}}
+function hapOf(s,ct){s=s.replace(/\s/g,'');let u,v;
+ if(s.includes('/')){const h=s.split('/');if(h.length!==2)throw 0;[u,v]=h.map(t=>t.match(/[A-Za-z]\d?/g)||[]);if(u.join('')!==h[0]||v.join('')!==h[1])throw 0}
+ else{const P=auto(s);u=P.map((p,i)=>ct==='trans'&&i%2?p[1]:p[0]);v=P.map((p,i)=>ct==='trans'&&i%2?p[0]:p[1])}
+ if(u.length!==v.length||u.length<2||u.length>3)throw L('2 yoki 3 ta gen yozing: AB/ab yoki ABC/abc','Введите 2 или 3 гена: AB/ab или ABC/abc','Enter 2 or 3 genes: AB/ab or ABC/abc');
+ u.forEach((x,i)=>{if(x.toUpperCase()!==v[i].toUpperCase())throw L('Ikkala xromosomada genlar bir xil tartibda bo‘lsin.','Порядок генов в хромосомах должен совпадать.','Gene order must be the same on both chromosomes.')});
+ return{u,v}}
+function parseR(s,n){const a=String(s).replace(/,/g,' ').trim().split(/[\s;]+/).filter(Boolean).map(parseFloat);
+ if(a.length<n-1||a.some(x=>!(x>=0&&x<=50)))throw n===3?L('Ikki masofa kiriting (A–B va B–C, 0–50%), masalan: 10, 20','Введите два расстояния (A–B и B–C, 0–50%), напр.: 10, 20','Enter two distances (A–B and B–C, 0–50%), e.g. 10, 20'):L('Masofa 0–50% oralig‘ida bo‘lsin','Расстояние должно быть 0–50%','Distance must be 0–50%');
+ return a.slice(0,n-1).map(x=>x/100)}
+function linkedG(h,r,c){const{u,v}=h,n=u.length,out=new Map();
+ const add=(a,p,t)=>{const k=a.join('');if(out.has(k))out.get(k).p+=p;else out.set(k,{a,p,t})};
+ if(n===2){const R=r[0];add(u,(1-R)/2,0);add(v,(1-R)/2,0);add([u[0],v[1]],R/2,1);add([v[0],u[1]],R/2,1)}
+ else{const[r1,r2]=r,d=c*r1*r2,s1=r1-d,s2=r2-d,p0=1-r1-r2+d;
+  add(u,p0/2,0);add(v,p0/2,0);
+  add([v[0],u[1],u[2]],s1/2,1);add([u[0],v[1],v[2]],s1/2,1);
+  add([u[0],u[1],v[2]],s2/2,2);add([v[0],v[1],u[2]],s2/2,2);
+  add([v[0],u[1],v[2]],d/2,3);add([u[0],v[1],u[2]],d/2,3)}
+ return{list:[...out.values()].filter(g=>g.p>1e-12),n:0}}
+
+/* ---- jadvallar ---- */
+function statTable(title,first,map,exact,cells,N){
+ const rows=Object.entries(map).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)).map(([k,p])=>{const r=[k];
+  if(exact){const n=Math.round(p*cells),g=gcd(n,cells)||1;r.push(n+' / '+cells,(n/g)+'/'+(cells/g))}else r.push(dec(p));
+  r.push(pc(p));if(N)r.push(+(p*N).toFixed(1));return r});
+ const head=[first];if(exact)head.push(L('Soni','Число','Count'),L('Kasr','Доля','Fraction'));else head.push(L('Ehtimollik','Вероятность','Probability'));
+ head.push('%');if(N)head.push(L('Kutiladigan son','Ожидаемое число','Expected')+' (N='+N+')');
+ const tot=Object.values(map).reduce((a,b)=>a+b,0);
+ const last=[L('Jami','Всего','Total')];if(exact)last.push(cells+' / '+cells,'1');else last.push(dec(tot));last.push(pc(tot));if(N)last.push(+(tot*N).toFixed(1));
+ return h4(title)+'<div style="overflow-x:auto">'+table(head,[...rows,last])+'</div>'}
+function gameteTable(title,G,n){
+ const tn=n===3?[L('Krossoversiz','Некроссоверные','Parental'),L('Bir karrali (A–B)','Одиночный (A–B)','Single (A–B)'),L('Bir karrali (B–C)','Одиночный (B–C)','Single (B–C)'),L('Qo‘sh karrali','Двойной','Double')]:[L('Krossoversiz','Некроссоверные','Parental'),L('Krossoverli','Кроссоверные','Recombinant')];
+ return h4(title)+'<div style="overflow-x:auto">'+table([L('Gameta','Гамета','Gamete'),L('Turi','Тип','Type'),'%'],G.map(g=>[g.a.join(''),tn[g.t],pc(g.p)]))+'</div>'}
+const T=()=>({none:[L('Genotiplar','Генотипы','Genotypes')],
+ c97:[L('Komplementar 9:7','Комплементарность 9:7','Complementary 9:7'),(a,b)=>a&&b?1:2],
+ r934:[L('Retsessiv epistaz 9:3:4 (aa bosadi)','Рецессивный эпистаз 9:3:4 (aa подавляет)','Recessive epistasis 9:3:4 (aa masks)'),(a,b)=>!a?3:b?1:2],
+ d1231:[L('Dominant epistaz 12:3:1','Доминантный эпистаз 12:3:1','Dominant epistasis 12:3:1'),(a,b)=>a?1:b?2:3],
+ d133:[L('Dominant epistaz 13:3','Доминантный эпистаз 13:3','Dominant epistasis 13:3'),(a,b)=>!a&&b?2:1],
+ p151:[L('Nokumulyativ polimeriya 15:1','Некумулятивная полимерия 15:1','Non-cumulative polymery 15:1'),(a,b)=>a||b?1:2],
+ cum:[L('Kumulyativ polimeriya 1:4:6:4:1','Кумулятивная полимерия 1:4:6:4:1','Cumulative polymery 1:4:6:4:1')]});
+const romn=['','I','II','III'];
+
+/* ---- Pennet / krossingover / o‘zaro ta’sir hisobi ---- */
+function calc(kind,v){
+ const cr=kind==='cross',it=kind==='inter',N=parseInt(v.N)||0;let G,H,cells=0,info,extra='';
+ const gmap={},pmap={};
+ if(cr){const hf=hapOf(v.m,v.ct),hm=hapOf(v.f,v.ct);if(hf.u.length!==hm.u.length)throw 0;const n=hf.u.length,r=parseR(v.r,n);
+  let c=parseFloat(String(v.c).replace(',','.'));if(isNaN(c))c=1;if(c<0||c>1)throw L('Koinsidensiya 0 dan 1 gacha bo‘lsin','Коинциденция от 0 до 1','Coincidence must be 0–1');
+  G=linkedG(hf,r,c);H=linkedG(hm,r,c);
+  if(n===3){const d=c*r[0]*r[1];extra=note(`🧬 A–B = <b>${+(r[0]*100).toFixed(2)}</b> cM, B–C = <b>${+(r[1]*100).toFixed(2)}</b> cM, A–C ≈ <b>${+((r[0]+r[1]-2*d)*100).toFixed(2)}</b> cM<br>${L('Qo‘sh krossingover (kutiladigan)','Двойной кроссинговер (ожидаемый)','Double crossover (expected)')}: <b>${pc(d)}</b> · ${L('koinsidensiya','коинциденция','coincidence')} c = ${c} · ${L('interferensiya','интерференция','interference')} I = ${+(1-c).toFixed(3)}`,'#EFF6FF','#2563EB')}
+  else extra=note(`🧬 A–B = <b>${+(r[0]*100).toFixed(2)}</b> cM`,'#EFF6FF','#2563EB');
+  const nm=(g,k)=>{const a=g.a.join(''),b=k.a.join('');return a<=b?a+'/'+b:b+'/'+a};
+  const ph=(g,k)=>g.a.map((x,i)=>{const y=k.a[i];return dom(x)||dom(y)?(dom(x)?x:y)+'–':x+y}).join(' ');
+  info=(g,k)=>({name:nm(g,k),ph:ph(g,k),cp:g.p*k.p});
+  extra+=gameteTable('♀ '+L('gametalari','гаметы','gametes'),G.list,n)+gameteTable('♂ '+L('gametalari','гаметы','gametes'),H.list,n);
+ }else{
+  const a=normalG(v.m,it?'':v.xm),b=normalG(v.f,it?'':v.xf);G=a;H=b;
+  if(G.list[0].a.length!==H.list[0].a.length||!G.list[0].x!==!H.list[0].x)throw 0;cells=G.n*H.n;
+  const t=it?v.t:'none',TT=T();
+  info=(g,k)=>{const a=g.a.map((x,i)=>{if(x.toUpperCase()!==k.a[i].toUpperCase())throw 0;return order(x,k.a[i])});
+   let name=a.map(z=>z.join('')).join(''),ph=a.map(z=>dom(z[0])?z[0]+'–':z.join('')).join(' ');
+   if(g.x){const s=[g.x,k.x].sort((x,y)=>(x==='Y')-(y==='Y'));name+=' '+s.join('');const male=s.includes('Y');const dd=s.filter(z=>z!=='Y'&&dom(z.slice(1)||'x'));ph+=' '+(male?'♂ ':'♀ ')+(male?s.join(''):dd.length?dd[0]+'–':s.join(''))}
+   if(t!=='none'){if(a.length!==2)throw 0;ph=t==='cum'?a.flat().filter(dom).length+' '+L('ta dominant allel','доминантных аллелей','dominant alleles'):romn[TT[t][1](dom(a[0][0]),dom(a[1][0]))]+L('-fenotip','-й фенотип',' phenotype')}
+   return{name,ph,cp:g.p*k.p}};
+ }
+ const L1=G.list.filter(g=>g.p>0),L2=H.list.filter(g=>g.p>0);
+ const lab=g=>cr?g.a.join(''):g.a.join('')+(g.x?' '+g.x:'');
+ let h=`<table style="border-collapse:collapse;font-size:12px"><tr>${td('♀ \\ ♂')}${L2.map(g=>td(lab(g),1)).join('')}</tr>`;
+ L1.forEach(g=>{h+='<tr>'+td(lab(g),1);L2.forEach(k=>{const r=info(g,k);gmap[r.name]=(gmap[r.name]||0)+r.cp;pmap[r.ph]=(pmap[r.ph]||0)+r.cp;
+  h+=td(r.name+(cr?'<br><small>'+pc(r.cp)+'</small>':(it?'<br><small>'+r.ph+'</small>':'')))});h+='</tr>'});h+='</table>';
+ const ex=!cr;
+ return extra+h4(L('Pennet katagi','Решётка Пеннета','Punnett square'))+'<div style="overflow-x:auto">'+h+'</div>'
+  +statTable(L('Genotiplar: soni va ko‘rsatkichlari','Генотипы: число и показатели','Genotypes: counts and indicators'),L('Genotip','Генотип','Genotype'),gmap,ex,cells,N)
+  +statTable(L('Fenotiplar: soni va ko‘rsatkichlari','Фенотипы: число и показатели','Phenotypes: counts and indicators'),L('Fenotip','Фенотип','Phenotype'),pmap,ex,cells,N)}
+
+/* ---- Xardi–Vaynberg ---- */
+function erfc(x){const t=1/(1+0.3275911*x);return(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x)}
+function val(s,unit,N){s=String(s).trim().replace(',','.');if(!s)return NaN;let x,mark=false;
+ if(/%$/.test(s)){x=parseFloat(s)/100;mark=true}else if(s.includes('/')){const[a,b]=s.split('/').map(parseFloat);x=a/b;mark=true}else x=parseFloat(s);
+ if(!mark){if(unit==='pct')x/=100;else if(unit==='n')x/=N}return x}
+function hwAuto(p,q,N,obs){const P=p*p,H=2*p*q,Q=q*q,cnt=x=>+x.toFixed(1);
+ let h=note(`<b>p + q = 1</b> → p (A) = <b>${dec(p)}</b> (${pc(p)}) · q (a) = <b>${dec(q)}</b> (${pc(q)})`);
+ h+=h4(L('Allellar','Аллели','Alleles'))+table([L('Allel','Аллель','Allele'),L('Chastota','Частота','Frequency'),'%',L('Soni','Число','Count')+' (2N='+2*N+')'],[['A (p)',dec(p),pc(p),cnt(2*p*N)],['a (q)',dec(q),pc(q),cnt(2*q*N)]]);
+ h+=h4(L('Genotiplar','Генотипы','Genotypes'))+'<div style="overflow-x:auto">'+table([L('Genotip','Генотип','Genotype'),L('Formula','Формула','Formula'),L('Qiymat','Значение','Value'),'%',L('Soni','Число','Count')+' (N='+N+')'],[['AA','p²',dec(P),pc(P),cnt(P*N)],['Aa','2pq',dec(H),pc(H),cnt(H*N)],['aa','q²',dec(Q),pc(Q),cnt(Q*N)],[L('Jami','Всего','Total'),'p²+2pq+q²',dec(P+H+Q),pc(P+H+Q),N]])+'</div>';
+ h+=h4(L('Fenotiplar','Фенотипы','Phenotypes'))+table([L('Fenotip','Фенотип','Phenotype'),L('Formula','Формула','Formula'),'%',L('Soni','Число','Count')],[[L('Dominant (A–)','Доминантный (A–)','Dominant (A–)'),'p²+2pq',pc(P+H),cnt((P+H)*N)],[L('Retsessiv (aa)','Рецессивный (aa)','Recessive (aa)'),'q²',pc(Q),cnt(Q*N)]]);
+ if(H>0)h+=note(`${L('Tashuvchilar (Aa)','Носители (Aa)','Carriers (Aa)')}: ${pc(H)} → ${L('har','каждый','1 in')} <b>${Math.round(1/H)}</b> ${L('kishidan 1 tasi','—1 из','people')} · ${L('dominant fenotiplilar orasida','среди доминантных','among dominant phenotype')}: <b>${pc(H/(P+H))}</b>`,'#FFFBEB','#D97706');
+ if(obs){const[a,b,c]=obs,n=a+b+c,pp=(2*a+b)/(2*n),qq=1-pp,E=[pp*pp*n,2*pp*qq*n,qq*qq*n],O=obs;const x2=O.reduce((s,o,i)=>s+(E[i]>0?(o-E[i])**2/E[i]:0),0),pv=erfc(Math.sqrt(x2/2));
+  h+=h4(L('Muvozanatni tekshirish (χ²)','Проверка равновесия (χ²)','Equilibrium test (χ²)'))+table([L('Genotip','Генотип','Genotype'),L('Kuzatilgan (O)','Наблюдаемое (O)','Observed (O)'),L('Kutilgan (E)','Ожидаемое (E)','Expected (E)'),'(O−E)²/E'],[['AA',O[0],+E[0].toFixed(2),+((O[0]-E[0])**2/E[0]).toFixed(3)],['Aa',O[1],+E[1].toFixed(2),+((O[1]-E[1])**2/E[1]).toFixed(3)],['aa',O[2],+E[2].toFixed(2),+((O[2]-E[2])**2/E[2]).toFixed(3)]]);
+  h+=note(`χ² = <b>${+x2.toFixed(3)}</b> (df = 1, ${L('kritik','критич.','critical')} 3.841, P ≈ ${+pv.toFixed(4)}) → ${x2<3.841?L('✅ populyatsiya Xardi–Vaynberg muvozanatida (farq ahamiyatsiz)','✅ популяция в равновесии Харди–Вайнберга','✅ population is in Hardy–Weinberg equilibrium'):L('⚠️ muvozanat buzilgan (farq ahamiyatli, P<0.05)','⚠️ равновесие нарушено (P<0.05)','⚠️ equilibrium is violated (P<0.05)')}`,x2<3.841?'#ECFDF5':'#FEF2F2',x2<3.841?'#0D7A5F':'#DC2626')}
+ return h}
+function hwCalc(v){const N=Math.max(1,parseInt(v.N)||1000),m=v.mode;let h='';
+ const bad=()=>{throw L('Kiritilgan qiymat noto‘g‘ri yoki oraliqdan tashqarida.','Неверное значение или вне диапазона.','Invalid or out-of-range value.')};
+ const x=val(v.v,v.u,N);
+ if(m==='abo'){const O=val(v.o,v.u,N),A=val(v.a,v.u,N),B=val(v.b,v.u,N);if([O,A,B].some(z=>!(z>=0&&z<=1))||O+A+B>1.0001)bad();
+  const r=Math.sqrt(O),p=Math.sqrt(A+O)-r,q=Math.sqrt(B+O)-r,dv=Math.abs(p+q+r-1),cnt=z=>+z.toFixed(1);if(p<0||q<0)bad();
+  const rows=[['I<sup>A</sup>I<sup>A</sup>','p²',p*p],['I<sup>A</sup>i','2pr',2*p*r],['I<sup>B</sup>I<sup>B</sup>','q²',q*q],['I<sup>B</sup>i','2qr',2*q*r],['I<sup>A</sup>I<sup>B</sup>','2pq',2*p*q],['ii','r²',r*r]].map(([g,f,z])=>[g,f,dec(z),pc(z),cnt(z*N)]);
+  h=note(`p (I<sup>A</sup>) = <b>${dec(p)}</b> · q (I<sup>B</sup>) = <b>${dec(q)}</b> · r (i) = <b>${dec(r)}</b> · p+q+r = ${dec(p+q+r)}`)+(dv>0.02?note(L('⚠️ Kiritilgan chastotalar muvozanatga to‘liq mos kelmaydi (p+q+r ≠ 1).','⚠️ Данные не вполне согласуются с равновесием (p+q+r ≠ 1).','⚠️ Inputs do not fully fit equilibrium (p+q+r ≠ 1).'),'#FEF2F2','#DC2626'):'')
+  +h4(L('Genotiplar','Генотипы','Genotypes'))+table([L('Genotip','Генотип','Genotype'),L('Formula','Формула','Formula'),L('Qiymat','Значение','Value'),'%',L('Soni','Число','Count')+' (N='+N+')'],rows)
+  +h4(L('Qon guruhlari (fenotip)','Группы крови (фенотип)','Blood groups (phenotype)'))+table([L('Guruh','Группа','Group'),L('Formula','Формула','Formula'),'%',L('Soni','Число','Count')],[['A (II)','p²+2pr',pc(p*p+2*p*r),cnt((p*p+2*p*r)*N)],['B (III)','q²+2qr',pc(q*q+2*q*r),cnt((q*q+2*q*r)*N)],['AB (IV)','2pq',pc(2*p*q),cnt(2*p*q*N)],['O (I)','r²',pc(r*r),cnt(r*r*N)]]);return h}
+ if(m==='x'){if(!(x>=0&&x<=1))bad();const q=x,p=1-q,cnt=z=>+(z*N/2).toFixed(1);
+  const rows=[['♂ X<sup>A</sup>Y','p',p],['♂ X<sup>a</sup>Y','q',q],['♀ X<sup>A</sup>X<sup>A</sup>','p²',p*p],['♀ X<sup>A</sup>X<sup>a</sup>','2pq',2*p*q],['♀ X<sup>a</sup>X<sup>a</sup>','q²',q*q]].map(r=>[r[0],r[1],dec(r[2]),pc(r[2]),cnt(r[2])]);
+  return note(`p = <b>${dec(p)}</b>, q = <b>${dec(q)}</b> (${L('X ga birikkan retsessiv belgi','рецессивный признак, сцепленный с X','X-linked recessive trait')})`)+h4(L('Genotiplar (har bir jins ichida)','Генотипы (внутри каждого пола)','Genotypes (within each sex)'))+'<div style="overflow-x:auto">'+table([L('Genotip','Генотип','Genotype'),L('Formula','Формула','Formula'),L('Qiymat','Значение','Value'),L('% jins ichida','% в поле','% within sex'),L('Soni','Число','Count')+' (N/2='+N/2+')'],rows)+'</div>'+note(`${L('Kasal erkaklar','Больные мужчины','Affected males')}: <b>${pc(q)}</b> · ${L('kasal ayollar','больные женщины','affected females')}: <b>${pc(q*q)}</b> · ${L('ayollar-tashuvchilar','женщины-носительницы','female carriers')}: <b>${pc(2*p*q)}</b>`,'#FFFBEB','#D97706')}
+ let p,q,obs=null;
+ if(m==='obs'){const o=[v.o1,v.o2,v.o3].map(z=>parseFloat(z));if(o.some(z=>!(z>=0))||o.reduce((a,b)=>a+b,0)<=0)bad();const n=o[0]+o[1]+o[2];p=(2*o[0]+o[1])/(2*n);q=1-p;obs=o;return hwAuto(p,q,n,obs)}
+ if(!(x>=0&&x<=1))bad();
+ if(m==='q2')q=Math.sqrt(x),p=1-q;
+ else if(m==='q')q=x,p=1-q;
+ else if(m==='p')p=x,q=1-p;
+ else if(m==='D')q=Math.sqrt(1-x),p=1-q;
+ else if(m==='H'){if(x>0.5)bad();q=(1-Math.sqrt(1-2*x))/2;p=1-q}
+ h=hwAuto(p,q,N,null);
+ if(m==='H'&&x<0.5)h+=note(L('2pq bir qiymatga ikki yechim beradi: p va q o‘rin almashishi mumkin (q = '+dec(q)+' yoki '+dec(p)+').','2pq даёт два решения: p и q можно поменять местами (q = '+dec(q)+' или '+dec(p)+').','2pq has two solutions: p and q may be swapped (q = '+dec(q)+' or '+dec(p)+').'),'#FFFBEB','#D97706');
+ return h}
+
+/* ---- interfeys ---- */
+const inpH=(c,l,v,ph)=>`<label style="display:block;margin:6px 0">${l}<input class="bio-input ${c}" value="${v}" ${ph?`placeholder="${ph}"`:''} autocapitalize="off" autocomplete="off" spellcheck="false"></label>`;
+const errH=e=>`<div class="warn-banner">${typeof e==='string'?e:L('Genotip xato. Namuna: AaBb, AaBbCc, XHXh / XhY; krossingoverda AB/ab yoki ABC/abc.','Ошибка генотипа. Пример: AaBb, AaBbCc, XHXh / XhY; для кроссинговера AB/ab или ABC/abc.','Invalid genotype. Example: AaBb, AaBbCc, XHXh / XhY; for crossing over AB/ab or ABC/abc.')}</div>`;
+function widget(pane,kind){const cr=kind==='cross',it=kind==='inter',d=document.createElement('div');d.className='card-panel pnw';
+ const TT=T();
+ d.innerHTML=`<h3>${L('Pennet jadvali (genotipni yozing)','Решётка Пеннета (введите генотип)','Punnett square (type the genotype)')}</h3>`
+ +(it?`<select class="bio-input t">${Object.entries(TT).map(([k,x])=>`<option value="${k}">${x[0]}</option>`).join('')}</select>`:'')
+ +(cr?`<p style="font-size:12px;margin:4px 0">${L('2 yoki 3 gen: <b>AB/ab</b> yoki <b>ABC/abc</b> (genlar xromosomadagi tartibida). Masofa(lar), %: <b>20</b> yoki <b>10, 20</b> (A–B, B–C).','2 или 3 гена: <b>AB/ab</b> или <b>ABC/abc</b> (в порядке на хромосоме). Расстояние, %: <b>20</b> или <b>10, 20</b> (A–B, B–C).','2 or 3 genes: <b>AB/ab</b> or <b>ABC/abc</b> (in chromosome order). Distance(s), %: <b>20</b> or <b>10, 20</b> (A–B, B–C).')}</p>`:'')
+ +inpH('m','♀ '+L('Ona genotipi','Генотип матери','Mother genotype'),cr?'ABC/abc':'AaBb')+inpH('f','♂ '+L('Ota genotipi','Генотип отца','Father genotype'),cr?'abc/abc':'AaBb')
+ +(cr?`<label style="display:block;margin:6px 0">${L('Agar “AaBbCc” shaklida yozilsa:','Если записано как «AaBbCc»:','If written as “AaBbCc”:')}<select class="bio-input ct"><option value="cis">${L('Cis (AB/ab)','Цис (AB/ab)','Cis (AB/ab)')}</option><option value="trans">${L('Trans (Ab/aB)','Транс (Ab/aB)','Trans (Ab/aB)')}</option></select></label>`+inpH('r',L('Krossingover masofasi, % (0–50)','Расстояние кроссинговера, % (0–50)','Crossover distance, % (0–50)'),'10, 20')+inpH('c',L('Koinsidensiya c (0–1, 3 genda; 1 = interferensiya yo‘q)','Коинциденция c (0–1, для 3 генов; 1 = без интерференции)','Coincidence c (0–1, 3 genes; 1 = no interference)'),'1')
+  :inpH('xm','♀ '+L('Jinsga birikkan genlar (ixtiyoriy, masalan XHXh)','Сцепленные с полом гены (необязательно, напр. XHXh)','Sex-linked genes (optional, e.g. XHXh)'),'')+inpH('xf','♂ '+L('Jinsga birikkan genlar (ixtiyoriy, masalan XhY)','Сцепленные с полом гены (необязательно, напр. XhY)','Sex-linked genes (optional, e.g. XhY)'),''))
+ +inpH('N',L('Avlod soni N (ixtiyoriy)','Число потомков N (необязательно)','Number of offspring N (optional)'),cr?'1000':'')
+ +`<button type="button" class="subtab-btn active go">${L('Hisoblash','Рассчитать','Calculate')}</button><div class="out" style="margin-top:8px"></div>`;
+ pane.appendChild(d);const q=c=>d.querySelector('.'+c),g=c=>{const e=q(c);return e?e.value:''};
+ if(it)q('t').onchange=()=>{const t=q('t').value;q('m').value=q('f').value=t==='cum'?'A1a1A2a2':(t[0]==='d'||t[0]==='r')?'IiAa':t==='p151'?'A1a1A2a2':'AaBb'};
+ const run=()=>{try{q('out').innerHTML=calc(kind,{m:g('m'),f:g('f'),xm:g('xm'),xf:g('xf'),r:g('r'),c:g('c'),ct:g('ct'),N:g('N'),t:g('t')})}catch(e){q('out').innerHTML=errH(e)}};
+ q('go').onclick=run;d.addEventListener('keydown',e=>{if(e.key==='Enter')run()})}
+
+function hwWidget(pane){const d=document.createElement('div');d.className='card-panel pnw';
+ const modes=[['q2',L('aa (retsessiv fenotip) chastotasi — q²','частота аа (рецессивный фенотип) — q²','frequency of aa (recessive phenotype) — q²')],['q',L('q (a allel chastotasi)','q (частота аллеля a)','q (allele a frequency)')],['p',L('p (A allel chastotasi)','p (частота аллеля A)','p (allele A frequency)')],['D',L('dominant fenotip (A–) chastotasi','частота доминантного фенотипа (A–)','dominant phenotype (A–) frequency')],['H',L('geterozigotalar (Aa) chastotasi — 2pq','частота гетерозигот (Aa) — 2pq','heterozygote (Aa) frequency — 2pq')],['obs',L('kuzatilgan genotip sonlari (AA, Aa, aa) + χ² test','наблюдаемые числа генотипов (AA, Aa, aa) + тест χ²','observed genotype counts (AA, Aa, aa) + χ² test')],['x',L('X ga birikkan retsessiv (erkaklarda q)','сцепленный с X рецессивный (q у мужчин)','X-linked recessive (q in males)')],['abo',L('ABO qon guruhlari (3 allel: p, q, r)','группы крови ABO (3 аллеля: p, q, r)','ABO blood groups (3 alleles: p, q, r)')]];
+ d.innerHTML=`<h3>${L('Xardi–Vaynberg qonuni','Закон Харди–Вайнберга','Hardy–Weinberg law')}</h3>`
+ +`<label style="display:block;margin:6px 0">${L('Ma’lum ko‘rsatkich:','Известный показатель:','Known indicator:')}<select class="bio-input mode">${modes.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join('')}</select></label>`
+ +`<label class="uw" style="display:block;margin:6px 0">${L('Qiymat formati:','Формат значения:','Value format:')}<select class="bio-input u"><option value="f">${L('Kasr / foiz belgisi (0.04 · 4% · 1/2500)','Доля / знак % (0.04 · 4% · 1/2500)','Fraction / % sign (0.04 · 4% · 1/2500)')}</option><option value="pct">${L('Foiz (4 = 4%)','Проценты (4 = 4%)','Percent (4 = 4%)')}</option><option value="n">${L('Soni (N dan)','Число (из N)','Count (out of N)')}</option></select></label>`
+ +`<div class="g g-v">${inpH('v',L('Qiymat','Значение','Value'),'0.04')}</div>`
+ +`<div class="g g-obs" style="display:none">${inpH('o1','AA ('+L('soni','число','count')+')','')+inpH('o2','Aa ('+L('soni','число','count')+')','')+inpH('o3','aa ('+L('soni','число','count')+')','')}</div>`
+ +`<div class="g g-abo" style="display:none">${inpH('ao','O (I) — '+L('chastota yoki %','частота или %','frequency or %'),'')+inpH('aa','A (II) — '+L('chastota yoki %','частота или %','frequency or %'),'')+inpH('ab','B (III) — '+L('chastota yoki %','частота или %','frequency or %'),'')}<small>${L('AB (IV) qolgan qismi sifatida hisoblanadi.','AB (IV) считается как остаток.','AB (IV) is calculated as the remainder.')}</small></div>`
+ +`<div class="g-N">${inpH('N',L('Aholi soni N','Численность популяции N','Population size N'),'1000')}</div>`
+ +`<div class="g-pn">${inpH('pf','♀ '+L('Pennet uchun genotip (ixtiyoriy)','Генотип для решётки (необязательно)','Genotype for Punnett square (optional)'),'Aa')}${inpH('pm','♂ '+L('Pennet uchun genotip (ixtiyoriy)','Генотип для решётки (необязательно)','Genotype for Punnett square (optional)'),'Aa')}</div>`
+ +`<button type="button" class="subtab-btn active go">${L('Hisoblash','Рассчитать','Calculate')}</button><div class="out" style="margin-top:8px"></div>`;
+ pane.innerHTML='';pane.appendChild(d);const q=c=>d.querySelector('.'+c),show=(c,b)=>{d.querySelector('.'+c).style.display=b?'':'none'};
+ const defs={q2:'0.04',q:'0.2',p:'0.8',D:'0.96',H:'0.32',x:'0.08'};
+ const upd=()=>{const m=q('mode').value;show('g-v',!['obs','abo'].includes(m));show('g-obs',m==='obs');show('g-abo',m==='abo');show('uw',m!=='obs');show('g-N',m!=='obs');show('g-pn',!['x','abo'].includes(m));if(defs[m])q('v').value=defs[m]};
+ q('mode').onchange=upd;
+ const run=()=>{const out=q('out');let h='';
+  try{h=hwCalc({mode:q('mode').value,u:q('u').value,v:q('v').value,N:q('N').value,o1:q('o1').value,o2:q('o2').value,o3:q('o3').value,o:q('ao').value,a:q('aa').value,b:q('ab').value})}catch(e){out.innerHTML=errH(e);return}
+  if(!['x','abo'].includes(q('mode').value)&&(q('pf').value.trim()||q('pm').value.trim())){try{h+='<hr>'+calc('punnett',{m:q('pf').value,f:q('pm').value,xm:'',xf:'',N:''})}catch(e){h+=errH(e)}}
+  out.innerHTML=h};
+ q('go').onclick=run;d.addEventListener('keydown',e=>{if(e.key==='Enter')run()})}
+
+window.__bhGen9={calc,hwCalc,setLang:l=>{LG=l}};
+window.renderGenetikaModule=function(c,l){LG=l||window.BIOHELIX_LANG||window.currentLang||'uz';old(c,l);if(!c)return;
+ ['punnett','cross','inter'].forEach(k=>{const p=c.querySelector('#gpane_'+k);if(!p)return;p.querySelectorAll('.pnw').forEach(e=>e.remove());widget(p,k)});
+ const hw=c.querySelector('#gpane_hw');if(hw)hwWidget(hw)};
+})();

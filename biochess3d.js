@@ -310,8 +310,13 @@
             this.container.style.position = 'relative';
             this.container.style.overflow = 'hidden';
             this.container.style.userSelect = 'none';
-            const w = this.container.clientWidth || 640;
-            const h = this.container.clientHeight || 520;
+            this.container.style.display = 'flex';
+            this.container.style.flexDirection = 'column';
+            this.canvasWrap = document.createElement('div');
+            Object.assign(this.canvasWrap.style, { flex: '1 1 auto', minHeight: '0', position: 'relative', width: '100%', order: '1', overflow: 'hidden' });
+            this.container.appendChild(this.canvasWrap);
+            const w = this.canvasWrap.clientWidth || this.container.clientWidth || 640;
+            const h = this.canvasWrap.clientHeight || 360;
             this.scene = new THREE.Scene();
             this.scene.background = new THREE.Color(0x0b1120);
             this.scene.fog = new THREE.FogExp2(0x0b1120, 0.032);
@@ -322,7 +327,8 @@
             this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             this.renderer.shadowMap.enabled = true;
             this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-            this.container.appendChild(this.renderer.domElement);
+            Object.assign(this.renderer.domElement.style, { position: 'absolute', left: '0', top: '0', display: 'block' });
+            this.canvasWrap.appendChild(this.renderer.domElement);
 
             this.scene.add(new THREE.AmbientLight(0xffffff, 0.65));
             const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
@@ -369,7 +375,9 @@
         _updateCameraPosition() {
             const views = [[0, 8.2, 8.0, 0.2], [8.2, 7.8, 0, 0], [0, 8.2, -8.0, -0.2], [0, 11.2, 0.01, 0]];
             const [x, y, z, lz] = views[this.cameraAngleIndex % views.length];
-            this.camera.position.set(x, y, z);
+            const asp = this.camera.aspect || 1;
+            const k = Math.max(1, 1.18 / asp); // tor ekranda butun taxta sig'ishi uchun kamerani uzoqlashtiramiz
+            this.camera.position.set(x * k, y * k, z * k);
             this.camera.lookAt(0, 0, lz);
         }
 
@@ -470,7 +478,7 @@
         _buildUI() {
             this.hudTop = document.createElement('div');
             Object.assign(this.hudTop.style, {
-                position: 'absolute', top: '10px', left: '10px', right: '10px', display: 'flex', flexWrap: 'wrap',
+                position: 'relative', order: '0', flex: '0 0 auto', margin: '6px 6px 0', display: 'flex', flexWrap: 'wrap',
                 justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 12px',
                 background: 'rgba(15, 23, 42, 0.85)', borderRadius: '12px', color: '#f8fafc', fontSize: '13px', zIndex: '10'
             });
@@ -481,7 +489,7 @@
 
             this.hudBottom = document.createElement('div');
             Object.assign(this.hudBottom.style, {
-                position: 'absolute', bottom: '10px', left: '10px', right: '10px', display: 'flex', flexWrap: 'wrap',
+                position: 'relative', order: '2', flex: '0 0 auto', margin: '0 6px 6px', display: 'flex', flexWrap: 'wrap',
                 justifyContent: 'center', gap: '6px', padding: '8px', background: 'rgba(15, 23, 42, 0.85)', borderRadius: '12px', zIndex: '10'
             });
             const selStyle = { padding: '6px 8px', borderRadius: '8px', border: '1px solid #475569', background: '#1e293b', color: '#f8fafc', fontSize: '12px' };
@@ -520,7 +528,7 @@
             this.newBtn = document.createElement('button'); Object.assign(this.newBtn.style, btnStyle);
             this.newBtn.textContent = tr('biochess.new_game'); this.newBtn.onclick = () => this.newGame();
 
-            this.hudBottom.append(this.startBtn, this.modeSelect, this.diffSelect, this.sideSelect, this.undoBtn, this.camBtn, this.newBtn);
+            this.hudBottom.append(this.modeSelect, this.diffSelect, this.sideSelect, this.undoBtn, this.camBtn, this.newBtn);
             this.container.appendChild(this.hudBottom);
 
             this.promoModal = document.createElement('div');
@@ -588,12 +596,18 @@
                 }
             };
             this._onResize = () => {
-                if (!this.container || !this.renderer) return;
-                const w = this.container.clientWidth || 640, h = this.container.clientHeight || 520;
+                if (!this.canvasWrap || !this.renderer) return;
+                const w = this.canvasWrap.clientWidth || 320, h = this.canvasWrap.clientHeight || 320;
                 this.camera.aspect = w / h;
                 this.camera.updateProjectionMatrix();
                 this.renderer.setSize(w, h);
+                this._updateCameraPosition();
             };
+            if (typeof ResizeObserver !== 'undefined') {
+                this._resizeObs = new ResizeObserver(() => this._onResize());
+                this._resizeObs.observe(this.canvasWrap);
+            }
+            setTimeout(() => this._onResize && this._onResize(), 0);
             this.renderer.domElement.addEventListener('pointerdown', this._onPointerDown);
             window.addEventListener('resize', this._onResize);
         }
@@ -685,6 +699,7 @@
             cancelAnimationFrame(this.rafId);
             if (this.worker) this.worker.terminate();
             window.removeEventListener('resize', this._onResize);
+            if (this._resizeObs) { this._resizeObs.disconnect(); this._resizeObs = null; }
             if (this.renderer && this.renderer.domElement) {
                 this.renderer.domElement.removeEventListener('pointerdown', this._onPointerDown);
                 this.renderer.dispose();
@@ -702,7 +717,7 @@
             global.BIOHELIX_LANG = lang;
             global.currentLang = lang;
         }
-        mount.innerHTML = `<div id="bioChessStage" class="game-3d-stage" style="height:min(430px,calc(100dvh - 170px));min-height:240px;"></div>`;
+        mount.innerHTML = `<div id="bioChessStage" class="game-3d-stage" style="height:min(640px,calc(100dvh - 150px));min-height:420px;"></div>`;
         const stage = mount.querySelector('#bioChessStage');
         const instance = new BioChess3D(stage, {
             workerPath: 'chess_worker.js',
