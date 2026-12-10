@@ -235,7 +235,6 @@
     const GAMES_META = [
       { id: 1, key: 'evo2048', icon: '🧬', titleKey: 'game_1_title', ruleKey: 'game_1_rule', badge: '3D • 2048' },
       { id: 2, key: 'biomatch3', icon: '⚛️', titleKey: 'game_2_title', ruleKey: 'game_2_rule', badge: '3D • MATCH' },
-      { id: 3, key: 'biokvest', icon: '🔐', titleKey: 'game_3_title', ruleKey: 'game_3_rule', badge: '3D • QUEST' },
       { id: 4, key: 'dnksprint', icon: '⚡', titleKey: 'game_4_title', ruleKey: 'game_4_rule', badge: '3D • RUN' },
       { id: 5, key: 'biodetective', icon: '🕵️', titleKey: 'game_5_title', ruleKey: 'game_5_rule', badge: '3D • CLUE' },
       { id: 6, key: 'microhunt', icon: '🦠', titleKey: 'game_6_title', ruleKey: 'game_6_rule', badge: '3D • CELL' },

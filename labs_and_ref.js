@@ -155,7 +155,7 @@
         </div>
 
         <div class="lab-canvas-stage" style="margin-top:8px;">
-          <canvas id="lab3dCanvas" style="width:100%; height:220px; display:block; border-radius:12px;"></canvas>
+          <canvas id="lab3dCanvas" style="width:100%; height:300px; display:block; border-radius:18px; box-shadow:0 14px 30px #0006;"></canvas>
         </div>
 
         <div id="osmChartWrap" style="margin-top:10px; background:#0F172A; border-radius:12px; padding:8px 10px; border:1px solid #1E293B;">
@@ -464,6 +464,14 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
+      // 3D xona: perspektiva poli, nur va suzuvchi zarralar
+      ctx.strokeStyle = '#5eead433'; ctx.lineWidth = 1;
+      for (let i = -8; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(w / 2 + i * w * 0.04, h * 0.62); ctx.lineTo(w / 2 + i * w * 0.16, h); ctx.stroke(); }
+      for (let i = 0; i < 7; i++) { const y = h * (0.62 + 0.38 * Math.pow((i + (animTick % 1)) / 7, 2)); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      const glow = ctx.createRadialGradient(w / 2, h * 0.3, 5, w / 2, h * 0.3, w * 0.6);
+      glow.addColorStop(0, '#99f6e455'); glow.addColorStop(1, '#99f6e400');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 30; i++) { const z = 0.3 + (i % 7) / 10; ctx.fillStyle = `rgba(204,251,241,${z * 0.5})`; ctx.beginPath(); ctx.arc((i * 83) % w, h - ((i * 47 + animTick * 20 * z) % h), z * 3, 0, 7); ctx.fill(); }
       const v1 = parseFloat(p1Range.value);
       const v2 = parseFloat(p2Range.value);
       const id = LAB_EXPERIMENTS[activeExpIdx].id;

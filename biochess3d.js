@@ -702,7 +702,7 @@
             global.BIOHELIX_LANG = lang;
             global.currentLang = lang;
         }
-        mount.innerHTML = `<div id="bioChessStage" class="game-3d-stage" style="height:430px;"></div>`;
+        mount.innerHTML = `<div id="bioChessStage" class="game-3d-stage" style="height:min(430px,calc(100dvh - 170px));min-height:240px;"></div>`;
         const stage = mount.querySelector('#bioChessStage');
         const instance = new BioChess3D(stage, {
             workerPath: 'chess_worker.js',
@@ -729,3 +729,20 @@
         return instance;
     };
 })(typeof window !== 'undefined' ? window : this);
+
+/* v8.2: mevali donalar */
+(function(){const P=window.BioChess3D&&window.BioChess3D.prototype;if(!P)return;
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.32,metalness:.08});
+function add(g,geo,c,x,y,z,s){const m=new THREE.Mesh(geo,M(c));m.position.set(x,y,z);if(s)m.scale.set(...s);m.castShadow=true;g.add(m);return m}
+const S=r=>new THREE.SphereGeometry(r,28,22),C=(r,h,n)=>new THREE.ConeGeometry(r,h,n||20);
+function leaves(g,y,n,r){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,l=add(g,C(.045,.2,6),0x2e9e44,Math.cos(a)*r,y,Math.sin(a)*r);l.rotation.z=-Math.cos(a)*.7;l.rotation.x=Math.sin(a)*.7}}
+function make(self,w,fn){const g=new THREE.Group();g.add(self._createPedestal(w,.95));fn(g,(a,b)=>w?a:b);return g}
+const F={
+_createBrainKing:(g,k)=>{add(g,S(.25),k(0xffc93c,0x9a6400),0,.45,0,[1,1.35,1]);leaves(g,.83,6,.08);add(g,C(.07,.28,6),0x2e9e44,0,.9,0)},
+_createHeartQueen:(g,k)=>{add(g,C(.27,.46),k(0xff4d5e,0x8e1030),0,.38,0).rotation.x=Math.PI;add(g,S(.27),k(0xff4d5e,0x8e1030),0,.6,0,[1,.55,1]);leaves(g,.76,7,.1)},
+_createLiverRook:(g,k)=>{add(g,S(.29),k(0x58c45a,0x14532d),0,.42,0);for(let i=0;i<4;i++)add(g,new THREE.TorusGeometry(.288,.014,8,36),k(0x1f7a33,0x86c98f),0,.42,0).rotation.y=i*Math.PI/4},
+_createLungsBishop:(g,k)=>{const c=k(0xd7e65a,0x6b7a12);add(g,S(.24),c,0,.34,0);add(g,S(.15),c,0,.58,0,[1,1.2,1]);add(g,C(.025,.14,8),0x6b4423,0,.8,0)},
+_createKidneyKnight:(g,k)=>{const b=add(g,new THREE.TorusGeometry(.24,.095,16,28,Math.PI*1.15),k(0xffe135,0xa98600),0,.45,0);b.rotation.z=Math.PI*.9;add(g,S(.06),0x6b4423,.04,.7,0)},
+_createStomachPawn:(g,k)=>{add(g,S(.21),k(0xff7043,0x7b1fa2),0,.32,0,[1,.92,1]);add(g,C(.022,.12,8),0x6b4423,0,.55,0);add(g,S(.06),0x2e9e44,.07,.55,0,[1.4,.3,.8])}};
+Object.keys(F).forEach(n=>{P[n]=function(w){return make(this,w,F[n])}});
+})();

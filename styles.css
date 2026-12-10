@@ -1695,3 +1695,14 @@ body.force-landscape .game-3d-stage {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* v8.2: kalkulyator */
+.calc-sheet{background:linear-gradient(165deg,#1e1b4b,#0f172a);border:1px solid #6366f155;border-radius:28px}
+.calc-display{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:20px}
+.calc-expr{color:#a5b4fc}.calc-res{color:#fff}
+.calc-tab,.calc-mini-btn,.calc-close-btn{background:#ffffff12;color:#e0e7ff;border-color:transparent}
+.calc-tab.active{background:#6366f1;color:#fff}
+.calc-grid .c-btn{background:#ffffff14;color:#fff;border:0;border-radius:18px;box-shadow:0 4px 0 #0006;transition:transform .08s}
+.calc-grid .c-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.calc-grid .c-btn.c-op{background:#6366f1}.calc-grid .c-btn.c-sci{background:#0e7490}
+.calc-grid .c-btn.c-eq{background:linear-gradient(135deg,#f59e0b,#ec4899)}
