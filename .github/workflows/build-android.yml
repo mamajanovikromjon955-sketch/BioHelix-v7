@@ -35,6 +35,9 @@ jobs:
         with:
           gradle-version: "8.2.1"
 
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
       - name: Install npm dependencies (including Three.js)
         run: npm install --no-audit --no-fund
 
