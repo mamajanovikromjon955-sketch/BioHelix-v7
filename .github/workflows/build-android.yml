@@ -101,13 +101,4 @@ jobs:
           fi
           if [ -f "BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab" ]; then
             cp "BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab" "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab"
-          elif [ -f "android/app/build/outputs/bundle/release/app-release.aab" ]; then
-            cp "android/app/build/outputs/bundle/release/app-release.aab" "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-release.aab"
-          fi
-
-      - name: Upload APK and Signed AAB artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: BioHelix-v8.0.0-Android-Builds
-          path: dist-artifacts/*
-          if-no-files-found: warn
+          elif [ -f "android/app
