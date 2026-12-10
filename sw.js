@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'biohelix-v8.6.0-biochess-cache';
+const CACHE_NAME = 'biohelix-v8.6.2-biochess-cache';
 
 const ASSETS_TO_CACHE = [
     './',

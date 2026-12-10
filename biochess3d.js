@@ -56,7 +56,7 @@
             this.legalMoves = [];
             this.isAIThinking = false;
             this.pendingPromotion = null;
-            this.cameraAngleIndex = 0;
+            this.cameraAngleIndex = this.playerSide === 'w' ? 0 : 2;
             this.settingsOpen = false;
 
             this.geometryCache = {};
@@ -90,49 +90,46 @@
         }
 
         _initCache() {
-            // Classic chess pedestal materials (High team contrast)
+            // Classic chess pedestal materials (White = ivory pearl, Black = rich dark charcoal-bronze with clear shading)
             this._mat('ped_w', () => new THREE.MeshStandardMaterial({
                 color: 0xf8fafc, roughness: 0.28, metalness: 0.08
             }));
             this._mat('ped_b', () => new THREE.MeshStandardMaterial({
-                color: 0x0f172a, roughness: 0.32, metalness: 0.28,
-                emissive: 0x0284c7, emissiveIntensity: 0.12
+                color: 0x263042, roughness: 0.34, metalness: 0.25,
+                emissive: 0x0f172a, emissiveIntensity: 0.2
             }));
 
-            // Metallic trim rings & accents
+            // Metallic trim rings & crowns
             this._mat('gold', () => new THREE.MeshStandardMaterial({
-                color: 0xfbbf24, roughness: 0.22, metalness: 0.78
+                color: 0xf59e0b, roughness: 0.24, metalness: 0.78
             }));
             this._mat('cyan', () => new THREE.MeshStandardMaterial({
-                color: 0x38bdf8, roughness: 0.22, metalness: 0.7,
-                emissive: 0x0ea5e9, emissiveIntensity: 0.22
+                color: 0x38bdf8, roughness: 0.24, metalness: 0.68,
+                emissive: 0x0284c7, emissiveIntensity: 0.24
             }));
 
-            // Eyes & Ivory
             this._mat('eye_w', () => new THREE.MeshBasicMaterial({ color: 0xffffff }));
             this._mat('eye_p', () => new THREE.MeshBasicMaterial({ color: 0x090d16 }));
-            this._mat('ivory', () => new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.25 }));
+            this._mat('ivory', () => new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.22 }));
 
-            // Animal bust materials: White team = warm ivory/golden/natural light; Black team = deep bronze/obsidian with subtle cyan rim
-            const makeAnimalMat = (wHex, bHex, rough = 0.42) => {
-                return {
-                    w: new THREE.MeshStandardMaterial({ color: wHex, roughness: rough, metalness: 0.06 }),
-                    b: new THREE.MeshStandardMaterial({
-                        color: bHex, roughness: rough, metalness: 0.22,
-                        emissive: 0x0369a1, emissiveIntensity: 0.14
-                    })
-                };
-            };
+            // Distinct sculpted animal tones for BOTH teams so dark pieces never turn into black blobs
+            const makeAnimalMat = (wHex, bHex, rough = 0.40) => ({
+                w: new THREE.MeshStandardMaterial({ color: wHex, roughness: rough, metalness: 0.06 }),
+                b: new THREE.MeshStandardMaterial({
+                    color: bHex, roughness: rough, metalness: 0.18,
+                    emissive: 0x1e293b, emissiveIntensity: 0.18
+                })
+            });
 
-            const lion = makeAnimalMat(0xfde68a, 0x451a03, 0.42);
-            const mane = makeAnimalMat(0xd97706, 0x1c1917, 0.55);
-            const wolf = makeAnimalMat(0xe2e8f0, 0x1e293b, 0.44);
-            const wolfDark = makeAnimalMat(0x94a3b8, 0x090d16, 0.48);
-            const bear = makeAnimalMat(0xd6a87c, 0x291811, 0.48);
-            const elephant = makeAnimalMat(0xcbd5e1, 0x1e293b, 0.46);
-            const horse = makeAnimalMat(0xfef3c7, 0x271914, 0.38);
-            const horseMane = makeAnimalMat(0xb45309, 0x0f172a, 0.5);
-            const ant = makeAnimalMat(0xfdba74, 0x1e1b4b, 0.36);
+            const lion = makeAnimalMat(0xfde047, 0xb45309, 0.38);       // Golden Lion vs Copper-Bronze Lion
+            const mane = makeAnimalMat(0xd97706, 0x451a03, 0.52);       // Amber Mane vs Deep Mahogany Mane
+            const wolf = makeAnimalMat(0xe2e8f0, 0x64748b, 0.42);       // Silver Wolf vs Steel-Slate Wolf
+            const wolfDark = makeAnimalMat(0x94a3b8, 0x334155, 0.46);
+            const bear = makeAnimalMat(0xd99b66, 0x7c3f24, 0.46);       // Honey Bear vs Grizzly Brown Bear
+            const elephant = makeAnimalMat(0xcbd5e1, 0x475569, 0.44);   // Light Grey Elephant vs Charcoal Elephant
+            const horse = makeAnimalMat(0xfef3c7, 0x854d0e, 0.36);      // Palomino Horse vs Chestnut-Bronze Horse
+            const horseMane = makeAnimalMat(0xb45309, 0x1e1b18, 0.48);
+            const ant = makeAnimalMat(0xfb923c, 0x4f46e5, 0.35);        // Amber Ant vs Royal Indigo-Bronze Ant
 
             this._mat('lion_w', () => lion.w); this._mat('lion_b', () => lion.b);
             this._mat('mane_w', () => mane.w); this._mat('mane_b', () => mane.b);
@@ -148,20 +145,21 @@
             this._geo('pupil_s', () => new THREE.SphereGeometry(0.02, 10, 10));
         }
 
-        // Classic lathe-turned chess pedestal (diameter ~0.64-0.74 -> fits cleanly in 1.0 tile)
+        // Tall, slender lathe-turned chess pedestal (regal proportions, never squat)
         _createChessPedestal(isWhite, baseRadius, height, isRook = false) {
-            const key = `ped_${baseRadius.toFixed(2)}_${height.toFixed(2)}_${isRook ? 1 : 0}`;
+            const key = `ped_tall_${baseRadius.toFixed(2)}_${height.toFixed(2)}_${isRook ? 1 : 0}`;
             const geo = this._geo(key, () => {
                 const r0 = baseRadius;
                 const pts = [
                     new THREE.Vector2(0, 0),
                     new THREE.Vector2(r0, 0),
-                    new THREE.Vector2(r0, height * 0.14),
-                    new THREE.Vector2(r0 * 0.86, height * 0.24),
-                    new THREE.Vector2(r0 * 0.90, height * 0.32),
-                    new THREE.Vector2(r0 * 0.62, height * 0.56),
-                    new THREE.Vector2(r0 * 0.56, height * 0.78),
-                    new THREE.Vector2(r0 * 0.78, height * 0.88),
+                    new THREE.Vector2(r0, height * 0.10),
+                    new THREE.Vector2(r0 * 0.84, height * 0.17),
+                    new THREE.Vector2(r0 * 0.88, height * 0.23),
+                    new THREE.Vector2(r0 * 0.56, height * 0.42),
+                    new THREE.Vector2(r0 * 0.46, height * 0.72),
+                    new THREE.Vector2(r0 * 0.72, height * 0.84),
+                    new THREE.Vector2(r0 * 0.64, height * 0.91),
                     new THREE.Vector2(r0 * 0.74, height),
                     new THREE.Vector2(0, height)
                 ];
@@ -174,27 +172,27 @@
             pedMesh.receiveShadow = true;
             g.add(pedMesh);
 
-            // Team contrast ring near base + collar ring at top
-            const ringBaseGeo = this._geo(`ring_b_${baseRadius.toFixed(2)}`, () => new THREE.TorusGeometry(baseRadius * 0.93, 0.022, 10, 28));
+            // Base ring + waist collar ring
+            const ringBaseGeo = this._geo(`ring_b_${baseRadius.toFixed(2)}`, () => new THREE.TorusGeometry(baseRadius * 0.91, 0.022, 10, 28));
             const ringBase = new THREE.Mesh(ringBaseGeo, this._mat(isWhite ? 'gold' : 'cyan'));
             ringBase.rotation.x = Math.PI / 2;
-            ringBase.position.y = height * 0.16;
+            ringBase.position.y = height * 0.11;
             g.add(ringBase);
 
-            const ringTopGeo = this._geo(`ring_t_${baseRadius.toFixed(2)}`, () => new THREE.TorusGeometry(baseRadius * 0.76, 0.018, 10, 24));
-            const ringTop = new THREE.Mesh(ringTopGeo, this._mat(isWhite ? 'gold' : 'cyan'));
-            ringTop.rotation.x = Math.PI / 2;
-            ringTop.position.y = height * 0.92;
-            g.add(ringTop);
+            const ringCollarGeo = this._geo(`ring_c_${baseRadius.toFixed(2)}`, () => new THREE.TorusGeometry(baseRadius * 0.68, 0.018, 10, 24));
+            const ringCollar = new THREE.Mesh(ringCollarGeo, this._mat(isWhite ? 'gold' : 'cyan'));
+            ringCollar.rotation.x = Math.PI / 2;
+            ringCollar.position.y = height * 0.85;
+            g.add(ringCollar);
 
-            // Crenellations (castle battlements) for Rook pedestal
+            // Crenellations (castle battlements) for Rook tower
             if (isRook) {
-                const merlonGeo = this._geo('rook_merlon', () => new THREE.BoxGeometry(0.085, 0.075, 0.065));
+                const merlonGeo = this._geo('rook_merlon', () => new THREE.BoxGeometry(0.085, 0.085, 0.065));
                 const mat = this._mat(isWhite ? 'ped_w' : 'ped_b');
                 for (let i = 0; i < 6; i++) {
                     const a = (i / 6) * Math.PI * 2;
                     const m = new THREE.Mesh(merlonGeo, mat);
-                    m.position.set(Math.cos(a) * (baseRadius * 0.68), height + 0.03, Math.sin(a) * (baseRadius * 0.68));
+                    m.position.set(Math.cos(a) * (baseRadius * 0.67), height + 0.035, Math.sin(a) * (baseRadius * 0.67));
                     m.rotation.y = -a;
                     m.castShadow = true;
                     g.add(m);
@@ -227,279 +225,265 @@
             });
         }
 
-        // 1. KING — LION (Tallest, crowned)
+        // 1. KING — LION (Tallest ~1.72 units, majestic mane & crown)
         _createLionKing(isWhite) {
             const root = new THREE.Group();
-            const pedH = 0.54;
-            root.add(this._createChessPedestal(isWhite, 0.36, pedH));
+            const pedH = 0.94;
+            root.add(this._createChessPedestal(isWhite, 0.35, pedH));
 
             const bodyMat = this._mat(isWhite ? 'lion_w' : 'lion_b');
             const maneMat = this._mat(isWhite ? 'mane_w' : 'mane_b');
             const trim = this._mat(isWhite ? 'gold' : 'cyan');
 
-            // Broad lion chest on top of pedestal
             const chest = new THREE.Mesh(
-                this._geo('lion_chest', () => new THREE.CylinderGeometry(0.17, 0.22, 0.16, 18)),
+                this._geo('lion_chest', () => new THREE.CylinderGeometry(0.16, 0.22, 0.22, 18)),
                 maneMat
             );
-            chest.position.y = pedH + 0.07;
+            chest.position.y = pedH + 0.10;
             chest.castShadow = true;
             root.add(chest);
 
             const headGroup = new THREE.Group();
             headGroup.name = 'head';
-            headGroup.position.set(0, pedH + 0.26, 0.02);
+            headGroup.position.set(0, pedH + 0.34, 0.02);
 
-            // Mane ring + back ruff
-            const maneGeo = this._geo('lion_mane', () => new THREE.TorusGeometry(0.165, 0.075, 12, 22));
-            const maneMesh = new THREE.Mesh(maneGeo, maneMat);
+            const maneMesh = new THREE.Mesh(
+                this._geo('lion_mane', () => new THREE.TorusGeometry(0.175, 0.082, 12, 22)),
+                maneMat
+            );
             maneMesh.position.set(0, 0.02, -0.02);
             maneMesh.castShadow = true;
 
-            const cranium = new THREE.Mesh(this._geo('lion_head', () => new THREE.SphereGeometry(0.155, 18, 16)), bodyMat);
+            const cranium = new THREE.Mesh(this._geo('lion_head', () => new THREE.SphereGeometry(0.16, 18, 16)), bodyMat);
             cranium.position.set(0, 0.02, 0.04);
             cranium.castShadow = true;
 
-            const snout = new THREE.Mesh(this._geo('lion_snout', () => new THREE.BoxGeometry(0.12, 0.085, 0.13)), bodyMat);
-            snout.position.set(0, -0.02, 0.16);
+            const snout = new THREE.Mesh(this._geo('lion_snout', () => new THREE.BoxGeometry(0.125, 0.09, 0.14)), bodyMat);
+            snout.position.set(0, -0.02, 0.165);
 
-            const nose = new THREE.Mesh(this._geo('lion_nose', () => new THREE.SphereGeometry(0.03, 10, 10)), this._mat('eye_p'));
-            nose.position.set(0, 0.015, 0.225);
+            const nose = new THREE.Mesh(this._geo('lion_nose', () => new THREE.SphereGeometry(0.032, 10, 10)), this._mat('eye_p'));
+            nose.position.set(0, 0.015, 0.235);
 
-            // Jaw (opens on capture)
             const jaw = new THREE.Group();
             jaw.name = 'jaw';
-            jaw.position.set(0, -0.065, 0.11);
-            const jawMesh = new THREE.Mesh(this._geo('lion_jaw', () => new THREE.BoxGeometry(0.10, 0.04, 0.11)), bodyMat);
+            jaw.position.set(0, -0.068, 0.11);
+            const jawMesh = new THREE.Mesh(this._geo('lion_jaw', () => new THREE.BoxGeometry(0.105, 0.042, 0.12)), bodyMat);
             jawMesh.position.set(0, 0, 0.04);
             jaw.add(jawMesh);
 
-            // Rounded lion ears
-            const earGeo = this._geo('lion_ear', () => new THREE.SphereGeometry(0.042, 10, 10));
+            const earGeo = this._geo('lion_ear', () => new THREE.SphereGeometry(0.044, 10, 10));
             [-1, 1].forEach(d => {
                 const ear = new THREE.Mesh(earGeo, bodyMat);
-                ear.position.set(d * 0.13, 0.14, 0.03);
+                ear.position.set(d * 0.135, 0.145, 0.03);
                 headGroup.add(ear);
             });
 
-            // Royal Crown
             const crown = new THREE.Group();
-            const band = new THREE.Mesh(this._geo('k_crown_b', () => new THREE.CylinderGeometry(0.11, 0.09, 0.07, 16)), trim);
+            const band = new THREE.Mesh(this._geo('k_crown_b', () => new THREE.CylinderGeometry(0.115, 0.095, 0.085, 16)), trim);
             crown.add(band);
-            const spikeGeo = this._geo('k_crown_s', () => new THREE.ConeGeometry(0.024, 0.08, 8));
+            const spikeGeo = this._geo('k_crown_s', () => new THREE.ConeGeometry(0.026, 0.095, 8));
             for (let i = 0; i < 5; i++) {
                 const a = (i / 5) * Math.PI * 2;
                 const sp = new THREE.Mesh(spikeGeo, trim);
-                sp.position.set(Math.cos(a) * 0.09, 0.065, Math.sin(a) * 0.09);
+                sp.position.set(Math.cos(a) * 0.095, 0.075, Math.sin(a) * 0.095);
                 crown.add(sp);
             }
-            crown.position.set(0, 0.23, 0.02);
+            crown.position.set(0, 0.25, 0.02);
 
-            headGroup.add(maneMesh, cranium, snout, nose, jaw, crown, this._createEyes(0.05, 0.16, 0.065, 0.95));
+            headGroup.add(maneMesh, cranium, snout, nose, jaw, crown, this._createEyes(0.052, 0.165, 0.068, 1.0));
             root.add(headGroup);
             this._registerRestPose(root);
             return root;
         }
 
-        // 2. QUEEN — WOLF (Slender tall pedestal + alert wolf bust)
+        // 2. QUEEN — WOLF (Tall slender ~1.54 units, sharp pointed ears & elongated muzzle)
         _createWolfQueen(isWhite) {
             const root = new THREE.Group();
-            const pedH = 0.48;
-            root.add(this._createChessPedestal(isWhite, 0.34, pedH));
+            const pedH = 0.84;
+            root.add(this._createChessPedestal(isWhite, 0.33, pedH));
 
             const fur = this._mat(isWhite ? 'wolf_w' : 'wolf_b');
             const darkFur = this._mat(isWhite ? 'wolfd_w' : 'wolfd_b');
             const trim = this._mat(isWhite ? 'gold' : 'cyan');
 
-            // Neck ruff
             const neck = new THREE.Mesh(
-                this._geo('wolf_neck', () => new THREE.CylinderGeometry(0.12, 0.19, 0.18, 16)),
+                this._geo('wolf_neck', () => new THREE.CylinderGeometry(0.115, 0.185, 0.24, 16)),
                 darkFur
             );
-            neck.position.set(0, pedH + 0.08, -0.01);
-            neck.rotation.x = 0.12;
+            neck.position.set(0, pedH + 0.11, -0.01);
+            neck.rotation.x = 0.10;
             neck.castShadow = true;
             root.add(neck);
 
             const headGroup = new THREE.Group();
             headGroup.name = 'head';
-            headGroup.position.set(0, pedH + 0.25, 0.02);
+            headGroup.position.set(0, pedH + 0.32, 0.02);
 
-            const skull = new THREE.Mesh(this._geo('wolf_skull', () => new THREE.SphereGeometry(0.135, 16, 14)), fur);
-            skull.scale.set(0.92, 1.0, 1.15);
+            const skull = new THREE.Mesh(this._geo('wolf_skull', () => new THREE.SphereGeometry(0.14, 16, 14)), fur);
+            skull.scale.set(0.92, 1.05, 1.18);
             skull.castShadow = true;
 
-            // Elongated wolf muzzle
             const muzzle = new THREE.Mesh(
-                this._geo('wolf_muzzle', () => new THREE.CylinderGeometry(0.045, 0.085, 0.18, 14)),
+                this._geo('wolf_muzzle', () => new THREE.CylinderGeometry(0.044, 0.088, 0.21, 14)),
                 fur
             );
-            muzzle.rotation.x = Math.PI / 2 + 0.08;
-            muzzle.position.set(0, -0.015, 0.16);
+            muzzle.rotation.x = Math.PI / 2 + 0.06;
+            muzzle.position.set(0, -0.015, 0.175);
 
-            const nose = new THREE.Mesh(this._geo('wolf_nose', () => new THREE.SphereGeometry(0.026, 10, 10)), this._mat('eye_p'));
-            nose.position.set(0, -0.005, 0.25);
+            const nose = new THREE.Mesh(this._geo('wolf_nose', () => new THREE.SphereGeometry(0.028, 10, 10)), this._mat('eye_p'));
+            nose.position.set(0, -0.005, 0.28);
 
-            // Lower jaw
             const jaw = new THREE.Group();
             jaw.name = 'jaw';
-            jaw.position.set(0, -0.055, 0.09);
-            const jawMesh = new THREE.Mesh(this._geo('wolf_jaw', () => new THREE.BoxGeometry(0.075, 0.032, 0.14)), darkFur);
-            jawMesh.position.set(0, 0, 0.06);
+            jaw.position.set(0, -0.058, 0.09);
+            const jawMesh = new THREE.Mesh(this._geo('wolf_jaw', () => new THREE.BoxGeometry(0.078, 0.034, 0.16)), darkFur);
+            jawMesh.position.set(0, 0, 0.065);
             jaw.add(jawMesh);
 
-            // Pointed alert ears
             const earsGroup = new THREE.Group();
             earsGroup.name = 'ears';
-            const earGeo = this._geo('wolf_ear', () => new THREE.ConeGeometry(0.044, 0.14, 10));
+            const earGeo = this._geo('wolf_ear', () => new THREE.ConeGeometry(0.046, 0.17, 10));
             [-1, 1].forEach(d => {
                 const ear = new THREE.Mesh(earGeo, darkFur);
-                ear.position.set(d * 0.085, 0.16, -0.01);
-                ear.rotation.z = -d * 0.16;
-                ear.rotation.x = 0.1;
+                ear.position.set(d * 0.088, 0.18, -0.01);
+                ear.rotation.z = -d * 0.15;
+                ear.rotation.x = 0.08;
                 earsGroup.add(ear);
             });
 
-            // Queen slim tiara circlet
-            const tiara = new THREE.Mesh(this._geo('q_tiara', () => new THREE.TorusGeometry(0.085, 0.016, 8, 20)), trim);
+            const tiara = new THREE.Mesh(this._geo('q_tiara', () => new THREE.TorusGeometry(0.088, 0.018, 8, 20)), trim);
             tiara.rotation.x = Math.PI / 2 - 0.15;
-            tiara.position.set(0, 0.135, 0.01);
+            tiara.position.set(0, 0.145, 0.01);
 
-            headGroup.add(skull, muzzle, nose, jaw, earsGroup, tiara, this._createEyes(0.04, 0.125, 0.058, 0.9));
+            headGroup.add(skull, muzzle, nose, jaw, earsGroup, tiara, this._createEyes(0.042, 0.13, 0.06, 0.95));
             root.add(headGroup);
             this._registerRestPose(root);
             return root;
         }
 
-        // 3. ROOK — BEAR (Thick crenellated tower pedestal + broad bear bust & front paws)
+        // 3. ROOK — BEAR (Strong tower ~1.34 units, broad bear shoulders & front paws)
         _createBearRook(isWhite) {
             const root = new THREE.Group();
-            const pedH = 0.42;
-            root.add(this._createChessPedestal(isWhite, 0.35, pedH, true));
+            const pedH = 0.74;
+            root.add(this._createChessPedestal(isWhite, 0.34, pedH, true));
 
             const fur = this._mat(isWhite ? 'bear_w' : 'bear_b');
 
-            // Broad bear torso emerging from tower
             const torso = new THREE.Mesh(
-                this._geo('bear_torso', () => new THREE.SphereGeometry(0.19, 18, 16)),
+                this._geo('bear_torso', () => new THREE.SphereGeometry(0.195, 18, 16)),
                 fur
             );
-            torso.scale.set(1.08, 0.95, 0.92);
-            torso.position.set(0, pedH + 0.09, -0.01);
+            torso.scale.set(1.06, 1.05, 0.92);
+            torso.position.set(0, pedH + 0.12, -0.01);
             torso.castShadow = true;
             root.add(torso);
 
-            // Front paws resting on tower battlements (raise on capture!)
             const pawsGroup = new THREE.Group();
             pawsGroup.name = 'frontLimbs';
-            pawsGroup.position.set(0, pedH + 0.05, 0.14);
-            const pawGeo = this._geo('bear_paw', () => new THREE.SphereGeometry(0.068, 12, 12));
+            pawsGroup.position.set(0, pedH + 0.06, 0.145);
+            const pawGeo = this._geo('bear_paw', () => new THREE.SphereGeometry(0.07, 12, 12));
             [-1, 1].forEach(d => {
                 const paw = new THREE.Mesh(pawGeo, fur);
-                paw.scale.set(0.95, 0.72, 1.35);
-                paw.position.set(d * 0.13, 0, 0.04);
+                paw.scale.set(0.95, 0.75, 1.4);
+                paw.position.set(d * 0.135, 0, 0.045);
                 paw.castShadow = true;
                 pawsGroup.add(paw);
             });
             root.add(pawsGroup);
 
-            // Bear Head
             const headGroup = new THREE.Group();
             headGroup.name = 'head';
-            headGroup.position.set(0, pedH + 0.25, 0.02);
+            headGroup.position.set(0, pedH + 0.31, 0.02);
 
-            const skull = new THREE.Mesh(this._geo('bear_head', () => new THREE.SphereGeometry(0.145, 18, 16)), fur);
-            skull.scale.set(1.06, 0.96, 1.0);
+            const skull = new THREE.Mesh(this._geo('bear_head', () => new THREE.SphereGeometry(0.15, 18, 16)), fur);
+            skull.scale.set(1.06, 0.98, 1.0);
             skull.castShadow = true;
 
-            const snout = new THREE.Mesh(this._geo('bear_snout', () => new THREE.CylinderGeometry(0.055, 0.075, 0.11, 14)), fur);
+            const snout = new THREE.Mesh(this._geo('bear_snout', () => new THREE.CylinderGeometry(0.058, 0.078, 0.12, 14)), fur);
             snout.rotation.x = Math.PI / 2;
-            snout.position.set(0, -0.025, 0.145);
+            snout.position.set(0, -0.025, 0.15);
 
-            const nose = new THREE.Mesh(this._geo('bear_nose', () => new THREE.SphereGeometry(0.028, 10, 10)), this._mat('eye_p'));
-            nose.position.set(0, -0.005, 0.20);
+            const nose = new THREE.Mesh(this._geo('bear_nose', () => new THREE.SphereGeometry(0.03, 10, 10)), this._mat('eye_p'));
+            nose.position.set(0, -0.005, 0.21);
 
-            const earGeo = this._geo('bear_ear', () => new THREE.SphereGeometry(0.045, 12, 12));
+            const earGeo = this._geo('bear_ear', () => new THREE.SphereGeometry(0.048, 12, 12));
             [-1, 1].forEach(d => {
                 const ear = new THREE.Mesh(earGeo, fur);
-                ear.position.set(d * 0.125, 0.12, 0);
+                ear.position.set(d * 0.13, 0.125, 0);
                 headGroup.add(ear);
             });
 
-            headGroup.add(skull, snout, nose, this._createEyes(0.035, 0.135, 0.06, 0.88));
+            headGroup.add(skull, snout, nose, this._createEyes(0.038, 0.14, 0.062, 0.92));
             root.add(headGroup);
             this._registerRestPose(root);
             return root;
         }
 
-        // 4. BISHOP — ELEPHANT (Medium pedestal + large ears, curved trunk & tusks)
+        // 4. BISHOP — ELEPHANT (~1.24 units, large ears, raised curved trunk & tusks)
         _createElephantBishop(isWhite) {
             const root = new THREE.Group();
-            const pedH = 0.38;
-            root.add(this._createChessPedestal(isWhite, 0.33, pedH));
+            const pedH = 0.66;
+            root.add(this._createChessPedestal(isWhite, 0.32, pedH));
 
             const skin = this._mat(isWhite ? 'ele_w' : 'ele_b');
             const ivory = this._mat('ivory');
 
             const headGroup = new THREE.Group();
             headGroup.name = 'head';
-            headGroup.position.set(0, pedH + 0.17, 0.01);
+            headGroup.position.set(0, pedH + 0.22, 0.01);
 
-            const cranium = new THREE.Mesh(this._geo('ele_head', () => new THREE.SphereGeometry(0.155, 18, 16)), skin);
-            cranium.scale.set(0.95, 1.12, 1.02);
+            const cranium = new THREE.Mesh(this._geo('ele_head', () => new THREE.SphereGeometry(0.16, 18, 16)), skin);
+            cranium.scale.set(0.95, 1.15, 1.04);
             cranium.castShadow = true;
 
-            // Large flapping elephant ears
             const earsGroup = new THREE.Group();
             earsGroup.name = 'ears';
-            const earGeo = this._geo('ele_ear', () => new THREE.CylinderGeometry(0.11, 0.09, 0.025, 16));
+            const earGeo = this._geo('ele_ear', () => new THREE.CylinderGeometry(0.12, 0.095, 0.026, 16));
             [-1, 1].forEach(d => {
                 const ear = new THREE.Mesh(earGeo, skin);
                 ear.rotation.x = Math.PI / 2;
                 ear.rotation.z = d * 0.32;
-                ear.position.set(d * 0.165, 0.02, -0.02);
+                ear.position.set(d * 0.175, 0.02, -0.02);
                 ear.castShadow = true;
                 earsGroup.add(ear);
             });
 
-            // Curved Elephant Trunk (raises on capture!)
             const trunkGroup = new THREE.Group();
             trunkGroup.name = 'trunk';
-            trunkGroup.position.set(0, -0.02, 0.13);
+            trunkGroup.position.set(0, -0.02, 0.135);
             const trunkGeo = this._geo('ele_trunk', () => {
                 const curve = new THREE.CatmullRomCurve3([
                     new THREE.Vector3(0, 0.02, 0),
-                    new THREE.Vector3(0, -0.07, 0.08),
-                    new THREE.Vector3(0, -0.17, 0.11),
-                    new THREE.Vector3(0, -0.19, 0.17)
+                    new THREE.Vector3(0, -0.08, 0.09),
+                    new THREE.Vector3(0, -0.18, 0.13),
+                    new THREE.Vector3(0, -0.20, 0.20)
                 ]);
-                return new THREE.TubeGeometry(curve, 16, 0.042, 12, false);
+                return new THREE.TubeGeometry(curve, 16, 0.044, 12, false);
             });
             const trunkMesh = new THREE.Mesh(trunkGeo, skin);
             trunkMesh.castShadow = true;
             trunkGroup.add(trunkMesh);
 
-            // Ivory Tusks
-            const tuskGeo = this._geo('ele_tusk', () => new THREE.ConeGeometry(0.018, 0.13, 10));
+            const tuskGeo = this._geo('ele_tusk', () => new THREE.ConeGeometry(0.02, 0.145, 10));
             [-1, 1].forEach(d => {
                 const tusk = new THREE.Mesh(tuskGeo, ivory);
-                tusk.position.set(d * 0.07, -0.07, 0.16);
+                tusk.position.set(d * 0.072, -0.075, 0.17);
                 tusk.rotation.x = Math.PI * 0.65;
                 tusk.rotation.z = -d * 0.2;
                 headGroup.add(tusk);
             });
 
-            headGroup.add(cranium, earsGroup, trunkGroup, this._createEyes(0.045, 0.14, 0.068, 0.9));
+            headGroup.add(cranium, earsGroup, trunkGroup, this._createEyes(0.048, 0.145, 0.07, 0.94));
             root.add(headGroup);
             this._registerRestPose(root);
             return root;
         }
 
-        // 5. KNIGHT — HORSE (Medium pedestal + arched neck, mane & sculpted horse head)
+        // 5. KNIGHT — HORSE (~1.18 units, tall arched neck, mane & sculpted horse head)
         _createHorseKnight(isWhite) {
             const root = new THREE.Group();
-            const pedH = 0.34;
-            root.add(this._createChessPedestal(isWhite, 0.33, pedH));
+            const pedH = 0.58;
+            root.add(this._createChessPedestal(isWhite, 0.32, pedH));
 
             const coat = this._mat(isWhite ? 'horse_w' : 'horse_b');
             const maneMat = this._mat(isWhite ? 'hman_w' : 'hman_b');
@@ -508,105 +492,98 @@
             headGroup.name = 'head';
             headGroup.position.set(0, pedH + 0.02, -0.02);
 
-            // Arched horse neck
             const neck = new THREE.Mesh(
-                this._geo('horse_neck', () => new THREE.CylinderGeometry(0.095, 0.155, 0.26, 16)),
+                this._geo('horse_neck', () => new THREE.CylinderGeometry(0.095, 0.16, 0.34, 16)),
                 coat
             );
-            neck.position.set(0, 0.12, -0.01);
-            neck.rotation.x = 0.28;
+            neck.position.set(0, 0.16, -0.01);
+            neck.rotation.x = 0.25;
             neck.castShadow = true;
 
-            // Horse head / muzzle angled forward-down
             const muzzle = new THREE.Mesh(
-                this._geo('horse_muzzle', () => new THREE.CylinderGeometry(0.055, 0.10, 0.24, 14)),
+                this._geo('horse_muzzle', () => new THREE.CylinderGeometry(0.056, 0.105, 0.27, 14)),
                 coat
             );
-            muzzle.position.set(0, 0.22, 0.10);
-            muzzle.rotation.x = Math.PI / 2 + 0.38;
+            muzzle.position.set(0, 0.29, 0.11);
+            muzzle.rotation.x = Math.PI / 2 + 0.36;
             muzzle.castShadow = true;
 
-            // Mane crest along back of neck
-            const maneGeo = this._geo('horse_mane_seg', () => new THREE.BoxGeometry(0.042, 0.07, 0.07));
+            const maneGeo = this._geo('horse_mane_seg', () => new THREE.BoxGeometry(0.045, 0.08, 0.075));
             for (let i = 0; i < 4; i++) {
                 const seg = new THREE.Mesh(maneGeo, maneMat);
-                seg.position.set(0, 0.08 + i * 0.058, -0.10 + i * 0.022);
-                seg.rotation.x = 0.3;
+                seg.position.set(0, 0.10 + i * 0.072, -0.105 + i * 0.022);
+                seg.rotation.x = 0.28;
                 headGroup.add(seg);
             }
 
-            // Pointed horse ears
-            const earGeo = this._geo('horse_ear', () => new THREE.ConeGeometry(0.028, 0.095, 8));
+            const earGeo = this._geo('horse_ear', () => new THREE.ConeGeometry(0.03, 0.11, 8));
             [-1, 1].forEach(d => {
                 const ear = new THREE.Mesh(earGeo, coat);
-                ear.position.set(d * 0.055, 0.31, 0.03);
+                ear.position.set(d * 0.058, 0.39, 0.03);
                 ear.rotation.z = -d * 0.15;
                 ear.rotation.x = 0.15;
                 headGroup.add(ear);
             });
 
-            headGroup.add(neck, muzzle, this._createEyes(0.24, 0.11, 0.068, 0.85));
+            headGroup.add(neck, muzzle, this._createEyes(0.31, 0.12, 0.07, 0.9));
             root.add(headGroup);
             this._registerRestPose(root);
             return root;
         }
 
-        // 6. PAWN — ANT (Compact short pedestal + ant thorax, head, antennae & mandibles)
+        // 6. PAWN — ANT (~0.90 units, slim pedestal + ant thorax, head & antennae)
         _createAntPawn(isWhite) {
             const root = new THREE.Group();
-            const pedH = 0.26;
-            root.add(this._createChessPedestal(isWhite, 0.30, pedH));
+            const pedH = 0.46;
+            root.add(this._createChessPedestal(isWhite, 0.28, pedH));
 
             const chitin = this._mat(isWhite ? 'ant_w' : 'ant_b');
             const trim = this._mat(isWhite ? 'gold' : 'cyan');
 
-            // Thorax collar
             const thorax = new THREE.Mesh(
                 this._geo('ant_thorax', () => new THREE.SphereGeometry(0.115, 14, 14)),
                 chitin
             );
-            thorax.scale.set(0.95, 0.85, 1.15);
-            thorax.position.set(0, pedH + 0.07, 0);
+            thorax.scale.set(0.95, 0.92, 1.15);
+            thorax.position.set(0, pedH + 0.08, 0);
             thorax.castShadow = true;
             root.add(thorax);
 
             const headGroup = new THREE.Group();
             headGroup.name = 'head';
-            headGroup.position.set(0, pedH + 0.18, 0.03);
+            headGroup.position.set(0, pedH + 0.21, 0.03);
 
             const head = new THREE.Mesh(this._geo('ant_head', () => new THREE.SphereGeometry(0.125, 16, 14)), chitin);
-            head.scale.set(1.08, 0.92, 1.05);
+            head.scale.set(1.06, 0.96, 1.05);
             head.castShadow = true;
 
-            // Segmented Antennae (wiggle when selected!)
             const antGroup = new THREE.Group();
             antGroup.name = 'ears';
-            const stemGeo = this._geo('ant_stem', () => new THREE.CylinderGeometry(0.012, 0.015, 0.14, 8));
-            const tipGeo = this._geo('ant_tip', () => new THREE.SphereGeometry(0.022, 8, 8));
+            const stemGeo = this._geo('ant_stem', () => new THREE.CylinderGeometry(0.013, 0.016, 0.16, 8));
+            const tipGeo = this._geo('ant_tip', () => new THREE.SphereGeometry(0.024, 8, 8));
             [-1, 1].forEach(d => {
                 const stem = new THREE.Mesh(stemGeo, trim);
-                stem.position.set(d * 0.065, 0.13, 0.06);
+                stem.position.set(d * 0.068, 0.14, 0.06);
                 stem.rotation.z = -d * 0.35;
-                stem.rotation.x = 0.45;
+                stem.rotation.x = 0.42;
                 const tip = new THREE.Mesh(tipGeo, trim);
-                tip.position.set(d * 0.095, 0.19, 0.10);
+                tip.position.set(d * 0.10, 0.21, 0.105);
                 antGroup.add(stem, tip);
             });
 
-            // Mandibles (pinch on capture!)
             const jawGroup = new THREE.Group();
             jawGroup.name = 'jaw';
             jawGroup.position.set(0, -0.04, 0.11);
-            const mandGeo = this._geo('ant_mand', () => new THREE.ConeGeometry(0.022, 0.08, 8));
+            const mandGeo = this._geo('ant_mand', () => new THREE.ConeGeometry(0.024, 0.085, 8));
             [-1, 1].forEach(d => {
                 const m = new THREE.Mesh(mandGeo, trim);
-                m.position.set(d * 0.045, 0, 0.03);
+                m.position.set(d * 0.046, 0, 0.032);
                 m.rotation.x = Math.PI / 2;
                 m.rotation.z = d * 0.35;
                 jawGroup.add(m);
             });
 
-            headGroup.add(head, antGroup, jawGroup, this._createEyes(0.02, 0.115, 0.062, 0.92));
+            headGroup.add(head, antGroup, jawGroup, this._createEyes(0.022, 0.118, 0.064, 0.94));
             root.add(headGroup);
             this._registerRestPose(root);
             return root;
@@ -625,12 +602,11 @@
             const mesh = this[map[pieceChar.toLowerCase()] || '_createAntPawn'](isWhite);
             mesh.userData.pieceType = pieceChar.toLowerCase();
             mesh.userData.isWhite = isWhite;
-            // White pieces face -Z (toward row 0), Black pieces face +Z (toward row 7)
-            mesh.rotation.y = isWhite ? Math.PI : 0;
+            // In worker board: r=0..1 is White (faces +Z toward Black), r=6..7 is Black (faces -Z toward White)
+            mesh.rotation.y = isWhite ? 0 : Math.PI;
             return mesh;
         }
 
-        // Event-driven 60 FPS animation trigger (zero CPU cost when idle)
         triggerPieceAnimation(mesh, type) {
             if (!mesh) return;
             const durations = { select: 0.38, move: 0.45, capture: 0.65, idle: 0.9 };
@@ -663,7 +639,7 @@
 
                 anim.progress += dt / anim.duration;
                 const t = Math.min(anim.progress, 1);
-                const wave = Math.sin(t * Math.PI); // 0 -> 1 -> 0 smooth curve
+                const wave = Math.sin(t * Math.PI);
 
                 const head = mesh.getObjectByName('head');
                 const ears = mesh.getObjectByName('ears');
@@ -672,44 +648,20 @@
                 const frontLimbs = mesh.getObjectByName('frontLimbs');
 
                 if (anim.type === 'select') {
-                    // Alert nod + ear/antenna twitch
-                    if (head && head.userData.restRot) {
-                        head.rotation.x = head.userData.restRot.x - 0.18 * wave;
-                    }
-                    if (ears && ears.userData.restRot) {
-                        ears.rotation.z = ears.userData.restRot.z + 0.16 * Math.sin(t * Math.PI * 3);
-                    }
-                    if (trunk && trunk.userData.restRot) {
-                        trunk.rotation.x = trunk.userData.restRot.x - 0.35 * wave;
-                    }
+                    if (head && head.userData.restRot) head.rotation.x = head.userData.restRot.x - 0.18 * wave;
+                    if (ears && ears.userData.restRot) ears.rotation.z = ears.userData.restRot.z + 0.16 * Math.sin(t * Math.PI * 3);
+                    if (trunk && trunk.userData.restRot) trunk.rotation.x = trunk.userData.restRot.x - 0.35 * wave;
                 } else if (anim.type === 'move') {
-                    // Settling glance after completing a move
-                    if (head && head.userData.restRot) {
-                        head.rotation.y = head.userData.restRot.y + 0.22 * Math.sin(t * Math.PI * 2);
-                    }
+                    if (head && head.userData.restRot) head.rotation.y = head.userData.restRot.y + 0.22 * Math.sin(t * Math.PI * 2);
                 } else if (anim.type === 'capture') {
-                    // Dramatic attack hop + raising paws/trunk + opening jaw
-                    mesh.position.y = 0.28 * wave;
-                    if (head && head.userData.restRot) {
-                        head.rotation.x = head.userData.restRot.x + 0.24 * wave;
-                    }
-                    if (jaw && jaw.userData.restRot) {
-                        jaw.rotation.x = jaw.userData.restRot.x + 0.45 * wave;
-                    }
-                    if (frontLimbs && frontLimbs.userData.restRot) {
-                        frontLimbs.rotation.x = frontLimbs.userData.restRot.x - 0.75 * wave;
-                    }
-                    if (trunk && trunk.userData.restRot) {
-                        trunk.rotation.x = trunk.userData.restRot.x - 0.85 * wave;
-                    }
+                    mesh.position.y = 0.32 * wave;
+                    if (head && head.userData.restRot) head.rotation.x = head.userData.restRot.x + 0.24 * wave;
+                    if (jaw && jaw.userData.restRot) jaw.rotation.x = jaw.userData.restRot.x + 0.45 * wave;
+                    if (frontLimbs && frontLimbs.userData.restRot) frontLimbs.rotation.x = frontLimbs.userData.restRot.x - 0.75 * wave;
+                    if (trunk && trunk.userData.restRot) trunk.rotation.x = trunk.userData.restRot.x - 0.85 * wave;
                 } else if (anim.type === 'idle') {
-                    // Rare subtle glance on a single random piece
-                    if (head && head.userData.restRot) {
-                        head.rotation.y = head.userData.restRot.y + 0.16 * Math.sin(t * Math.PI * 2);
-                    }
-                    if (ears && ears.userData.restRot) {
-                        ears.rotation.x = ears.userData.restRot.x + 0.12 * wave;
-                    }
+                    if (head && head.userData.restRot) head.rotation.y = head.userData.restRot.y + 0.16 * Math.sin(t * Math.PI * 2);
+                    if (ears && ears.userData.restRot) ears.rotation.x = ears.userData.restRot.x + 0.12 * wave;
                 }
 
                 if (t >= 1) {
@@ -718,6 +670,191 @@
                     this.activeAnimations.splice(i, 1);
                 }
             }
+        }
+
+        _buildNatureEnvironment() {
+            const envGroup = new THREE.Group();
+
+            // Lush sunlit green meadow / lawn (maysazor)
+            const lawnGeo = this._geo('env_lawn', () => new THREE.CircleGeometry(46, 48));
+            lawnGeo.rotateX(-Math.PI / 2);
+            const lawnMat = this._mat('env_lawn_mat', () => new THREE.MeshStandardMaterial({
+                color: 0x4ade80, roughness: 0.88, metalness: 0.02
+            }));
+            const lawn = new THREE.Mesh(lawnGeo, lawnMat);
+            lawn.position.y = -0.27;
+            lawn.receiveShadow = true;
+            envGroup.add(lawn);
+
+            // Inner slightly darker moss clearing ring right around the chess board
+            const clearingGeo = this._geo('env_clearing', () => new THREE.RingGeometry(5.6, 14.5, 40));
+            clearingGeo.rotateX(-Math.PI / 2);
+            const clearingMat = this._mat('env_clearing_mat', () => new THREE.MeshStandardMaterial({
+                color: 0x22c55e, roughness: 0.92, metalness: 0.01
+            }));
+            const clearing = new THREE.Mesh(clearingGeo, clearingMat);
+            clearing.position.y = -0.265;
+            clearing.receiveShadow = true;
+            envGroup.add(clearing);
+
+            // Outer forest meadow ring
+            const outerRingGeo = this._geo('env_outer_ring', () => new THREE.RingGeometry(14.5, 44, 40));
+            outerRingGeo.rotateX(-Math.PI / 2);
+            const outerRingMat = this._mat('env_outer_mat', () => new THREE.MeshStandardMaterial({
+                color: 0x16a34a, roughness: 0.94
+            }));
+            const outerRing = new THREE.Mesh(outerRingGeo, outerRingMat);
+            outerRing.position.y = -0.262;
+            envGroup.add(outerRing);
+
+            // Shared materials & geometries for trees, bushes, grass tufts, flowers & stones
+            const trunkMat = this._mat('tree_trunk', () => new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 }));
+            const leafDark = this._mat('leaf_dark', () => new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.78 }));
+            const leafMid = this._mat('leaf_mid', () => new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.74 }));
+            const leafBright = this._mat('leaf_bright', () => new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.72 }));
+            const stoneMat = this._mat('garden_stone', () => new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 }));
+
+            const trunkGeo = this._geo('tree_trunk_geo', () => new THREE.CylinderGeometry(0.16, 0.26, 1.35, 10));
+            const crownLow = this._geo('tree_crown_1', () => new THREE.DodecahedronGeometry(0.95, 1));
+            const crownTop = this._geo('tree_crown_2', () => new THREE.DodecahedronGeometry(0.68, 1));
+            const pineCone1 = this._geo('pine_c1', () => new THREE.ConeGeometry(0.95, 1.5, 9));
+            const pineCone2 = this._geo('pine_c2', () => new THREE.ConeGeometry(0.72, 1.3, 9));
+            const pineCone3 = this._geo('pine_c3', () => new THREE.ConeGeometry(0.48, 1.0, 9));
+            const bushGeo = this._geo('bush_geo', () => new THREE.DodecahedronGeometry(0.46, 1));
+            const bladeGeo = this._geo('grass_blade', () => new THREE.ConeGeometry(0.055, 0.32, 5));
+            const flowerGeo = this._geo('flower_head', () => new THREE.SphereGeometry(0.075, 8, 8));
+            const stoneGeo = this._geo('stone_geo', () => new THREE.DodecahedronGeometry(0.22, 0));
+
+            const flowerColors = [0xfef08a, 0xffffff, 0xfda4af, 0xfdba74];
+            const flowerMats = flowerColors.map((hex, i) =>
+                this._mat(`flower_m_${i}`, () => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.5 }))
+            );
+
+            // Helper to spawn a broad-leaf tree
+            const addLeafyTree = (x, z, scale = 1.0, variant = 0) => {
+                const t = new THREE.Group();
+                const trk = new THREE.Mesh(trunkGeo, trunkMat);
+                trk.position.y = 0.65;
+                trk.castShadow = true;
+                trk.receiveShadow = true;
+                t.add(trk);
+
+                const m1 = variant % 2 === 0 ? leafMid : leafDark;
+                const m2 = variant % 2 === 0 ? leafBright : leafMid;
+
+                const c1 = new THREE.Mesh(crownLow, m1);
+                c1.position.set(0, 1.68, 0);
+                c1.scale.set(1.05, 0.92, 1.05);
+                c1.castShadow = true;
+
+                const c2 = new THREE.Mesh(crownTop, m2);
+                c2.position.set(0.22, 2.25, -0.14);
+                c2.castShadow = true;
+
+                const c3 = new THREE.Mesh(crownTop, m1);
+                c3.position.set(-0.28, 2.05, 0.2);
+                c3.scale.setScalar(0.82);
+                c3.castShadow = true;
+
+                t.add(c1, c2, c3);
+                t.position.set(x, -0.27, z);
+                t.scale.setScalar(scale);
+                envGroup.add(t);
+            };
+
+            // Helper to spawn an evergreen pine tree
+            const addPineTree = (x, z, scale = 1.0) => {
+                const t = new THREE.Group();
+                const trk = new THREE.Mesh(trunkGeo, trunkMat);
+                trk.position.y = 0.55;
+                trk.castShadow = true;
+                t.add(trk);
+
+                const p1 = new THREE.Mesh(pineCone1, leafDark);
+                p1.position.y = 1.45;
+                p1.castShadow = true;
+                const p2 = new THREE.Mesh(pineCone2, leafMid);
+                p2.position.y = 2.15;
+                p2.castShadow = true;
+                const p3 = new THREE.Mesh(pineCone3, leafBright);
+                p3.position.y = 2.75;
+                p3.castShadow = true;
+
+                t.add(p1, p2, p3);
+                t.position.set(x, -0.27, z);
+                t.scale.setScalar(scale);
+                envGroup.add(t);
+            };
+
+            // Place trees in two scenic rings around the board (radius 7.8..15.5) so camera view is 100% clear
+            const innerTrees = [
+                [-7.6, -6.8, 0.92, 'leaf', 0],
+                [ 7.8, -6.5, 0.98, 'pine', 1],
+                [-7.9,  6.7, 0.95, 'pine', 0],
+                [ 7.6,  7.0, 0.90, 'leaf', 1],
+                [-8.8, -0.4, 0.88, 'leaf', 1],
+                [ 8.9,  0.5, 0.92, 'leaf', 0],
+                [-0.5, -8.8, 0.86, 'pine', 0],
+                [ 0.6,  8.9, 0.88, 'pine', 1]
+            ];
+            innerTrees.forEach(([x, z, sc, kind, v]) => {
+                if (kind === 'pine') addPineTree(x, z, sc);
+                else addLeafyTree(x, z, sc, v);
+            });
+
+            // Outer forest backdrop ring
+            for (let i = 0; i < 20; i++) {
+                const a = (i / 20) * Math.PI * 2 + 0.14;
+                const rad = 12.2 + (i % 3) * 1.65;
+                const x = Math.cos(a) * rad;
+                const z = Math.sin(a) * rad;
+                const sc = 1.05 + (i % 4) * 0.14;
+                if (i % 2 === 0) addLeafyTree(x, z, sc, i);
+                else addPineTree(x, z, sc);
+            }
+
+            // Bushes, stones, grass tufts & wildflowers scattered on the lawn around the board
+            for (let i = 0; i < 24; i++) {
+                const a = (i / 24) * Math.PI * 2 + 0.08;
+                const rad = 5.45 + (i % 3) * 0.85;
+                const x = Math.cos(a) * rad;
+                const z = Math.sin(a) * rad;
+
+                if (i % 3 === 0) {
+                    const bush = new THREE.Mesh(bushGeo, i % 2 === 0 ? leafMid : leafBright);
+                    bush.position.set(x, -0.08, z);
+                    bush.scale.set(1.15, 0.78, 1.05);
+                    bush.castShadow = true;
+                    bush.receiveShadow = true;
+                    envGroup.add(bush);
+                } else if (i % 4 === 1) {
+                    const st = new THREE.Mesh(stoneGeo, stoneMat);
+                    st.position.set(x, -0.18, z);
+                    st.scale.set(1.2, 0.65, 0.95);
+                    st.rotation.y = a;
+                    st.receiveShadow = true;
+                    envGroup.add(st);
+                }
+
+                // Grass blade cluster + small wildflower
+                for (let b = 0; b < 3; b++) {
+                    const ba = a + (b - 1) * 0.04;
+                    const br = rad - 0.35 + b * 0.18;
+                    const blade = new THREE.Mesh(bladeGeo, b % 2 === 0 ? leafBright : leafMid);
+                    blade.position.set(Math.cos(ba) * br, -0.14, Math.sin(ba) * br);
+                    blade.rotation.z = (b - 1) * 0.22;
+                    blade.rotation.x = 0.12;
+                    envGroup.add(blade);
+                }
+
+                if (i % 2 === 0) {
+                    const fl = new THREE.Mesh(flowerGeo, flowerMats[i % flowerMats.length]);
+                    fl.position.set(x + 0.22, -0.16, z - 0.18);
+                    envGroup.add(fl);
+                }
+            }
+
+            this.scene.add(envGroup);
         }
 
         _initScene() {
@@ -737,10 +874,10 @@
             const h = this.canvasWrap.clientHeight || 420;
 
             this.scene = new THREE.Scene();
-            this.scene.background = new THREE.Color(0x09101d);
-            this.scene.fog = new THREE.FogExp2(0x09101d, 0.022);
+            this.scene.background = new THREE.Color(0xbae6fd);
+            this.scene.fog = new THREE.FogExp2(0xc7e6fd, 0.014);
 
-            this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+            this.camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 120);
             this._updateCameraPosition();
 
             this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -751,50 +888,58 @@
             Object.assign(this.renderer.domElement.style, { position: 'absolute', left: '0', top: '0', display: 'block' });
             this.canvasWrap.appendChild(this.renderer.domElement);
 
-            // Balanced three-point lighting so both White and Black silhouettes pop clearly
-            this.scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+            // Natural sunlit meadow lighting (sky + grass hemisphere bounce + warm sun)
+            const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x22c55e, 0.85);
+            hemiLight.position.set(0, 18, 0);
+            this.scene.add(hemiLight);
 
-            const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
-            dirLight.position.set(5.5, 13, 6.5);
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+            dirLight.position.set(7, 15, 8);
             dirLight.castShadow = true;
             dirLight.shadow.mapSize.set(1024, 1024);
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 36;
+            const d = 11;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
             this.scene.add(dirLight);
 
-            const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.42);
-            rimLight.position.set(-6, 7, -6);
-            this.scene.add(rimLight);
+            const fillLight = new THREE.DirectionalLight(0xbae6fd, 0.45);
+            fillLight.position.set(-7, 9, -7);
+            this.scene.add(fillLight);
+
+            this._buildNatureEnvironment();
         }
 
         _buildBoard() {
             this.boardGroup = new THREE.Group();
 
-            // Sleek thin outer border so the 8x8 playing grid dominates the screen
             const frame = new THREE.Mesh(
-                new THREE.BoxGeometry(8.26, 0.26, 8.26),
+                new THREE.BoxGeometry(8.22, 0.24, 8.22),
                 new THREE.MeshStandardMaterial({ color: 0x132238, roughness: 0.35, metalness: 0.35 })
             );
-            frame.position.y = -0.16;
+            frame.position.y = -0.15;
             frame.receiveShadow = true;
             this.boardGroup.add(frame);
 
             const trimEdge = new THREE.Mesh(
-                new THREE.BoxGeometry(8.32, 0.06, 8.32),
+                new THREE.BoxGeometry(8.28, 0.05, 8.28),
                 new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.3, metalness: 0.5 })
             );
-            trimEdge.position.y = -0.05;
+            trimEdge.position.y = -0.04;
             this.boardGroup.add(trimEdge);
 
             const tileGeo = new THREE.BoxGeometry(1, 0.14, 1);
-            // Medium-contrast emerald-slate dark squares + crisp light squares -> zero piece blending
-            const lightMat = new THREE.MeshStandardMaterial({ color: 0xeaf0f6, roughness: 0.48 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x2b594b, roughness: 0.52 });
+            const lightMat = new THREE.MeshStandardMaterial({ color: 0xedf2f7, roughness: 0.48 });
+            const darkMat = new THREE.MeshStandardMaterial({ color: 0x2f6b58, roughness: 0.52 });
 
             const ringGeo = new THREE.RingGeometry(0.24, 0.40, 24);
             ringGeo.rotateX(-Math.PI / 2);
 
             for (let r = 0; r < 8; r++) {
                 for (let c = 0; c < 8; c++) {
-                    // Official chess rule: bottom-right square h1 (r=7, c=7) is a LIGHT square ((7+7)%2 === 0)
                     const tile = new THREE.Mesh(tileGeo, (r + c) % 2 === 0 ? lightMat : darkMat);
                     const x = c - 3.5;
                     const z = r - 3.5;
@@ -817,18 +962,38 @@
         }
 
         _updateCameraPosition() {
-            // Slightly more elevated (vertical) angle than flat view, scaled tightly to fill viewport
-            const views = [
-                [0, 9.5, 6.8, 0.12],
-                [6.8, 9.3, 0, 0],
-                [0, 9.5, -6.8, -0.12],
-                [0, 11.4, 0.01, 0]
+            // Exact FOV-based distance calculation so ALL 4 corners of the 8.28x8.28 board ALWAYS fit inside screen
+            const asp = Math.max(0.35, this.camera.aspect || 1);
+            const vRad = (this.camera.fov * Math.PI) / 180;
+            const tanHalfV = Math.tan(vRad / 2);
+            const tanHalfH = tanHalfV * asp;
+
+            // Near edge half-width is ~4.25; adding ~3.0 ensures even the closest front corners never clip
+            const halfSpan = 4.35;
+            const distForWidth = (halfSpan / tanHalfH) + 2.8;
+            const distForHeight = (halfSpan / tanHalfV) + 2.2;
+            const dist = Math.max(distForWidth, distForHeight, 12.2);
+
+            // Slightly elevated (vertical) angle: ~55 deg elevation (sin=0.82, cos=0.57)
+            const idx = this.cameraAngleIndex % 4;
+            if (idx === 3) {
+                // Top-down view
+                this.camera.position.set(0, dist * 1.05, 0.01);
+                this.camera.lookAt(0, 0, 0);
+                return;
+            }
+
+            const y = dist * 0.81;
+            const horiz = dist * 0.58;
+            // idx 0 = White side (-Z, since r=0 is White); idx 2 = Black side (+Z, r=7 is Black)
+            const dirs = [
+                [0, -horiz],  // White bottom
+                [horiz, 0],   // Side right
+                [0, horiz]    // Black bottom
             ];
-            const [x, y, z, lz] = views[this.cameraAngleIndex % views.length];
-            const asp = this.camera.aspect || 1;
-            const k = asp < 1 ? Math.max(1, 0.90 / asp) : 0.96;
-            this.camera.position.set(x * k, y * k, z * k);
-            this.camera.lookAt(0, 0, lz);
+            const [x, z] = dirs[idx];
+            this.camera.position.set(x, y, z);
+            this.camera.lookAt(0, 0.15, 0);
         }
 
         rotateCamera() {
@@ -938,7 +1103,6 @@
         }
 
         _buildUI() {
-            // Compact Top HUD
             this.hudTop = document.createElement('div');
             Object.assign(this.hudTop.style, {
                 position: 'relative', order: '0', flex: '0 0 auto', margin: '4px 6px 0', display: 'flex',
@@ -953,7 +1117,6 @@
             this.hudTop.append(this.statusLabel, this.organInfoLabel);
             this.container.appendChild(this.hudTop);
 
-            // Compact Bottom Control Bar (maximizes 3D board height)
             this.hudBottom = document.createElement('div');
             Object.assign(this.hudBottom.style, {
                 position: 'relative', order: '2', flex: '0 0 auto', margin: '0 6px 4px', display: 'flex', flexDirection: 'column',
@@ -1028,7 +1191,6 @@
             this.hudBottom.append(actionRow, settingsRow);
             this.container.appendChild(this.hudBottom);
 
-            // Pawn Promotion Modal
             this.promoModal = document.createElement('div');
             Object.assign(this.promoModal.style, {
                 position: 'absolute', inset: '0', background: 'rgba(2, 6, 23, 0.85)', display: 'none',
@@ -1207,20 +1369,17 @@
             const delta = Math.min(this.clock.getDelta(), 0.05);
             const elapsed = this.clock.getElapsedTime();
 
-            // Event-driven animations (60 FPS lightweight loop)
             this._updateActiveAnimations(delta);
 
-            // Subtle hover highlight ONLY on the currently selected piece
             if (this.selectedSquare) {
                 const key = `${this.selectedSquare.r}_${this.selectedSquare.c}`;
                 const selMesh = this.pieceMeshes[key];
                 if (selMesh && !selMesh.userData.anim) {
-                    const targetY = 0.18 + Math.sin(elapsed * 6) * 0.04;
+                    const targetY = 0.22 + Math.sin(elapsed * 6) * 0.04;
                     selMesh.position.y += (targetY - selMesh.position.y) * 0.22;
                 }
             }
 
-            // Rare subtle idle glance on a single random piece every ~6.5 seconds
             this.idleTimer += delta;
             if (this.idleTimer >= 6.5) {
                 this.idleTimer = 0;
