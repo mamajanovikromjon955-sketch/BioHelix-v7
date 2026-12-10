@@ -1,4 +1,4 @@
-name: Build BioHelix v8.5 Android (APK & Signed AAB, API 36)
+name: Build BioHelix v8.6 Android (APK & Signed AAB, API 36)
 
 on:
   push:
@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 env:
-  VERSION_CODE: "85"
-  VERSION_NAME: "8.5.0"
+  VERSION_CODE: "86"
+  VERSION_NAME: "8.6.0"
 
 jobs:
   build-android:
@@ -63,8 +63,8 @@ jobs:
       - name: Update Android versionCode and versionName
         run: |
           GRADLE_FILE="android/app/build.gradle"
-          sed -i -E "s/versionCode[ =]+[0-9]+/versionCode ${{ env.VERSION_CODE }}/" "$GRADLE_FILE"
-          sed -i -E "s/versionName[ =]+\"[^\"]*\"/versionName \"${{ env.VERSION_NAME }}\"/" "$GRADLE_FILE"
+          sed -i -E "s/versionCode[[:space:]]+[0-9]+/versionCode ${{ env.VERSION_CODE }}/" "$GRADLE_FILE"
+          sed -i -E "s/versionName[[:space:]]+\"[^\"]+\"/versionName \"${{ env.VERSION_NAME }}\"/" "$GRADLE_FILE"
           grep -n "versionCode\|versionName" "$GRADLE_FILE"
 
       - name: Build Debug APK
@@ -77,32 +77,28 @@ jobs:
         working-directory: android
         run: ./gradlew bundleRelease
 
-      - name: Sign Release AAB with upload key
+      - name: Sign Release AAB
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          mkdir -p dist-artifacts
-          AAB=android/app/build/outputs/bundle/release/app-release.aab
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-            cp "$AAB" "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab"
-            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.keystore -storepass:env KS_PASS -keypass:env KEY_PASS "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab" "$KEY_ALIAS"
-            jarsigner -verify "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab" | tail -n 3
-            rm -f release.keystore
-          else
-            echo "Keystore secrets not configured; copying unsigned AAB."
-            cp "$AAB" "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-UNSIGNED.aab"
-          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > release.keystore
+          AAB_IN="android/app/build/outputs/bundle/release/app-release.aab"
+          AAB_OUT="BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab"
+          cp "$AAB_IN" "$AAB_OUT"
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore release.keystore \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            "$AAB_OUT" "$KEY_ALIAS"
+          rm -f release.keystore
 
-      - name: Prepare debug APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk dist-artifacts/BioHelix-debug.apk
-
-      - name: Upload APK and AAB artifacts
+      - name: Upload APK and Signed AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BioHelix-v8.5.0-Android-Builds
-          path: dist-artifacts/*
-          if-no-files-found: warn
+          name: BioHelix-v${{ env.VERSION_NAME }}-Android
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab
