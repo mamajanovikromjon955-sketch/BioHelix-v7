@@ -1706,3 +1706,675 @@ body.force-landscape .game-3d-stage {
 .calc-grid .c-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
 .calc-grid .c-btn.c-op{background:#6366f1}.calc-grid .c-btn.c-sci{background:#0e7490}
 .calc-grid .c-btn.c-eq{background:linear-gradient(135deg,#f59e0b,#ec4899)}
+
+/* ==================== V8.8: MASALA YECHISHNI O'RGANISH VA NAZORAT KODI ==================== */
+.orb-bottom-right {
+  bottom: 10px;
+  right: 12px;
+}
+
+.menu-card-masala-accent {
+  border: 1.5px solid rgba(13, 122, 95, 0.45);
+  background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%);
+}
+
+.masala-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.masala-hero-card {
+  background: linear-gradient(145deg, #074E3C 0%, #0D7A5F 100%);
+  color: #FFFFFF;
+}
+
+.mhc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.mhc-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.mhc-sub {
+  font-size: 11.5px;
+  color: #D1FAE5;
+  margin-top: 3px;
+}
+
+.mhc-pct-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #A7F3D0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.masala-progress-bar {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 9px;
+}
+
+.masala-progress-fill {
+  height: 100%;
+  background: #34D399;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.masala-student-row {
+  display: flex;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.masala-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(13, 122, 95, 0.28);
+  background: #FFFFFF;
+  color: #0F2922;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.masala-input-sm {
+  max-width: 118px;
+}
+
+.masala-level-card {
+  background: #FFFFFF;
+  border-radius: 14px;
+  border: 1px solid rgba(13, 122, 95, 0.18);
+  box-shadow: 0 3px 10px rgba(7, 78, 60, 0.06);
+  overflow: hidden;
+}
+
+.masala-level-card.lvl-done {
+  border-color: #10B981;
+}
+
+.masala-level-header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mlh-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mlh-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #0D7A5F;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mlh-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #074E3C;
+}
+
+.mlh-sub {
+  font-size: 11px;
+  color: #4A6B62;
+  margin-top: 2px;
+}
+
+.mlh-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mlh-pill {
+  background: #ECFDF5;
+  color: #074E3C;
+  border: 1px solid rgba(13, 122, 95, 0.25);
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mlh-arrow {
+  font-size: 11px;
+  color: #0D7A5F;
+}
+
+.masala-level-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid rgba(13, 122, 95, 0.1);
+}
+
+.masala-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.masala-stage-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1px solid rgba(13, 122, 95, 0.22);
+  background: #F8FCFA;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.masala-stage-btn.unlocked:active {
+  transform: scale(0.98);
+}
+
+.masala-stage-btn.done {
+  background: #ECFDF5;
+  border-color: #10B981;
+}
+
+.masala-stage-btn.locked {
+  opacity: 0.62;
+  background: #F1F5F9;
+}
+
+.msb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.msb-badge {
+  background: #0D7A5F;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.msb-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0F2922;
+  line-height: 1.3;
+}
+
+.msb-formula {
+  font-size: 10.5px;
+  color: #0D7A5F;
+  font-family: monospace;
+}
+
+.masala-lvl-footer {
+  margin-top: 10px;
+}
+
+.masala-consolidate-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed #0D7A5F;
+  background: #ECFDF5;
+  color: #074E3C;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.masala-exam-card {
+  background: linear-gradient(135deg, #064E3B 0%, #047857 100%);
+  color: #FFFFFF;
+  padding: 13px;
+}
+
+.masala-exam-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mex-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-top: 5px;
+}
+
+.mex-sub {
+  font-size: 11.5px;
+  color: #D1FAE5;
+  margin-top: 3px;
+}
+
+.masala-exam-start-btn {
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: none;
+  background: #FBBF24;
+  color: #1F2937;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.masala-session-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.masala-session-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.streak-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #ECFDF5;
+  border: 1px solid #10B981;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.streak-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #D1FAE5;
+  color: #065F46;
+  font-size: 10.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.streak-dot.filled {
+  background: #059669;
+  color: #FFFFFF;
+}
+
+.streak-txt {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #065F46;
+}
+
+.msc-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #074E3C;
+  margin-bottom: 8px;
+}
+
+.msc-formula-box {
+  background: #ECFDF5;
+  border-left: 3px solid #0D7A5F;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #064E3B;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.msc-problem, .mqc-problem {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #0F172A;
+  margin-bottom: 10px;
+}
+
+.msc-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0D7A5F;
+  margin-bottom: 4px;
+}
+
+.msc-step-item {
+  font-size: 12.5px;
+  color: #1E293B;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
+}
+
+.msc-answer-pill {
+  background: #D1FAE5;
+  color: #064E3B;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin: 8px 0 12px;
+}
+
+.masala-primary-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: none;
+  background: linear-gradient(135deg, #0D7A5F 0%, #059669 100%);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mqc-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4A6B62;
+  margin-bottom: 8px;
+}
+
+.mqc-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.masala-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.masala-opt-btn.correct {
+  border-color: #059669;
+  background: #D1FAE5;
+  color: #064E3B;
+  font-weight: 800;
+}
+
+.masala-opt-btn.wrong {
+  border-color: #DC2626;
+  background: #FEE2E2;
+  color: #7F1D1D;
+}
+
+.opt-letter {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #E2E8F0;
+  color: #1E293B;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mqc-hint-bar {
+  margin-top: 10px;
+}
+
+.masala-hint-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #F59E0B;
+  background: #FFFBEB;
+  color: #92400E;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mqc-hint-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #FEF3C7;
+  border: 1px solid #F59E0B;
+  color: #78350F;
+  font-size: 12px;
+}
+
+.mqc-hint-note {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #B45309;
+}
+
+.mqc-feedback {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+}
+
+.mqc-feedback.fb-ok {
+  background: #ECFDF5;
+  border: 1px solid #10B981;
+  color: #064E3B;
+}
+
+.mqc-feedback.fb-err {
+  background: #FEF2F2;
+  border: 1px solid #EF4444;
+  color: #7F1D1D;
+}
+
+.fb-head {
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.fb-solution {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.exam-timer-pill {
+  background: #FEF3C7;
+  color: #92400E;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+/* Hisobot va bir bosishda nusxalash */
+.masala-report-card {
+  text-align: left;
+}
+
+.mrc-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.mrc-badge.pass {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.mrc-badge.retry {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.mrc-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #074E3C;
+}
+
+.mrc-rec {
+  font-size: 12px;
+  color: #4A6B62;
+  margin: 4px 0 10px;
+}
+
+.masala-report-box {
+  background: #0F172A;
+  color: #E2E8F0;
+  padding: 12px;
+  border-radius: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border: 1px solid #334155;
+}
+
+.masala-copy-btn {
+  width: 100%;
+  margin-top: 9px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: none;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.masala-copy-btn.copied {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+}
+
+.masala-copy-toast {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #ECFDF5;
+  border: 1px solid #10B981;
+  color: #065F46;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* O'qituvchi nazorat kodini tekshirish oynasi */
+.masala-verify-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: #074E3C;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mvp-desc {
+  font-size: 11.5px;
+  color: #4A6B62;
+  margin-bottom: 8px;
+}
+
+.masala-textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(13, 122, 95, 0.3);
+  font-size: 12px;
+  font-family: inherit;
+  margin-bottom: 8px;
+  resize: vertical;
+}
+
+.mvp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.mvp-lbl {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #3B5E54;
+  margin-bottom: 2px;
+}
+
+.mvp-result {
+  margin-top: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.mvp-result.valid {
+  background: #D1FAE5;
+  border: 1.5px solid #059669;
+  color: #064E3B;
+}
+
+.mvp-result.invalid {
+  background: #FEE2E2;
+  border: 1.5px solid #DC2626;
+  color: #7F1D1D;
+}

@@ -381,6 +381,7 @@
     function updateSectionHeaderTitle(secKey) {
       const map = {
         dnk: 'sec_dnk',
+        masala: 'sec_masala',
         genetika: 'sec_gen',
         energiya: 'sec_ene',
         oziq: 'sec_oziq',
@@ -485,6 +486,8 @@
 
       if (secKey === 'dnk' && typeof renderDNAModule === 'function') {
         renderDNAModule(wsBody, currentLang);
+      } else if (secKey === 'masala' && typeof renderMasalaModule === 'function') {
+        renderMasalaModule(wsBody, currentLang);
       } else if (secKey === 'energiya' && typeof renderEnergiyaModule === 'function') {
         renderEnergiyaModule(wsBody, currentLang);
       } else if (secKey === 'oziq' && typeof renderOziqModule === 'function') {

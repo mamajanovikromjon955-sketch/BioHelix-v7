@@ -1,11 +1,11 @@
 {
   "name": "biohelix-3d",
-  "version": "8.5.0",
-  "description": "BioHelix v8.5 3D Biology Education & BioChess 3D Application",
+  "version": "8.8.0",
+  "description": "BioHelix v8.8 3D Biology Education & BioChess 3D Application",
   "main": "app.js",
   "scripts": {
     "prepare:three": "node -e \"const fs=require('fs'),path=require('path');const src=path.join('node_modules','three','build','three.min.js');if(fs.existsSync(src)){fs.mkdirSync('libs',{recursive:true});fs.copyFileSync(src,path.join('libs','three.min.js'));console.log('Copied three.min.js to libs/');}\"",
-    "build:web": "npm run prepare:three && node -e \"const fs=require('fs'),path=require('path');const out='www';fs.mkdirSync(path.join(out,'libs'),{recursive:true});const files=['index.html','manifest.json','sw.js','styles.css','i18n.js','dna3d.js','dna_calc.js','genetics.js','bio_calcs.js','labs_and_ref.js','app.js','games_part1.js','games_part2.js','chess_worker.js','biochess3d.js','icon-192.png','icon-512.png'];for(const f of files){if(fs.existsSync(f))fs.copyFileSync(f,path.join(out,f));}if(fs.existsSync('libs')){for(const lf of fs.readdirSync('libs')){const sp=path.join('libs',lf);if(fs.statSync(sp).isFile())fs.copyFileSync(sp,path.join(out,'libs',lf));}}\"",
+    "build:web": "npm run prepare:three && node -e \"const fs=require('fs'),path=require('path');const out='www';fs.mkdirSync(path.join(out,'libs'),{recursive:true});const files=['index.html','manifest.json','sw.js','styles.css','i18n.js','dna3d.js','dna_calc.js','masala_templates_dnk.js','masala_engine.js','genetics.js','bio_calcs.js','labs_and_ref.js','app.js','games_part1.js','games_part2.js','chess_worker.js','biochess3d.js','icon-192.png','icon-512.png'];for(const f of files){if(fs.existsSync(f))fs.copyFileSync(f,path.join(out,f));}if(fs.existsSync('libs')){for(const lf of fs.readdirSync('libs')){const sp=path.join('libs',lf);if(fs.statSync(sp).isFile())fs.copyFileSync(sp,path.join(out,'libs',lf));}}\"",
     "cap:sync": "npm run build:web && npx cap sync android",
     "cap:open": "npx cap open android"
   },

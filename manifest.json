@@ -1,9 +1,9 @@
 {
   "name": "BioHelix 3D",
   "short_name": "BioHelix",
-  "version": "8.0.0",
-  "version_name": "8.0.0",
-  "description": "BioHelix v8.0: 8 ta biologiya boʻlimi, 9 ta 3D oʻyin, BioChess 3D multik organlar shaxmati, genetika kalkulyatori va 3 tillik (UZ/EN/RU) oflayn taʼlim ilovasi.",
+  "version": "8.8.0",
+  "version_name": "8.8.0",
+  "description": "BioHelix v8.8: 8 ta biologiya boʻlimi, 9 ta 3D oʻyin, BioChess 3D multik organlar shaxmati, genetika kalkulyatori va 3 tillik (UZ/EN/RU) oflayn taʼlim ilovasi.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
