@@ -1,6 +1,6 @@
 // ============================================================================
-// BIOHELIX V8.8 — "MASALA YECHISHNI O'RGANISH" TRENAJYOR VA TEKSHIRUV DVIGATELI
-// 10 daraja × 33 bosqich + 10-daraja Imtihoni + Hisobot nusxalash + Oflayn kod tekshiruvi
+// BIOHELIX V8.9 — "MASALA YECHISHNI O'RGANISH" TRENAJYOR VA TEKSHIRUV DVIGATELI
+// 10 daraja × 50 bosqich + 10-daraja Imtihoni + Hisobot nusxalash + Oflayn kod tekshiruvi
 // ============================================================================
 
 (function () {
@@ -44,7 +44,7 @@
     let part1 = '';
     let part2 = '';
     let v1 = h1;
-    let v2 = h2 ^ (h1 >>> 11);
+    let v2 = (h2 ^ (h1 >>> 11)) >>> 0;
     for (let i = 0; i < 4; i++) {
       part1 += VERIFY_ALPHABET[v1 % VERIFY_ALPHABET.length];
       v1 = Math.floor(v1 / VERIFY_ALPHABET.length) + ((h2 >>> (i * 5)) & 0x1f);
@@ -167,6 +167,7 @@
         activeTimer = null;
       }
     }
+    window.BioHelixMasalaStop = clearActiveTimer; // v9.0: yo'nalish almashganda taymerni to'xtatish
 
     function isStageUnlocked(levelObj, stageIdx) {
       if (levelObj.level === 1 && stageIdx === 0) return true;
@@ -175,16 +176,22 @@
         return Boolean(progress.completedStages[prevStage.id]);
       }
       // First stage of level > 1: unlocked if previous level completed OR its last stage completed
+      // (v8.9: darajaga yangi bosqichlar qo'shilgan — eski oxirgi bosqich (legacyStageCount) ham hisobga olinadi)
       const prevLvl = bank.levels.find((l) => l.level === levelObj.level - 1);
       if (!prevLvl) return true;
       if (progress.completedLevels[prevLvl.level]) return true;
       const lastSt = prevLvl.stages[prevLvl.stages.length - 1];
-      return Boolean(progress.completedStages[lastSt.id]);
+      if (progress.completedStages[lastSt.id]) return true;
+      if (prevLvl.legacyStageCount) {
+        const legacyLast = prevLvl.stages[prevLvl.legacyStageCount - 1];
+        if (legacyLast && progress.completedStages[legacyLast.id]) return true;
+      }
+      return false;
     }
 
     function renderHub() {
       clearActiveTimer();
-      const totalStages = 33;
+      const totalStages = bank.levels.reduce((sum, l) => sum + l.stages.length, 0);
       const doneStages = Object.keys(progress.completedStages).length;
       const pct = Math.round((doneStages / totalStages) * 100);
 
@@ -632,8 +639,11 @@
       const lvlObj = bank.levels.find((l) => l.level === levelNum);
       if (!lvlObj) return;
       const questions = [];
+      // v8.9: darajada bosqichlar ko'payganligi uchun 5 ta savol turli bosqichlardan tasodifiy tanlanadi
+      const pool = lvlObj.stages.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
       for (let i = 0; i < 5; i++) {
-        const st = lvlObj.stages[i % lvlObj.stages.length];
+        const st = pool[i % pool.length];
         const q = st.generate(lang);
         questions.push({
           index: i + 1,
@@ -912,7 +922,7 @@
             </div>
             <div>
               <label class="mvp-lbl">${tr(lang, 'Daraja (1–10)', 'Уровень (1–10)', 'Level (1–10)')}</label>
-              <input type="number" id="verLevel" class="masala-input" min="1" max="10" placeholder="1" />
+              <input type="number" id="verLevel" class="masala-input" min="1" max="999" placeholder="1" />
             </div>
             <div>
               <label class="mvp-lbl">${tr(lang, 'To‘g‘ri javoblar', 'Верных ответов', 'Correct')}</label>

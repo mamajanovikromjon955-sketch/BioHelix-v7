@@ -2378,3 +2378,41 @@ body.force-landscape .game-3d-stage {
   border: 1.5px solid #DC2626;
   color: #7F1D1D;
 }
+
+/* ===== BioHelix v9.0 — Genetika moduli ===== */
+.mg-bar { margin: 0 0 8px; }
+.mg-choose { display:flex; align-items:center; gap:12px; width:100%; margin:10px 0; padding:14px; border-radius:14px; border:1.5px solid #CBD5E1; background:#fff; text-align:left; cursor:pointer; color:#0F172A; }
+.mg-choose-new { border-color:#159D7B; background:linear-gradient(145deg,#ECFDF5,#D1FAE5); }
+.mg-choose-ic { font-size:30px; }
+.mg-choose strong { display:block; font-size:15px; }
+.mg-choose small { display:block; font-size:12px; color:#475569; margin-top:2px; }
+.mg-choose em { font-style:normal; font-size:10px; background:#159D7B; color:#fff; border-radius:6px; padding:1px 6px; vertical-align:middle; }
+.mg-geno, .mg-parents { font-size:20px; font-weight:800; text-align:center; margin:6px 0; color:#0F172A; }
+.mg-geno small { font-size:12px; font-weight:600; color:#475569; }
+.mg-h { margin:6px 0; font-size:14px; }
+.mg-hintline { font-size:12px; color:#475569; margin:4px 0 8px; }
+.mg-slots { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.mg-slot { min-width:64px; padding:8px 10px; border-radius:10px; border:1.5px solid #CBD5E1; background:#fff; font-size:16px; font-weight:700; color:#0F172A; }
+.mg-slot.act { border-color:#159D7B; box-shadow:0 0 0 2px #A7F3D0; }
+.mg-slot.ok { background:#D1FAE5; border-color:#059669; }
+.mg-slot.bad { background:#FEE2E2; border-color:#DC2626; }
+.mg-keys { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+.mg-key { min-width:46px; height:44px; padding:0 10px; border-radius:10px; border:1.5px solid #94A3B8; background:#F8FAFC; font-size:18px; font-weight:800; color:#0F172A; }
+.mg-key:active { background:#A7F3D0; }
+.mg-ctl { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+.mg-msg { margin:8px 0; padding:8px 10px; border-radius:10px; background:#FEE2E2; color:#7F1D1D; font-size:13px; font-weight:600; }
+.mg-sol { margin:8px 0; padding:8px 10px; border-radius:10px; background:#E0F2FE; color:#0C4A6E; font-size:13px; }
+.mg-nextrow { margin-top:8px; }
+.mg-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:6px 0; padding-bottom:4px; }
+.mg-table { border-collapse:collapse; margin:0 auto; }
+.mg-table th, .mg-table td { border:1px solid #94A3B8; text-align:center; }
+.mg-hd, .mg-corner { background:#E2E8F0; padding:6px 8px; font-size:14px; font-weight:800; min-width:54px; color:#0F172A; position:sticky; left:0; }
+.mg-corner { font-size:11px; }
+.mg-cell { min-width:54px; height:48px; padding:2px 4px; font-size:14px; font-weight:700; cursor:pointer; color:#0F172A; }
+.mg-cell.sm { min-width:64px; font-size:11px; }
+.mg-cell.empty { background:#FEF3C7; }
+.mg-cell.typing { background:#FFFBEB; }
+.mg-cell.pre { background:#F1F5F9; color:#475569; cursor:default; }
+.mg-cell.ok { background:#D1FAE5; cursor:default; }
+.mg-cell.bad { background:#FECACA; }
+.mg-cell.sel { outline:3px solid #159D7B; outline-offset:-3px; }

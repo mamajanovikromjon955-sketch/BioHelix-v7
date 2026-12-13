@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'biohelix-v8.8.0-masala-cache';
+const CACHE_NAME = 'biohelix-v9.0.0-genetika-cache';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -11,7 +11,10 @@ const ASSETS_TO_CACHE = [
     './dna3d.js',
     './dna_calc.js',
     './masala_templates_dnk.js',
+    './masala_templates_dnk_ext.js',
     './masala_engine.js',
+    './masala_templates_genetika.js',
+    './masala_genetika_ui.js',
     './genetics.js',
     './bio_calcs.js',
     './labs_and_ref.js',
