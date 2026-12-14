@@ -42,6 +42,7 @@ jobs:
       - name: Build web bundle and create Capacitor Android project
         run: |
           npm run build:web
+          cp -f masala_explain.js www/ 2>/dev/null || true
           if [ ! -f android/app/src/main/AndroidManifest.xml ]; then rm -rf android; npx cap add android; fi
           npx cap sync android
           RES=android/app/src/main/res
