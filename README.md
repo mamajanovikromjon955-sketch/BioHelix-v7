@@ -1,6 +1,6 @@
 # BioHelix 3D (v9.1.0)
 
-BioHelix v9.1 — 8 ta biologiya boʻlimi, 9 ta interaktiv 3D oʻyin, **BioChess 3D** multik organlar shaxmati, genetika kalkulyatori va 3 tillik (UZ / EN / RU) oflayn taʼlim ilovasi.
+BioHelix v9.0 — 8 ta biologiya boʻlimi, 9 ta interaktiv 3D oʻyin, **BioChess 3D** multik organlar shaxmati, genetika kalkulyatori va 3 tillik (UZ / EN / RU) oflayn taʼlim ilovasi.
 
 ## Oʻrnatish va yigʻish (Build)
 1. Repoda eski `android/` papkasi bo‘lsa, o‘chiring (build uni o‘zi yaratadi).
@@ -17,8 +17,10 @@ Loyiha Capacitor 8 (Android target SDK 36) da yigʻiladi. GitHub Actions: Node 2
 - Progress: `biohelix_genetika_progress_v1` (DNK bilan to‘qnashmaydi). Nazorat kodi: `Daraja: <bob*100+daraja>` (masalan 110 = 1-bob 10-daraja imtihoni) — mavjud o‘qituvchi tekshiruvchisi bilan ishlaydi.
 - Yangi masala qo‘shish: `masala_templates_genetika.js` oxiridagi `CH` ro‘yxatida `M(id, sarlavha, formula, generator)` (matnli) yoki `P(...)` / `G(...)` qo‘shing.
 
-## v9.1 — «Yechimni batafsil tushuntir»
-- `masala_explain.js` (umumiy): har bir masala yechimida «📖 Yechimni batafsil tushuntir» tugmasi. Sonlar rangi: 🔵 shartdan, 🟢 hisoblangan, ⚪ qoida/doimiy (0,34; 345; 3 ta H bog‘ ...).
-- **Genetika:** gameta va Pennet masalalari uchun parametrlarga qarab avtomatik 7 qadamli tushuntirish; matnli masalalar uchun `WHY` (yechish usuli) — `masala_templates_genetika.js` oxirida. Atamalar lug‘ati markazda va namuna ekranida.
-- **DNK:** formula/doimiy sonlar manbasi (Chargaff, 0,34 nm, 345 Da, triplet, fosfodiefir, peptid bog‘ ...) va tenglama yechish yo‘riqnomasi avtomatik.
-- Tugmadan javobdan OLDIN foydalanilsa, masala seriyaga hisoblanmaydi (maslahat kabi).
+
+## v9.1 — DNK kalkulyatori tuzatildi va «Yechimni batafsil tushuntir»
+- **DNK kalkulyatori (`dna_calc.js`)**: endi 2-, 3-ko‘rsatkich kiritilsa avvalgilari **o‘chmaydi**. Foydalanuvchi kiritganlari ko‘k rangda saqlanadi, hisoblanganlari yashil. Kiritilgan hamma ko‘rsatkich birgalikda tenglamalar tizimi sifatida yechiladi (masalan N + A → G; V + N → A, G; |V−F| + A → N). Zid qiymatlar ogohlantiriladi. «📖 Qanday hisoblandi?» tugmasi har bir natija formulasini sonlar bilan ko‘rsatadi.
+- **Yangi fayl `masala_explain.js`**: DNK va Genetika bo‘limlaridagi har bir masala (namuna, mashq, yakuniy sinov) uchun **«📖 Yechimni batafsil tushuntir»** tugmasi: masala nima so‘raydi, mavzu nima haqida, yechish rejasi, mini misol, yechim qadamlari (sonlar rangi: ko‘k — berilgan, kulrang — doimiy, yashil — hisoblangan), formulalar qayerdan kelib chiqishi. Gameta va Pennet masalalarida har bir qadam, jadval va nisbat avtomatik batafsil tushuntiriladi.
+- Tenglama va hisoblash bosqichlari (1.4, 1.5, 2.1, 3.2, 3.4, 4.2, 4.6) uchun shu masala sonlari bilan to‘liq hisob avtomatik chiqadi.
+- Barcha DNK yechimlarida har bir qator ostida «↳ bu qadamda nima topilmoqda» izohi chiqadi (umumiy qatlam).
+- Tekshiruv: `node masala_explain_selftest.js`.

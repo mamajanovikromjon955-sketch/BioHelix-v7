@@ -233,7 +233,7 @@
         dist.push(setStr(correct.concat(correct.map((g) => g.split('').reverse().join('')).filter((g) => correct.indexOf(g) < 0).slice(0, 1))));
         const q = Q(L(lang, '«' + plainStr(t.genotype) + '»' + (t.linkText ? ' (' + t.linkText + ')' : '') + ' organizm hosil qiladigan gametalar to‘plamini tanlang:', 'Выберите набор гамет организма «' + plainStr(t.genotype) + '»:', 'Choose the gamete set of «' + plainStr(t.genotype) + '»:'),
           setStr(correct), dist, L(lang, 'Har bir juftdan bittadan allel olinadi.', 'Из каждой пары берётся один аллель.', 'One allele from each pair.'), '', t.solution);
-        if (root.MG_EXPLAIN) q.detail = root.MG_EXPLAIN.gamete(t, lang);
+        q._task = t;
         return q;
       }
       const t = punnettTask(st, lang);
@@ -241,7 +241,7 @@
       q.problemText = L(lang, 'P: ' + t.parents + '. ', 'P: ' + t.parents + '. ', 'P: ' + t.parents + '. ') + q.problemText;
       q.hint2 = L(lang, 'Pennet katagi:\n', 'Решётка Пеннета:\n', 'Punnett square:\n') + gridText({ cells: t.cells });
       q.fullSolution = q.fullSolution + '\n' + gridText({ cells: t.cells });
-      if (root.MG_EXPLAIN) q.detail = root.MG_EXPLAIN.punnett(t, lang);
+      q._task = t;
       return q;
     };
     return st;
@@ -258,7 +258,7 @@
       const steps = t.order.map((k) => L(lang, 'Juft «' + htmlStr(g[k]).replace(/<[^>]+>/g, '') + '»: gametaga bitta allel tushadi → ' + Array.from(new Set(g[k])).map(plain).join(' yoki '),
         'Пара «' + g[k].map(plain).join('') + '»: в гамету попадает один аллель → ' + Array.from(new Set(g[k])).map(plain).join(' или '), 'Pair «' + g[k].map(plain).join('') + '»: one allele per gamete → ' + Array.from(new Set(g[k])).map(plain).join(' or ')));
       steps.push(t.solution);
-      return { formula: st.formula, problemText: L(lang, '«' + plainStr(t.genotype) + '» genotipli organizm gametalarini yozing.', 'Запишите гаметы организма «' + plainStr(t.genotype) + '».', 'Write the gametes of «' + plainStr(t.genotype) + '».'), steps, answer: t.expectedG.map(plainStr).join(', ') };
+      return { formula: st.formula, problemText: L(lang, '«' + plainStr(t.genotype) + '» genotipli organizm gametalarini yozing.', 'Запишите гаметы организма «' + plainStr(t.genotype) + '».', 'Write the gametes of «' + plainStr(t.genotype) + '».'), steps, answer: t.expectedG.map(plainStr).join(', '), task: t };
     }
     const t = punnettTask(st, lang, st.sample || st.pairs[0]);
     const steps = [
@@ -267,7 +267,7 @@
       L(lang, 'Har bir katak = satr gametasi + ustun gametasi:', 'Каждая клетка = гамета строки + гамета столбца:', 'Each cell = row gamete + column gamete:') + '\n' + gridText(t),
       t.question.fullSolution
     ];
-    return { formula: st.formula, problemText: 'P: ' + t.parents + '  → ' + L(lang, 'Pennet katagini to‘ldiring.', 'Заполните решётку Пеннета.', 'Fill the Punnett square.'), steps, answer: t.question.options[t.question.correctIndex] };
+    return { formula: st.formula, problemText: 'P: ' + t.parents + '  → ' + L(lang, 'Pennet katagini to‘ldiring.', 'Заполните решётку Пеннета.', 'Fill the Punnett square.'), steps, answer: t.question.options[t.question.correctIndex], task: t };
   }
 
   function mk(base) {
@@ -696,157 +696,4 @@
     return out;
   }
   root.MASALA_GENETIKA_BANK = { chapters: CH, getStageById, allStages, exam1, examChapter, levelCode: (ch, lv) => ch * 100 + lv };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-// ============================================================================
-// 3-QISM: BATAFSIL TUSHUNTIRISH (0 dan boshlovchilar uchun) — gameta, Pennet, matnli masalalar
-// ============================================================================
-(function (root) {
-  'use strict';
-  const C = root.MG_CORE, BANK = root.MASALA_GENETIKA_BANK;
-  const { L, tokOf, plainStr, keyOf, rankOf, SCH, clsLabel, gcd } = C;
-  const bold = (s) => '**' + s + '**';
-  function pairsOf(tokens, order) {
-    const g = {}; tokens.forEach((t) => { (g[keyOf(t)] = g[keyOf(t)] || []).push(t); });
-    return order.map((k) => (g[k] || []).slice().sort((a, b) => rankOf(a) - rankOf(b)));
-  }
-  const uniq = (a) => Array.from(new Set(a));
-  const SCHEME_NOTE = {
-    mono: ['«A_» belgisi — AA yoki Aa degani: dominant harf bor, shuning uchun dominant belgi ko‘rinadi. Faqat «aa» da retsessiv belgi ko‘rinadi.', '«A_» — это AA или Aa: проявляется доминантный признак; рецессивный — только у aa.', '«A_» means AA or Aa: the dominant trait shows; the recessive shows only in aa.'],
-    inc1: ['Chala dominantlikda geterozigota (Aa) oraliq belgi beradi, shuning uchun 3 xil fenotip bor: AA, Aa va aa — har biri alohida sinf.', 'При неполном доминировании Aa даёт промежуточный признак: три фенотипа AA, Aa, aa.', 'With incomplete dominance Aa is intermediate: three phenotypes AA, Aa, aa.'],
-    di: ['Ikki belgi mustaqil o‘qiladi: har bir belgi uchun A_ yoki aa, B_ yoki bb. 4 ta fenotip sinfi: A_B_ (ikkalasi dominant), A_bb, aaB_, aabb (ikkalasi retsessiv).', 'Два признака независимы: 4 фенотипа A_B_, A_bb, aaB_, aabb.', 'Two independent traits: 4 phenotypes A_B_, A_bb, aaB_, aabb.'],
-    tri: ['Uch belgi mustaqil: har biri A_/aa, B_/bb, C_/cc. Jami 8 ta fenotip sinfi.', 'Три независимых признака: 8 фенотипов.', 'Three independent traits: 8 phenotypes.'],
-    blood: ['Qon guruhi: ii → I; IᴬIᴬ yoki Iᴬi → II; IᴮIᴮ yoki Iᴮi → III; IᴬIᴮ → IV (Iᴬ va Iᴮ kodominant — ikkalasi ham ko‘rinadi, i esa ikkalasiga nisbatan retsessiv).', 'Группа крови: ii → I; IᴬIᴬ, Iᴬi → II; IᴮIᴮ, Iᴮi → III; IᴬIᴮ → IV.', 'Blood group: ii → I; IᴬIᴬ, Iᴬi → II; IᴮIᴮ, Iᴮi → III; IᴬIᴮ → IV.'],
-    c97: ['Komplementarlik 9 : 7 — belgi FAQAT ikkala dominant gen (A va B) birga bo‘lganda paydo bo‘ladi (A_B_). Boshqa barcha genotiplar (A_bb, aaB_, aabb) bir xil fenotip beradi.', 'Комплементарность 9 : 7 — признак есть только при A_B_; остальные генотипы дают одинаковый фенотип.', 'Complementarity 9 : 7 — the trait appears only with A_B_; all others look alike.'],
-    c961: ['Komplementarlik 9 : 6 : 1 — A_B_ bitta fenotip; faqat bitta dominant gen (A_bb yoki aaB_) ikkinchi fenotip; aabb uchinchi fenotip.', 'Комплементарность 9 : 6 : 1 — A_B_; одиночный доминант (A_bb, aaB_); aabb.', 'Complementarity 9 : 6 : 1 — A_B_; single dominant (A_bb, aaB_); aabb.'],
-    e934: ['Retsessiv epistaz 9 : 3 : 4 — bb bo‘lsa B geni ishlamaydi (bostiriladi), shuning uchun A_bb va aabb bir xil fenotip beradi (4 qism). Qolganlari: A_B_ (9) va aaB_ (3).', 'Рецессивный эпистаз 9 : 3 : 4 — bb подавляет действие, A_bb и aabb одинаковы (4).', 'Recessive epistasis 9 : 3 : 4 — bb masks the effect; A_bb and aabb look alike (4).'],
-    e1231: ['Dominant epistaz 12 : 3 : 1 — A harfi bor bo‘lsa (A_B_ va A_bb) boshqa gen bostiriladi: bitta fenotip (12 qism). Qolgan ikkitasi: aaB_ (3) va aabb (1).', 'Доминантный эпистаз 12 : 3 : 1 — A_ подавляет (12); aaB_ (3); aabb (1).', 'Dominant epistasis 12 : 3 : 1 — A_ masks (12); aaB_ (3); aabb (1).'],
-    e133: ['Dominant epistaz 13 : 3 — faqat aaB_ da belgi (rang) paydo bo‘ladi (3 qism), qolgan 13 qism rangsiz.', 'Доминантный эпистаз 13 : 3 — окраска только у aaB_ (3), остальные 13 бесцветны.', 'Dominant epistasis 13 : 3 — colour only in aaB_ (3); the other 13 are colourless.'],
-    p151: ['Nokumulyativ polimeriya 15 : 1 — kamida bitta dominant allel bo‘lsa belgi bor (15 qism), faqat aabb da belgi yo‘q (1 qism).', 'Некумулятивная полимерия 15 : 1 — признак есть при любом доминантном аллеле (15); нет только у aabb (1).', 'Non-cumulative polygeny 15 : 1 — trait present with any dominant allele (15); absent only in aabb (1).'],
-    pcum: ['Kumulyativ polimeriya — belgi darajasi dominant allellar SONIGA bog‘liq: 4 ta, 3 ta, 2 ta, 1 ta, 0 ta dominant allel — beshta daraja (1 : 4 : 6 : 4 : 1).', 'Кумулятивная полимерия — признак зависит от ЧИСЛА доминантных аллелей: 4,3,2,1,0 (1 : 4 : 6 : 4 : 1).', 'Cumulative polygeny — depends on the NUMBER of dominant alleles: 4,3,2,1,0 (1 : 4 : 6 : 4 : 1).'],
-    sex1: ['Qiz — XX, o‘g‘il — XY. Gen X da yotadi, Y da juftligi yo‘q. Xᴴ dominant (sog‘lom), Xʰ retsessiv (kasal). Qiz kasal bo‘lishi uchun ikkala X da Xʰ kerak; o‘g‘ilda bitta X bo‘lgani uchun bitta Xʰ ham kasal qiladi. O‘g‘il X ni faqat onadan, Y ni otadan oladi.', 'Девочки XX, мальчики XY. Ген в X без пары в Y. У девочек болезнь при Xʰ Xʰ, у мальчиков — при одном Xʰ. Мальчик получает X от матери.', 'Girls XX, boys XY. The gene sits on X with no partner on Y. Girls are affected only as XʰXʰ; boys with a single Xʰ. A boy gets his X from his mother.'],
-    sexAuto: ['Autosoma geni (A, a) va jinsiy xromosoma geni (Xᴴ, Xʰ) mustaqil. Har bir katak ikkala belgini birga ko‘rsatadi: masalan «A_ qiz, sog‘lom».', 'Аутосомный (A, a) и половой (Xᴴ, Xʰ) гены независимы; каждая клетка показывает оба.', 'Autosomal (A, a) and X-linked (Xᴴ, Xʰ) genes are independent; each cell shows both.']
-  };
-
-  function explainGamete(t, lang) {
-    const tk = t.genotype, order = t.order; const prs = pairsOf(tk, order); const S = [];
-    S.push(L(lang, '📖 **Belgilar bilan tanishamiz.** Har bir harf — genning bitta varianti (allel). Bosh harf (A) — dominant, kichik harf (a) — retsessiv. Harflar JUFT bo‘lib yoziladi, chunki xromosomalar juft: biri otadan, biri onadan.', '📖 **Обозначения.** Каждая буква — вариант гена (аллель): заглавная — доминантный, строчная — рецессивный. Буквы идут ПАРАМИ: одна хромосома от отца, одна от матери.', '📖 **Notation.** Each letter is a variant (allele) of a gene: capital = dominant, lowercase = recessive. Letters come in PAIRS: one chromosome from each parent.'));
-    if (order.indexOf('S') >= 0) S.push(L(lang, '⚧ Jinsiy xromosomalar: ayolda XX (ikkita X), erkakda XY (X va Y). «Xᴴ» yozuvi — X xromosomadagi H geni (indeks harfi). Y xromosomada bu genning juftligi yo‘q.', '⚧ У женщин XX, у мужчин XY. «Xᴴ» — ген H на X-хромосоме; на Y пары нет.', '⚧ Females XX, males XY. «Xᴴ» = gene H on the X chromosome; Y has no partner.'));
-    if (order.indexOf('I') >= 0) S.push(L(lang, '🩸 Qon guruhi uchta allel bilan yoziladi: Iᴬ, Iᴮ va i. Ikkitasi tanlanadi (masalan, Iᴬi).', '🩸 Группа крови: три аллеля Iᴬ, Iᴮ, i; берутся два.', '🩸 Blood group: three alleles Iᴬ, Iᴮ, i; two are taken.'));
-    S.push(L(lang, '✂️ **1-qadam. Genotipni juftlarga ajrating:** ' + prs.map(plainStr).join('  |  ') + '. Har bir juft — bitta belgi. Jami ' + prs.length + ' ta juft.', '✂️ **Шаг 1. Разбейте генотип на пары:** ' + prs.map(plainStr).join('  |  ') + '. Всего пар: ' + prs.length + '.', '✂️ **Step 1. Split the genotype into pairs:** ' + prs.map(plainStr).join('  |  ') + '. ' + prs.length + ' pair(s).'));
-    S.push(L(lang, '🧬 **2-qadam. Gameta nima?** Bu jinsiy hujayra (spermiy yoki tuxum). Meyozda juft xromosomalar ajraladi, shuning uchun gametaga har bir juftdan faqat BITTA harf tushadi. Demak, har bir gametada ' + prs.length + ' ta harf bo‘ladi.', '🧬 **Шаг 2. Что такое гамета?** Половая клетка. В мейозе пары расходятся, поэтому в гамету попадает по ОДНОЙ букве из каждой пары: в каждой гамете ' + prs.length + ' букв(ы).', '🧬 **Step 2. What is a gamete?** A sex cell. In meiosis pairs separate, so a gamete gets ONE letter from each pair: ' + prs.length + ' letter(s) per gamete.'));
-    S.push(L(lang, '🔍 **3-qadam. Har bir juft nimani beradi?**\n', '🔍 **Шаг 3. Что даёт каждая пара?**\n', '🔍 **Step 3. What does each pair give?**\n') + prs.map((p) => {
-      const u = uniq(p);
-      return u.length === 1 ? '• ' + plainStr(p) + L(lang, ' — gomozigota (ikkala harf bir xil) → faqat ' + plainStr([u[0]]) + ': 1 variant', ' — гомозигота → только ' + plainStr([u[0]]) + ': 1 вариант', ' — homozygous → only ' + plainStr([u[0]]) + ': 1 option')
-        : '• ' + plainStr(p) + L(lang, ' — geterozigota (harflar har xil) → ' + u.map((x) => plainStr([x])).join(' yoki ') + ': 2 variant', ' — гетерозигота → ' + u.map((x) => plainStr([x])).join(' или ') + ': 2 варианта', ' — heterozygous → ' + u.map((x) => plainStr([x])).join(' or ') + ': 2 options');
-    }).join('\n'));
-    let cur = [''];
-    const lines = prs.map((p, i) => {
-      const u = uniq(p); const nx = []; cur.forEach((c) => u.forEach((x) => nx.push(c + plainStr([x])))); cur = nx;
-      return L(lang, (i === 0 ? 'Birinchi juftdan: ' : (i + 1) + '-juftni qo‘shamiz (oldingi har bir variantga yangi juftning har bir varianti yoziladi): '), (i === 0 ? 'Первая пара: ' : 'Добавляем пару ' + (i + 1) + ' (к каждому прежнему варианту — каждый новый): '), (i === 0 ? 'First pair: ' : 'Add pair ' + (i + 1) + ' (each old option × each new option): ')) + cur.join(', ');
-    });
-    S.push(L(lang, '🌳 **4-qadam. Variantlarni birlashtiramiz:**\n', '🌳 **Шаг 4. Объединяем варианты:**\n', '🌳 **Step 4. Combine the options:**\n') + lines.join('\n'));
-    const het = prs.filter((p) => uniq(p).length === 2).length;
-    S.push(L(lang, '🔢 **5-qadam. Tekshirish formulasi N = 2ⁿ.** Bu yerda n — geterozigota juftlar soni (gomozigota juftlar variantni ko‘paytirmaydi). Bizda n = ' + het + ', demak N = 2^' + het + ' = ' + Math.pow(2, het) + ' xil gameta. Sanog‘imiz ham ' + t.expectedG.length + ' ta chiqdi — mos keladi ✔.', '🔢 **Шаг 5. Проверка N = 2ⁿ,** n — число гетерозиготных пар. Здесь n = ' + het + ', N = ' + Math.pow(2, het) + '. Совпадает ✔.', '🔢 **Step 5. Check N = 2ⁿ,** n = number of heterozygous pairs. Here n = ' + het + ', N = ' + Math.pow(2, het) + ' ✔.'));
-    if (t.linkText) S.push(L(lang, '🔗 **Birikkan genlar:** ' + t.linkText + '. Bir xromosomadagi genlar odatda birga o‘tadi, shuning uchun 4 xil gameta teng EMAS. Krossingover k% bo‘lsa: krossoverli har bir gameta k/2 %, krossoversiz har bir gameta (100 − k)/2 %. «//» belgisi — ikkala gen bitta xromosomada ekanini bildiradi.', '🔗 **Сцепленные гены:** при кроссинговере k% кроссоверные гаметы по k/2 %, некроссоверные по (100−k)/2 %.', '🔗 **Linked genes:** with crossing over k%, each crossover gamete is k/2 %, each non-crossover (100−k)/2 %.') + (t.question ? '\n' + t.question.fullSolution : ''));
-    S.push(L(lang, '✅ **Javob:** ' + t.expectedG.map(plainStr).join(', ') + '. Harflar tartibi muhim emas (Aa = aA), odatda bosh harf oldin yoziladi.', '✅ **Ответ:** ' + t.expectedG.map(plainStr).join(', ') + '. Порядок букв не важен.', '✅ **Answer:** ' + t.expectedG.map(plainStr).join(', ') + '. Letter order does not matter.'));
-    return S;
-  }
-
-  function explainPunnett(t, lang) {
-    const S = []; const ord = t.order; const NR = t.rows.length, NC = t.cols.length;
-    const sch = t.scheme; const counts = C.countsOf(sch, t.cells); const total = NR * NC;
-    S.push(L(lang, '📖 **Belgilar.** P — ota-onalar, × — chatishtirish, F₁ — ularning bolalari (birinchi avlod), ♂ — ota, ♀ — ona. Bu masalada: P: ♂ ' + plainStr(t.father) + ' × ♀ ' + plainStr(t.mother) + '. Pennet katagi — barcha mumkin bo‘lgan bolalarni ko‘rsatuvchi jadval.', '📖 **Обозначения.** P — родители, × — скрещивание, F₁ — дети, ♂ — отец, ♀ — мать. Здесь P: ♂ ' + plainStr(t.father) + ' × ♀ ' + plainStr(t.mother) + '. Решётка Пеннета показывает всех возможных детей.', '📖 **Notation.** P = parents, × = cross, F₁ = children, ♂ father, ♀ mother. Here P: ♂ ' + plainStr(t.father) + ' × ♀ ' + plainStr(t.mother) + '. The Punnett square lists all possible children.'));
-    const gm = (tk, gs) => {
-      const prs = pairsOf(tk, ord); const het = prs.filter((p) => uniq(p).length === 2).length;
-      return plainStr(tk) + ' → ' + prs.map(plainStr).join(' | ') + ' → ' + gs.map(plainStr).join(', ') + '  (N = 2^' + het + ' = ' + gs.length + ')';
-    };
-    S.push(L(lang, '✂️ **1-qadam. Har bir ota-onaning gametalarini topamiz** (har juftdan bitta harf; gomozigota juft bitta variant beradi, geterozigota — ikkita):\n♂ ' + gm(t.father, t.cols) + '\n♀ ' + gm(t.mother, t.rows), '✂️ **Шаг 1. Гаметы родителей** (по одной букве из пары):\n♂ ' + gm(t.father, t.cols) + '\n♀ ' + gm(t.mother, t.rows), '✂️ **Step 1. Gametes of each parent** (one letter from each pair):\n♂ ' + gm(t.father, t.cols) + '\n♀ ' + gm(t.mother, t.rows)));
-    S.push(L(lang, '▦ **2-qadam. Jadval chizamiz.** Ustunlarga ota gametalarini (' + NC + ' ta), satrlarga ona gametalarini (' + NR + ' ta) yozamiz. Urug‘lanishda har bir ona gametasi har bir ota gametasi bilan uchrashishi mumkin, shuning uchun kataklar soni = ' + NR + ' × ' + NC + ' = ' + total + '. Har bir katak — bitta mumkin bo‘lgan bola, hammasi teng ehtimolli (1/' + total + ').', '▦ **Шаг 2. Рисуем таблицу.** Столбцы — гаметы отца (' + NC + '), строки — матери (' + NR + '). Клеток ' + NR + ' × ' + NC + ' = ' + total + '; каждая — один возможный ребёнок, вероятность 1/' + total + '.', '▦ **Step 2. Draw the table.** Columns = father gametes (' + NC + '), rows = mother gametes (' + NR + '). Cells = ' + NR + ' × ' + NC + ' = ' + total + '; each is one possible child, probability 1/' + total + '.'));
-    const raw = plainStr(t.rows[0].concat(t.cols[0])); const can = plainStr(t.cells[0][0]);
-    let ex = L(lang, '✍️ **3-qadam. Katakni to‘ldirish.** Katak = satr gametasi + ustun gametasi. Masalan, 1-katak: ' + plainStr(t.rows[0]) + ' (ona) + ' + plainStr(t.cols[0]) + ' (ota) = ' + raw + (raw !== can ? ' → harflarni juftlab, bosh harfni oldinga yozamiz: ' + can : '') + '.', '✍️ **Шаг 3. Заполняем клетку:** гамета строки + гамета столбца. 1-я клетка: ' + plainStr(t.rows[0]) + ' + ' + plainStr(t.cols[0]) + ' = ' + raw + (raw !== can ? ' → группируем по парам, заглавная первой: ' + can : '') + '.', '✍️ **Step 3. Fill a cell:** row gamete + column gamete. Cell 1: ' + plainStr(t.rows[0]) + ' + ' + plainStr(t.cols[0]) + ' = ' + raw + (raw !== can ? ' → group by pairs, capital first: ' + can : '') + '.');
-    outer: for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const rw = plainStr(t.rows[r].concat(t.cols[c])), cn = plainStr(t.cells[r][c]); if (rw !== cn && (r || c)) { ex += L(lang, '\nYana namuna: ' + plainStr(t.rows[r]) + ' + ' + plainStr(t.cols[c]) + ' = ' + rw + ' → ' + cn + ' (bir juftning harflari yonma-yon, bosh harf oldin: aA = Aa).', '\nЕщё пример: ' + rw + ' → ' + cn + ' (буквы одной пары вместе, заглавная первой).', '\nAnother example: ' + rw + ' → ' + cn + ' (letters of one pair together, capital first).'); break outer; } }
-    S.push(ex);
-    S.push(L(lang, '📋 **Tayyor jadval** (har bir qatorda bir satr):\n', '📋 **Готовая таблица:**\n', '📋 **Finished table:**\n') + C.gridText(t));
-    const tally = {}; t.cells.forEach((row) => row.forEach((c) => { const k = plainStr(c); tally[k] = (tally[k] || 0) + 1; }));
-    S.push(L(lang, '🔢 **4-qadam. Genotiplarni sanaymiz** (bir xil kataklarni birga hisoblaymiz):\n', '🔢 **Шаг 4. Считаем генотипы:**\n', '🔢 **Step 4. Count genotypes:**\n') + Object.keys(tally).map((k) => '• ' + k + ' — ' + tally[k] + L(lang, ' ta katak', ' клеток', ' cells')).join('\n') + L(lang, '\nJami: ' + total + ' ta katak.', '\nВсего: ' + total + '.', '\nTotal: ' + total + '.'));
-    S.push(L(lang, '🎨 **5-qadam. Fenotipni aniqlaymiz.** ', '🎨 **Шаг 5. Фенотип.** ', '🎨 **Step 5. Phenotype.** ') + L(lang, SCHEME_NOTE[sch][0], SCHEME_NOTE[sch][1], SCHEME_NOTE[sch][2]));
-    const members = SCH[sch].classes.map(() => ({})); t.cells.forEach((row) => row.forEach((c) => { const i = SCH[sch].f(c); const k = plainStr(c); members[i][k] = (members[i][k] || 0) + 1; }));
-    S.push(L(lang, '🗂 **Sinflar bo‘yicha taqsimot:**\n', '🗂 **Классы:**\n', '🗂 **Classes:**\n') + SCH[sch].classes.map((_, i) => counts[i] ? '• ' + clsLabel(sch, i, lang) + ' = ' + counts[i] + ' ta (' + Object.keys(members[i]).map((k) => k + '×' + members[i][k]).join(', ') + ')' : '').filter(Boolean).join('\n'));
-    const nz = counts.filter((x) => x > 0); const g = nz.reduce((a, b) => gcd(a, b), 0) || 1;
-    const keepOrder = sch === 'inc1' || sch === 'pcum';
-    const shown = keepOrder ? nz : nz.slice().sort((a, b) => b - a);
-    S.push(L(lang, '⚖️ **6-qadam. Nisbat.** Sinflardagi kataklar soni: ' + shown.join(', ') + '. ' + (g > 1 ? 'Hammasini umumiy bo‘luvchi ' + g + ' ga bo‘lamiz: ' + shown.map((x) => x / g).join(' : ') + '.' : 'Umumiy bo‘luvchi yo‘q (1), nisbat shu holicha: ' + shown.join(' : ') + '.'), '⚖️ **Шаг 6. Соотношение:** ' + shown.join(', ') + (g > 1 ? ' ÷ ' + g + ' = ' + shown.map((x) => x / g).join(' : ') : '') + '.', '⚖️ **Step 6. Ratio:** ' + shown.join(', ') + (g > 1 ? ' ÷ ' + g + ' = ' + shown.map((x) => x / g).join(' : ') : '') + '.'));
-    if (t.question) S.push(L(lang, '❓ **7-qadam. Savolga javob:** ' + t.question.problemText + '\n', '❓ **Шаг 7. Ответ на вопрос:** ' + t.question.problemText + '\n', '❓ **Step 7. Answer:** ' + t.question.problemText + '\n') + t.question.fullSolution + '\n✅ ' + L(lang, 'Javob: ', 'Ответ: ', 'Answer: ') + t.question.options[t.question.correctIndex]);
-    return S;
-  }
-
-  const WHY = {
-    '1.1.4': ['Gameta — jinsiy hujayra; unda har bir allel juftidan faqat BITTASI bo‘ladi.', 'Gomozigota juft (AA, aa): ikkala harf bir xil → gameta faqat shu harfni oladi → 1 xil gameta.', 'Geterozigota juft (Aa): harflar har xil → gameta A yoki a oladi → 2 xil gameta (50% / 50%).'],
-    '1.2.7': ['Aa × Aa dan bolalar: 1 AA : 2 Aa : 1 aa — jami 4 qism (jadvaldagi 4 katak).', 'Dominant belgi AA va Aa da ko‘rinadi → 1 + 2 = 3 qism; retsessiv aa → 1 qism. Shuning uchun nisbat 3 : 1.', 'Shartda bitta guruhning soni berilsa: «1 qism = nechta?» ni toping (guruh sonini uning qismlariga bo‘ling), keyin kerakli guruhning qismlariga ko‘paytiring.', 'Tahliliy chatishtirish (Aa × aa): 1 Aa : 1 aa — har biri jami yarmi.', 'Dominantlar ichida geterozigota: 3 qismdan (1 AA + 2 Aa) 2 qismi Aa → 2/3.'],
-    '1.2.8': ['Ota-ona genotipini topishda avlodagi retsessiv (aa) ulushiga qarang.', 'Ulushi 1/4 → ikkala ota-ona Aa (Aa × Aa: 3 : 1). Ulushi 1/2 → Aa × aa (1 : 1). Ulushi 0 → kamida bitta ota-ona AA.', 'Retsessiv belgili bola (aa) tug‘ilgan bo‘lsa, har bir ota-onada kamida bittadan «a» allel bo‘lishi shart (bola bittasini otadan, bittasini onadan oladi).'],
-    '1.2.9': ['Aa × Aa dan bola: A_ (sog‘lom) ehtimoli 3/4, aa (kasal) ehtimoli 1/4 — buni Pennet katagidan olamiz (4 katakdan 3 tasi A_).', 'Bir nechta mustaqil hodisaning birga sodir bo‘lish ehtimoli — ehtimollar KO‘PAYTMASI («va» so‘zi = ×).', 'Har bir farzandning genotipi oldingisiga bog‘liq emas, shuning uchun ikkinchi bolaning ehtimoli ham o‘sha 1/4 yoki 3/4.'],
-    '1.2.10': ['Chala dominantlikda geterozigota oraliq belgi beradi, shuning uchun fenotip va genotip nisbati bir xil: 1 AA : 2 Aa : 1 aa (25% : 50% : 25%).', 'Shartdagi guruhga mos QISMLARNI aniqlang (AA — 1 qism, Aa — 2 qism, aa — 1 qism), 1 qism sonini toping va kerakli guruhga ko‘paytiring.'],
-    '1.3.4': ['Gameta turlari soni N = 2ⁿ, bu yerda n — geterozigota juftlar soni. Gomozigota juftlar (AA, cc ...) turlar sonini oshirmaydi.', 'Masalan AaBBCc: Aa va Cc geterozigota, BB gomozigota → n = 2 → N = 4.', '«Qaysi gameta hosil bo‘lmaydi?» savolida gomozigota juftning ikkinchi (boshqa) harfi bo‘lgan gameta noto‘g‘ri: AA dan faqat A tushadi, «a» tushmaydi.'],
-    '1.4.4': ['AaBb × AaBb da 4 × 4 = 16 ta katak chiqadi: A_B_ — 9, A_bb — 3, aaB_ — 3, aabb — 1.', 'Jami avlod sonini 16 ga bo‘lib «1 qism» ni topamiz, so‘ng kerakli fenotipning qismlariga (9, 3 yoki 1) ko‘paytiramiz.', 'Faqat bitta belgi bo‘yicha dominant: A_bb + aaB_ = 3 + 3 = 6 qism → 6/16 = 37,5%.', 'Rekombinant (ota-onaga o‘xshamagan): AAbb × aaBB dan F₂ da ota-ona fenotipi A_bb (3) va aaB_ (3) — qolgan 10 qism yangi.'],
-    '1.4.5': ['Ko‘paytirish qoidasi: har bir belgini ALOHIDA hisoblab, ehtimollarni ko‘paytiramiz.', 'Misol: AaBb × Aabb da aaB_ ni topamiz. A belgisi: Aa × Aa → aa ehtimoli 1/4. B belgisi: Bb × bb → B_ ehtimoli 1/2. Birga: 1/4 × 1/2 = 1/8.', 'Natijani foizga o‘tkazish: kasr × 100 (1/8 = 12,5%).'],
-    '1.5.4': ['Nisbatdan ota-onani topish uchun har bir belgini ALOHIDA tahlil qilamiz: 3 : 1 → Aa × Aa; 1 : 1 → Aa × aa; 1 (ajralish yo‘q) → kamida bitta ota-ona gomozigota.', 'Keyin belgilarni birlashtiramiz: (1:1) × (1:1) = 1:1:1:1 → AaBb × aabb. (3:1) × (1:1) = 3:3:1:1 → AaBb × Aabb. (3:1) × (3:1) = 9:3:3:1 → AaBb × AaBb.'],
-    '1.5.5': ['AaBb × aabb: AaBb 4 xil gameta beradi (AB, Ab, aB, ab), aabb esa faqat ab. Shu sababli 4 xil bola chiqadi va ular TENG: 1 : 1 : 1 : 1.', 'Har bir genotip soni = jami ÷ 4.'],
-    '1.6.4': ['N = 2ⁿ: n — geterozigota juftlar soni. Uch juft bo‘lsa va uchalasi geterozigota (AaBbCc) → 2³ = 8.', 'Gomozigota juftlar sonni oshirmaydi: AaBbcc → n = 2 → 4 xil.', '«Qaysi gameta hosil bo‘lmaydi» — gomozigota juftning boshqa harfini olgan gameta.'],
-    '1.7.1': ['Uch belgi mustaqil, shuning uchun 64 katakli jadval o‘rniga ehtimollarni ko‘paytirish mumkin: 3/4 × 3/4 × 3/4 = 27/64 (A_B_C_).', 'Tahliliy AaBbCc × aabbcc: 8 xil teng bola, har biri 1/8 = 12,5%.', 'Kerakli sinf ehtimoli = (shu sinfdagi kataklar soni) ÷ 64.'],
-    '1.7.4': ['n juft geterozigota (o‘z-o‘zidan changlanish): gametalar 2ⁿ; genotip sinflari 3ⁿ (har juft AA, Aa, aa — 3 variant); fenotip sinflari 2ⁿ (to‘liq dominantlikda har belgi 2 variant); Pennet kataklari 4ⁿ = 2ⁿ × 2ⁿ.', 'Misol n = 3: gameta 8, genotip 27, fenotip 8, katak 64.'],
-    '1.8.5': ['Avval ota va onaning gametalarini yozamiz: ayolda XX → har bir gameta bitta X; erkakda XY → X yoki Y.', 'Pennet katagi: qiz — XX (ikkinchi X otadan), o‘g‘il — XY (X onadan, Y otadan).', 'Kasallik retsessiv Xʰ da: qiz uchun ikkala X da Xʰ kerak, o‘g‘il uchun bitta Xʰ yetarli.', 'Savoldagi «o‘g‘illar ICHIDA» yoki «qizlar ICHIDA» degani — faqat shu guruhni 100% deb olamiz; «barcha bolalar ichida» bo‘lsa — jami kataklar 100%.'],
-    '1.9.5': ['Autosoma geni (A) va jinsiy xromosoma geni (X) alohida xromosomalarda, shuning uchun mustaqil.', 'Pennet katagi 4 × 2: onadan 4 gameta (AXᴴ, AXʰ, aXᴴ, aXʰ), otadan 2 (aXᴴ, aY). Yoki har belgini alohida hisoblab ehtimollarni ko‘paytiring.', 'Natijada har bir katak ikkala belgini beradi: masalan «aa va o‘g‘il, kasal».'],
-    '2.3.1': ['Gametalarni yozing: IᴬIᴮ → Iᴬ, Iᴮ; Iᴬi → Iᴬ, i; ii → i.', '2 × 2 jadval tuzing, so‘ng genotipni guruhga aylantiring: ii → I; IᴬIᴬ yoki Iᴬi → II; IᴮIᴮ yoki Iᴮi → III; IᴬIᴮ → IV.'],
-    '2.3.2': ['Teskari masala: bolaning guruhidan ota-ona allellarini topamiz.', 'I guruh bola = ii → ikkala ota-onada ham i alleli bor (ular boshqa guruhlarda bo‘lsa — geterozigota: Iᴬi, Iᴮi).', 'IV guruh = IᴬIᴮ → bir ota-onada Iᴬ, ikkinchisida Iᴮ bo‘lishi shart. Hamma 4 guruh chiqishi uchun Iᴬi × Iᴮi kerak.'],
-    '2.3.3': ['ABO tizimi va rezus-omil alohida xromosomalarda, shuning uchun mustaqil: ehtimollarni KO‘PAYTIRAMIZ.', 'ABO bo‘yicha guruh ehtimoli — 2×2 jadvaldan; rezus: Rr × rr → 1/2 musbat (Rr), 1/2 manfiy (rr); Rr × Rr → 3/4 musbat, 1/4 manfiy.'],
-    '3.3.1': ['AaBb × AaBb dan 16 ta katak chiqadi. Genlar ta’siri turiga qarab bu 16 katak sinflarga bo‘linadi (9:7, 9:6:1, 9:3:4, 12:3:1, 13:3 yoki 15:1).', 'Jami o‘simlik sonini 16 ga bo‘ling («1 qism»), keyin kerakli sinf qismlariga ko‘paytiring.'],
-    '3.3.2': ['Teskari masala: berilgan sonlarni eng kichik songa yoki umumiy bo‘luvchiga bo‘lib nisbatga keltiring (jami 16 qism chiqishi kerak).', 'Hosil bo‘lgan nisbatni qoidalar bilan solishtiring: 9:7 — komplementarlik; 9:6:1 — komplementarlik (3 fenotip); 9:3:4 — retsessiv epistaz; 12:3:1 — dominant epistaz; 13:3 — dominant epistaz; 15:1 — polimeriya.'],
-    '3.3.3': ['Tahliliy chatishtirish AaBb × aabb: har doim 4 teng genotip: 1 AaBb : 1 Aabb : 1 aaBb : 1 aabb.', 'Endi har bir genotipni ta’sir turi qoidasi bo‘yicha fenotipga ajratamiz va bir xil fenotiplarni qo‘shamiz (masalan, komplementarlik 9:7 da AaBb — bir fenotip, qolgan uchtasi — ikkinchi: 1 : 3).'],
-    '3.4.2': ['Kumulyativ polimeriyada har bir dominant allel belgini bir xil miqdorga (Δ) oshiradi.', 'Δ = (maksimum − minimum) ÷ (dominant allellarning eng ko‘p soni = 2n). Qiymat = minimum + (dominant allellar soni) × Δ.', 'F₂ da aniq k ta dominant allelli bolalar ulushi = C(2n, k) ÷ 4ⁿ (C — «nechta usul bilan tanlash»).'],
-    '3.4.3': ['Bombey fenomeni: hh bo‘lsa Iᴬ va Iᴮ genlari ishlamaydi, fenotip har doim I guruh.', 'Hh × Hh dan hh ehtimoli 1/4 — bu bolalar qanday ABO genotipda bo‘lsa ham I guruh. Qolgan 3/4 da (H_) guruh odatdagidek ABO qoidasi bo‘yicha.', 'Umumiy ehtimol = (hh bo‘lib I bo‘lganlar) + (H_ va ABO bo‘yicha shu guruh).'],
-    '4.1.2': ['Birikkan genlar: krossingover k% bo‘lsa, krossoverli ikki gametaning har biri k/2 %, krossoversiz ikki gametaning har biri (100 − k)/2 %.', 'Sis (AB//ab): krossoversiz — AB va ab. Trans (Ab//aB): krossoversiz — Ab va aB.', 'Erkak drozofilada krossingover bo‘lmaydi — faqat 2 xil gameta, har biri 50%.'],
-    '4.2.1': ['Krossingover foizi = (krossover bolalar ÷ jami bolalar) × 100.', 'Krossover bolalar — ota-ona fenotipiga o‘xshamagan, SONI KAM ikki guruh. Soni ko‘p ikki guruh — krossoversiz.'],
-    '4.2.2': ['ab//ab bolasi uchun ikkala ota-onadan ham «ab» gametasi kerak. Ehtimol = P(ab) × P(ab).', 'Sis holatida P(ab) = (100 − k)/200, trans holatida P(ab) = k/200 (k — krossingover %).', 'Tahliliy chatishtirishda (× ab//ab) faqat bitta ota-onadan P(ab) ga bog‘liq.'],
-    '4.2.3': ['Bitta krossingover bo‘lgan hujayrada 4 ta gametadan faqat 2 tasi krossover bo‘ladi (yarmi).', 'Shuning uchun krossover gametalar % = krossingover bo‘lgan hujayralar % ÷ 2, yoki hujayralar % = 2 × k.'],
-    '4.3.1': ['Letal (o‘ldiruvchi) gen: AA zigota embrion davrida nobud bo‘ladi. Aa × Aa: 1 AA (o‘ladi) : 2 Aa : 1 aa.', 'Tirik qolganlar 3 qism: 2 qism Aa, 1 qism aa → nisbat 2 : 1 (3 : 1 EMAS).', 'Shartdagi son TIRIK bolalar soni ekanini, tuxum/zigota soni emasligini tekshiring: tirik = 3 qism, jami zigota = 4 qism.'],
-    '4.3.2': ['Ikki letal gen mustaqil: har bir belgi bo‘yicha tirik qolish 3 qism (4 dan 1 tasi o‘ladi), shundan sog‘lom (normal) 1 qism → 1/3.', 'Ikki belgi birga: 1/3 × 1/3 = 1/9 ≈ 11,1%.'],
-    '4.4.1': ['Penetrantlik — genotipi bor organizmlarning ichida belgi haqiqatan ko‘ringanlar ulushi (foizda).', 'Ehtimol = (genotip ehtimoli) × (penetrantlik ÷ 100). Aa × Aa da aa ehtimoli 25%; masalan penetrantlik 80% bo‘lsa 25% × 0,8 = 20%.'],
-    '4.4.2': ['Avval genotipi bor bolalar sonini topamiz: jami × 1/4 (aa).', 'Keyin ulardan belgi ko‘rinadiganlari: shu sonni penetrantlikka (÷ 100) ko‘paytiramiz.']
-  };
-
-  const lastQ = (prob) => { const s = String(prob || '').split(/(?<=[.?!])\s+/).filter(Boolean); for (let i = s.length - 1; i >= 0; i--) if (/\?|toping|aniqlang/i.test(s[i])) return s[i]; return s[s.length - 1] || ''; };
-  function explainMcq(st, q, lang) {
-    const S = []; const ME = root.MasalaExplain;
-    S.push(L(lang, '📌 **Masala nimani so‘rayapti?**  ', '📌 **Что требуется найти?**  ', '📌 **What is asked?**  ') + lastQ(q.problemText));
-    const nums = ME ? Array.from(new Set(ME.numsOf(q.problemText))) : [];
-    if (nums.length) S.push(L(lang, '🔢 **Masalada berilgan sonlar:** ' + nums.join(', ') + ' (🔵).', '🔢 **Числа из условия:** ' + nums.join(', ') + ' (🔵).', '🔢 **Numbers given:** ' + nums.join(', ') + ' (🔵).'));
-    if (WHY[st.id] && lang === 'uz') S.push('🧭 **Yechish usuli — nima uchun aynan shunday?**\n' + WHY[st.id].map((x) => '• ' + x).join('\n'));
-    else if (lang !== 'uz') S.push(L(lang, '', '🧭 **Метод:** ' + (q.hint1 || ''), '🧭 **Method:** ' + (q.hint1 || '')));
-    if (q.hint1 && lang === 'uz') S.push('📐 **Qoida / formula:** ' + q.hint1 + (q.hint2 ? '\n' + q.hint2 : ''));
-    S.push(L(lang, '🧮 **Hisoblash — qadam-baqadam** (son rangi qayerdan kelganini bildiradi):', '🧮 **Вычисление по шагам:**', '🧮 **Step-by-step calculation:**'));
-    String(q.fullSolution || '').split('\n').forEach((ln) => ln.split(/(?<=[.;])\s+(?=[A-ZА-Яa-zа-я0-9(])/).forEach((p) => { p = p.trim(); if (p) S.push(L(lang, 'Qadam ', 'Шаг ', 'Step ') + (S.filter((x) => /^(Qadam|Шаг|Step) \d/.test(x)).length + 1) + ': ' + p); }));
-    S.push(L(lang, '✅ **Javob:** ', '✅ **Ответ:** ', '✅ **Answer:** ') + q.options[q.correctIndex]);
-    S.push(L(lang, '🔁 **O‘zingizni tekshiring:** javobni masala shartiga qaytarib qo‘ying — shart bajarilsa, yechim to‘g‘ri.', '🔁 **Проверка:** подставьте ответ в условие.', '🔁 **Check:** substitute the answer back.'));
-    return S;
-  }
-
-  root.MG_EXPLAIN = { gamete: explainGamete, punnett: explainPunnett, mcq: explainMcq, WHY };
-  BANK.detailOf = function (st, obj, lang) {
-    if (obj && obj.detail) return obj.detail;
-    if (st.kind === 'gamete') return explainGamete(obj, lang);
-    if (st.kind === 'punnett') return explainPunnett(obj, lang);
-    return explainMcq(st, obj, lang);
-  };
-  BANK.sample = function (st, lang) {
-    if (st.kind === 'mcq') { const q = st.generate(lang); return { formula: st.formula, problemText: q.problemText, steps: explainMcq(st, q, lang), answer: q.options[q.correctIndex] }; }
-    const t = st.kind === 'gamete' ? C.gameteTask(st, lang, st.sample || st.genos[st.genos.length - 1]) : C.punnettTask(st, lang, st.sample || st.pairs[0]);
-    if (st.kind === 'gamete') return { formula: st.formula, problemText: L(lang, '«' + plainStr(t.genotype) + '»' + (t.linkText ? ' (' + t.linkText + ')' : '') + ' genotipli organizm hosil qiladigan barcha gametalarni yozing.', 'Запишите все гаметы организма «' + plainStr(t.genotype) + '».', 'Write all gametes of «' + plainStr(t.genotype) + '».'), steps: explainGamete(t, lang), answer: t.expectedG.map(plainStr).join(', ') };
-    return { formula: st.formula, problemText: 'P: ♂ ' + plainStr(t.father) + ' × ♀ ' + plainStr(t.mother) + '. ' + L(lang, 'Pennet katagini to‘ldiring va savolga javob bering: ', 'Заполните решётку и ответьте: ', 'Fill the square and answer: ') + t.question.problemText, steps: explainPunnett(t, lang), answer: t.question.options[t.question.correctIndex] };
-  };
-  BANK.sampleDetail = function (st, lang) {
-    if (st.kind === 'mcq') { const q = st.generate(lang); return { steps: explainMcq(st, q, lang), problem: q.problemText }; }
-    const t = st.kind === 'gamete' ? C.gameteTask(st, lang, st.sample || st.genos[st.genos.length - 1]) : C.punnettTask(st, lang, st.sample || st.pairs[0]);
-    return { steps: st.kind === 'gamete' ? explainGamete(t, lang) : explainPunnett(t, lang), problem: '' };
-  };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -103,7 +103,7 @@
       <span class="mhc-pct-badge">${doneAll}/${total}</span></div>
       <div class="masala-progress-bar"><div class="masala-progress-fill" style="width:${Math.round(doneAll / total * 100)}%"></div></div>
       <div class="masala-student-row"><input type="text" id="mgName" class="masala-input" placeholder="${L(lang, 'O‘quvchi F.I.Sh (hisobot uchun)', 'Ф.И.О. ученика', 'Student full name')}" value="${esc(student.name)}"/>
-      <input type="text" id="mgClass" class="masala-input masala-input-sm" placeholder="${L(lang, 'Sinf (10-A)', 'Класс (10-А)', 'Class (10-A)')}" value="${esc(student.sClass)}"/></div></div><details class="mx-gloss-det"><summary>📚 ${L(lang, 'Atamalar lug‘ati — Genetikani 0 dan boshlovchilar uchun', 'Словарь терминов для начинающих', 'Glossary of terms for beginners')}</summary>${window.MasalaExplain.glossaryHtml(lang)}</details>${chHtml}</div>`;
+      <input type="text" id="mgClass" class="masala-input masala-input-sm" placeholder="${L(lang, 'Sinf (10-A)', 'Класс (10-А)', 'Class (10-A)')}" value="${esc(student.sClass)}"/></div></div>${chHtml}</div>`;
 
     const ni = document.getElementById('mgName'), ci = document.getElementById('mgClass');
     ni.addEventListener('input', () => { student.name = ni.value; saveS(student); });
@@ -132,17 +132,14 @@
   function keypad(keys) { return `<div class="mg-keys">${keys.map((k) => `<button type="button" class="mg-key" data-k="${esc(k)}">${C.html(k)}</button>`).join('')}</div>`; }
 
   function mcqBlock(mount, q, lang, opt, cb) {
-    let answered = false, chosen = -1, hint = 0, exOpen = false;
+    let answered = false, chosen = -1, hint = 0;
     const letters = ['A', 'B', 'C', 'D'];
     function draw() {
       mount.innerHTML = `<div class="mqc-problem" style="white-space:pre-line">${esc(q.problemText)}</div>
         <div class="mqc-options">${q.options.map((o, i) => `<button type="button" class="masala-opt-btn ${answered ? (i === q.correctIndex ? 'correct' : (i === chosen ? 'wrong' : '')) : ''}" data-o="${i}" ${answered ? 'disabled' : ''}><span class="opt-letter">${letters[i]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>
-        <div id="mgEx"></div>
         ${!answered && opt.hints ? `<div class="mqc-hint-bar"><button type="button" class="masala-hint-btn" id="mgHint" ${hint >= 2 || !(q.hint1 || q.hint2) ? 'disabled' : ''}>💡 ${L(lang, 'Maslahat', 'Подсказка', 'Hint')} ${hint}/2</button></div>` : ''}
         ${hint >= 1 && !answered ? `<div class="mqc-hint-box"><div>💡 ${esc(q.hint1)}</div>${hint >= 2 && q.hint2 ? `<div style="white-space:pre-line;margin-top:4px">💡 ${esc(q.hint2)}</div>` : ''}<div class="mqc-hint-note">⚠️ ${L(lang, 'Maslahat ishlatilgani uchun bu masala seriyaga qo‘shilmaydi.', 'С подсказкой задача не засчитывается в серию.', 'With a hint this problem does not count toward the streak.')}</div></div>` : ''}
         ${answered ? `<div class="mqc-feedback ${chosen === q.correctIndex ? 'fb-ok' : 'fb-err'}"><div class="fb-head">${chosen === q.correctIndex ? '✅ ' + L(lang, 'To‘g‘ri!', 'Верно!', 'Correct!') : '❌ ' + L(lang, 'Xato! Yechim:', 'Неверно! Решение:', 'Wrong! Solution:')}</div><div class="fb-solution" style="white-space:pre-line">${esc(q.fullSolution)}</div></div>` : ''}`;
-      const exs = mount.querySelector('#mgEx');
-      if (exs && opt.detail) window.MasalaExplain.attach(exs, lang, opt.detail, { problem: q.problemText, open: exOpen, onOpen: () => { exOpen = true; if (!answered && opt.onHint) opt.onHint(); } });
       const hb = mount.querySelector('#mgHint');
       if (hb) hb.addEventListener('click', () => { if (hint < 2) { hint++; if (opt.onHint) opt.onHint(); draw(); } });
       mount.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => { if (answered) return; chosen = +b.getAttribute('data-o'); answered = true; draw(); cb(chosen === q.correctIndex); }));
@@ -184,20 +181,19 @@
     draw();
   }
 
-  function gameteView(mount, task, lang, h, stg) {
+  function gameteView(mount, task, lang, h) {
     const spec = { genotype: task.genotype, order: task.order, keys: task.keys, expected: task.expected, solution: task.solution, linkText: task.linkText };
-    mount.innerHTML = `<div id="mgGb"></div><div id="mgGq"></div><div id="mgExT"></div>`;
-    window.MasalaExplain.attach(mount.querySelector('#mgExT'), lang, () => BANK.detailOf(stg, task, lang), { color: false, onOpen: () => { if (!h.isDone()) h.help(); } });
+    mount.innerHTML = `<div id="mgGb"></div><div id="mgGq"></div>`;
     gameteBuilder(mount.querySelector('#mgGb'), spec, lang, (ok) => {
       if (!ok) { h.fail(); h.done(); return; }
-      if (task.question) mcqBlock(mount.querySelector('#mgGq'), task.question, lang, { hints: false, detail: () => BANK.detailOf(stg, task, lang) }, (c) => { if (!c) h.fail(); h.done(); });
+      if (task.question) mcqBlock(mount.querySelector('#mgGq'), task.question, lang, { hints: false }, (c) => { if (!c) h.fail(); h.done(); });
       else h.done();
     });
   }
 
-  function punnettView(mount, task, lang, h, stg) {
+  function punnettView(mount, task, lang, h) {
     const ord = task.order, n2 = ord.length * 2, NR = task.rows.length, NC = task.cols.length;
-    const st = {}, tok = {}; let sel = null, contUsed = false, qShown = false, exOpen = false, phase = task.mode === 'full' ? 'gam' : 'grid', msg = '';
+    const st = {}, tok = {}; let sel = null, contUsed = false, qShown = false, phase = task.mode === 'full' ? 'gam' : 'grid', msg = '';
     const K = (r, c) => r + ',' + c; const cor = (r, c) => task.cells[r][c];
     const isOk = (k) => st[k] === 'ok' || st[k] === 'pre';
     for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const k = K(r, c); tok[k] = []; st[k] = ''; if (task.mode === 'sparse' && task.hidden.indexOf(k) < 0) { tok[k] = cor(r, c).slice(); st[k] = 'pre'; } }
@@ -242,8 +238,7 @@
         <div class="mg-msg" id="mgMsg" ${msg ? '' : 'style="display:none"'}>${esc(msg)}</div>
         ${allDone() ? '' : keypad(task.keys) + `<div class="mg-ctl"><button type="button" class="game-mini-btn secondary" id="mgBs">⌫</button><button type="button" class="game-mini-btn secondary" id="mgClr">🗑</button><button type="button" class="game-mini-btn secondary" id="mgStep">👣 ${L(lang, 'Qadamni ko‘rsat', 'Показать шаг', 'Show step')}</button><button type="button" class="game-mini-btn secondary" id="mgSol">💡</button></div>
         ${partial && !contUsed ? `<button type="button" class="masala-primary-btn" id="mgCont" ${lineDone() ? '' : 'disabled'} style="margin-top:6px">▶ ${L(lang, 'Namunadan davom ettir', 'Продолжить по образцу', 'Continue from the pattern')}</button>` : ''}`}
-        <div id="mgQ"></div><div id="mgExT"></div>`;
-      window.MasalaExplain.attach(mount.querySelector('#mgExT'), lang, () => BANK.detailOf(stg, task, lang), { color: false, open: exOpen, onOpen: () => { exOpen = true; if (!h.isDone()) h.help(); } });
+        <div id="mgQ"></div>`;
       mount.querySelectorAll('.mg-cell').forEach((td) => td.addEventListener('click', () => tap(+td.getAttribute('data-r'), +td.getAttribute('data-c'))));
       mount.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => addTok(b.getAttribute('data-k'))));
       const q = (s) => mount.querySelector(s);
@@ -252,7 +247,7 @@
       if (q('#mgStep')) q('#mgStep').addEventListener('click', () => { for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const k = K(r, c); if (!isOk(k)) { tok[k] = cor(r, c).slice(); st[k] = 'ok'; sel = null; msg = L(lang, 'Ko‘rsatilgan qadam: ' + C.plainStr(task.rows[r]) + ' + ' + C.plainStr(task.cols[c]), 'Показан шаг: ' + C.plainStr(task.rows[r]) + ' + ' + C.plainStr(task.cols[c]), 'Step shown: ' + C.plainStr(task.rows[r]) + ' + ' + C.plainStr(task.cols[c])); h.help(); draw(); return; } } });
       if (q('#mgSol')) q('#mgSol').addEventListener('click', () => { for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const k = K(r, c); if (!isOk(k)) { tok[k] = cor(r, c).slice(); st[k] = 'ok'; } } msg = ''; h.help(); draw(); });
       if (q('#mgCont')) q('#mgCont').addEventListener('click', () => { contUsed = true; for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const k = K(r, c); if (!isOk(k)) { tok[k] = cor(r, c).slice(); st[k] = 'pre'; } } draw(); });
-      if (allDone() && !qShown) { qShown = true; const qm = q('#mgQ'); mcqBlock(qm, task.question, lang, { hints: false, detail: () => BANK.detailOf(stg, task, lang) }, (ok) => { if (!ok) h.fail(); h.done(); }); }
+      if (allDone() && !qShown) { qShown = true; const qm = q('#mgQ'); mcqBlock(qm, task.question, lang, { hints: false }, (ok) => { if (!ok) h.fail(); h.done(); }); }
       else if (allDone() && qShown) { /* savol allaqachon ko'rsatilgan: qayta chizishda saqlanadi */ }
     }
     function tap(r, c) {
@@ -275,7 +270,7 @@
   function runStage(body, lang, stageId, hubState) {
     stopTimer();
     const stg = BANK.getStageById(stageId); if (!stg) return;
-    const sample = BANK.sample(stg, lang); const progress = loadP();
+    const sample = stg.getSample(lang); const progress = loadP();
     let phase = 'sample', streak = 0, errors = 0, task = null, flags = null; const t0 = Date.now();
     const need = stg.need;
     const back = () => genHub(body, lang, hubState);
@@ -286,13 +281,13 @@
     const h = {
       fail() { if (!flags.failed) { flags.failed = true; streak = 0; errors++; pill(); } },
       help() { flags.helped = true; },
-      isDone() { return flags.finished; },
       done() {
         if (flags.finished) return; flags.finished = true;
         if (!flags.failed && !flags.helped) streak++; pill();
         const box = document.getElementById('mgNext'); if (!box) return;
         const msgTxt = flags.failed ? L(lang, '❌ Xato bo‘ldi — hisob 0 ga qaytdi. Yechimni ko‘rib chiqing.', '❌ Ошибка — серия сброшена.', '❌ Mistake — streak reset.') : flags.helped ? L(lang, '✅ Yordam ishlatildi — hisob o‘zgarmadi.', '✅ Использована помощь — серия не изменилась.', '✅ Help used — streak unchanged.') : L(lang, '✅ Barakalla!', '✅ Отлично!', '✅ Great!');
-        box.innerHTML = `<div class="mqc-feedback ${flags.failed ? 'fb-err' : 'fb-ok'}"><div class="fb-head">${msgTxt}</div>${flags.failed && task.solution ? `<div class="fb-solution" style="white-space:pre-line">${esc(task.solution)}</div>` : ''}<button type="button" class="masala-primary-btn" id="mgNextBtn" style="margin-top:8px">${streak >= need ? '🏆 ' + L(lang, 'Bosqichni yakunlash', 'Завершить этап', 'Complete stage') : L(lang, 'Keyingi masala →', 'Следующая задача →', 'Next problem →')}</button></div>`;
+        box.innerHTML = `<div class="mqc-feedback ${flags.failed ? 'fb-err' : 'fb-ok'}"><div class="fb-head">${msgTxt}</div>${flags.failed && task.solution ? `<div class="fb-solution" style="white-space:pre-line">${esc(task.solution)}</div>` : ''}<div class="mx-slot" id="mgXp"></div><button type="button" class="masala-primary-btn" id="mgNextBtn" style="margin-top:8px">${streak >= need ? '🏆 ' + L(lang, 'Bosqichni yakunlash', 'Завершить этап', 'Complete stage') : L(lang, 'Keyingi masala →', 'Следующая задача →', 'Next problem →')}</button></div>`;
+        if (window.MASALA_EXPLAIN) window.MASALA_EXPLAIN.mount(document.getElementById('mgXp'), { domain: 'gen', stageId: stg.id, formula: stg.formula, task: stg.kind === 'mcq' ? null : task, q: stg.kind === 'mcq' ? task : (task.question || {}) });
         document.getElementById('mgNextBtn').addEventListener('click', () => { if (streak >= need) { phase = 'completed'; render(); } else nextProblem(); });
       }
     };
@@ -304,9 +299,9 @@
           <div class="card-panel masala-sample-card"><h4 class="msc-title">${esc(title)}</h4>
           <div class="msc-formula-box"><strong>📐 ${L(lang, 'Tayanch formula:', 'Формула:', 'Key formula:')}</strong> <span>${esc(sample.formula || '')}</span></div>
           <div class="msc-problem"><div class="msc-label">📝 ${L(lang, 'Namunaviy masala:', 'Пример:', 'Sample:')}</div><p>${esc(sample.problemText)}</p></div>
-          <details class="mx-gloss-det"><summary>📚 ${L(lang, 'Atamalar lug‘ati (0 dan boshlovchilar uchun)', 'Словарь терминов', 'Glossary of terms')}</summary>${window.MasalaExplain.glossaryHtml(lang)}</details><div class="msc-steps"><div class="msc-label">🧩 ${L(lang, 'Batafsil yechim (har bir qadam tushuntirilgan):', 'Подробное решение:', 'Detailed solution:')}</div><div id="mgSmpEx"></div><div class="msc-answer-pill">✅ ${L(lang, 'Javob:', 'Ответ:', 'Answer:')} <strong>${esc(sample.answer)}</strong></div></div>
+          <div class="msc-steps"><div class="msc-label">🧩 ${L(lang, 'Yechim:', 'Решение:', 'Solution:')}</div>${sample.steps.map((s) => `<div class="msc-step-item" style="white-space:pre-line">${esc(s)}</div>`).join('')}<div class="msc-answer-pill">✅ ${L(lang, 'Javob:', 'Ответ:', 'Answer:')} <strong>${esc(sample.answer)}</strong></div><div class="mx-slot" id="mgXs"></div></div>
           <button type="button" id="mgBegin" class="masala-primary-btn">▶ ${L(lang, 'Mustaqil yechishni boshlash (0/' + need + ')', 'Начать (0/' + need + ')', 'Start practice (0/' + need + ')')}</button></div></div>`;
-        document.getElementById('mgSmpEx').innerHTML = window.MasalaExplain.render(sample.steps, lang, { problem: sample.problemText, color: stg.kind === 'mcq' });
+        if (window.MASALA_EXPLAIN) window.MASALA_EXPLAIN.mount(document.getElementById('mgXs'), { domain: 'gen', stageId: stg.id, formula: sample.formula, task: sample.task || null, q: { problemText: sample.problemText, fullSolution: sample.steps.join('\n'), hint1: sample.formula } });
         document.getElementById('mgBackHub').addEventListener('click', back);
         document.getElementById('mgBegin').addEventListener('click', () => { phase = 'practice'; nextProblem(); });
         return;
@@ -326,9 +321,9 @@
       document.getElementById('mgBackHub').addEventListener('click', back);
       document.getElementById('mgSmp').addEventListener('click', () => { phase = 'sample'; render(); });
       const m = document.getElementById('mgTask');
-      if (stg.kind === 'mcq') mcqBlock(m, task, lang, { hints: true, onHint: () => h.help(), detail: () => BANK.detailOf(stg, task, lang) }, (ok) => { if (!ok) h.fail(); h.done(); });
-      else if (stg.kind === 'gamete') gameteView(m, task, lang, h, stg);
-      else punnettView(m, task, lang, h, stg);
+      if (stg.kind === 'mcq') mcqBlock(m, task, lang, { hints: true, onHint: () => h.help() }, (ok) => { if (!ok) h.fail(); h.done(); });
+      else if (stg.kind === 'gamete') gameteView(m, task, lang, h);
+      else punnettView(m, task, lang, h);
     }
     render();
   }
@@ -344,8 +339,8 @@
       body.innerHTML = `<div class="masala-session-wrap"><div class="masala-session-top"><button type="button" id="mgAbort" class="game-mini-btn secondary">← ${L(lang, 'Bekor', 'Отмена', 'Cancel')}</button><span class="ghc-badge">${qi + 1} / ${cfg.qs.length}</span>${cfg.sec > 0 ? `<span class="exam-timer-pill">⏱ <strong id="mgCd">${dur(remain)}</strong></span>` : ''}</div>
         <div class="card-panel masala-quiz-card"><div class="mqc-meta"><span>${esc(cfg.title)}</span><span>✅ ${correct} | ❌ ${errs}</span></div><div class="mqc-problem" style="white-space:pre-line">${esc(q.problemText)}</div>
         <div class="mqc-options">${q.options.map((o, i) => `<button type="button" class="masala-opt-btn ${locked ? (i === q.correctIndex ? 'correct' : (i === chosen ? 'wrong' : '')) : ''}" data-o="${i}" ${locked ? 'disabled' : ''}><span class="opt-letter">${letters[i]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>
-        ${locked ? `<div class="mqc-feedback ${chosen === q.correctIndex ? 'fb-ok' : 'fb-err'}"><div class="fb-head">${chosen === q.correctIndex ? '✅' : '❌ ' + L(lang, 'Xato (' + q.stageId + '-bosqich mavzusi)', 'Ошибка (тема ' + q.stageId + ')', 'Wrong (topic ' + q.stageId + ')')}</div><div class="fb-solution" style="white-space:pre-line">${esc(q.fullSolution)}</div><div id="mgExQ"></div><button type="button" id="mgNx" class="masala-primary-btn" style="margin-top:8px">${qi + 1 < cfg.qs.length ? L(lang, 'Keyingi savol →', 'Далее →', 'Next →') : '📋 ' + L(lang, 'Hisobotni ko‘rish', 'Показать отчёт', 'View report')}</button></div>` : ''}</div></div>`;
-      if (locked) window.MasalaExplain.attach(document.getElementById('mgExQ'), lang, () => BANK.detailOf(BANK.getStageById(q.stageId), q, lang), { problem: q.problemText, color: BANK.getStageById(q.stageId).kind === 'mcq' });
+        ${locked ? `<div class="mqc-feedback ${chosen === q.correctIndex ? 'fb-ok' : 'fb-err'}"><div class="fb-head">${chosen === q.correctIndex ? '✅' : '❌ ' + L(lang, 'Xato (' + q.stageId + '-bosqich mavzusi)', 'Ошибка (тема ' + q.stageId + ')', 'Wrong (topic ' + q.stageId + ')')}</div><div class="fb-solution" style="white-space:pre-line">${esc(q.fullSolution)}</div><div class="mx-slot" id="mgXe"></div><button type="button" id="mgNx" class="masala-primary-btn" style="margin-top:8px">${qi + 1 < cfg.qs.length ? L(lang, 'Keyingi savol →', 'Далее →', 'Next →') : '📋 ' + L(lang, 'Hisobotni ko‘rish', 'Показать отчёт', 'View report')}</button></div>` : ''}</div></div>`;
+      if (locked && window.MASALA_EXPLAIN) window.MASALA_EXPLAIN.mount(document.getElementById('mgXe'), { domain: 'gen', stageId: q.stageId, task: q._task || null, q: q });
       document.getElementById('mgAbort').addEventListener('click', back);
       body.querySelectorAll('[data-o]').forEach((b) => b.addEventListener('click', () => { if (locked) return; chosen = +b.getAttribute('data-o'); locked = true; if (chosen === q.correctIndex) correct++; else { errs++; if (wrong.indexOf(q.stageId) < 0) wrong.push(q.stageId); } drawQ(); }));
       const nx = document.getElementById('mgNx'); if (nx) nx.addEventListener('click', () => { if (qi + 1 < cfg.qs.length) { qi++; chosen = -1; locked = false; drawQ(); } else { stopTimer(); finish(); } });
