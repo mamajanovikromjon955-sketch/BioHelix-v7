@@ -2416,3 +2416,20 @@ body.force-landscape .game-3d-stage {
 .mg-cell.ok { background:#D1FAE5; cursor:default; }
 .mg-cell.bad { background:#FECACA; }
 .mg-cell.sel { outline:3px solid #159D7B; outline-offset:-3px; }
+
+/* ===== v9.1 — Yechimni batafsil tushuntir ===== */
+.mx-btn { width:100%; margin:8px 0 4px; padding:10px 12px; border-radius:12px; border:1.5px solid #0D7A5F; background:#ECFDF5; color:#065F46; font-size:14px; font-weight:800; cursor:pointer; }
+.mx-btn.on { background:#D1FAE5; }
+.mx-box { margin:6px 0; padding:10px; border-radius:12px; background:#F8FAFC; border:1px solid #CBD5E1; }
+.mx-legend { font-size:11px; color:#475569; margin-bottom:6px; }
+.mx-steps { margin:0; padding-left:20px; font-size:13.5px; line-height:1.55; color:#0F172A; }
+.mx-steps li { margin:8px 0; }
+.mx-steps li.mx-sub { list-style:none; margin:2px 0 2px -4px; padding:4px 8px; background:#fff; border-left:3px solid #94A3B8; border-radius:6px; }
+.mx-n { font-weight:800; border-radius:4px; padding:0 2px; }
+.mx-g { background:#DBEAFE; color:#1E3A8A; }
+.mx-k { background:#DCFCE7; color:#14532D; }
+.mx-c { background:#E5E7EB; color:#374151; }
+.mx-gloss-det { margin:10px 0; background:#fff; border:1px solid #CBD5E1; border-radius:12px; padding:8px 12px; }
+.mx-gloss-det summary { font-weight:800; font-size:14px; cursor:pointer; color:#0D7A5F; }
+.mx-gl-item { margin:8px 0; font-size:13px; line-height:1.5; color:#0F172A; }
+.mx-gl-item b { color:#065F46; }

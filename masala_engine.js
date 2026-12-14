@@ -425,6 +425,7 @@
                   <p>${escapeHtml(sample.problemText)}</p>
                 </div>
 
+                <div id="mxSampleSlot"></div>
                 <div class="msc-steps">
                   <div class="msc-label">🧩 ${tr(lang, 'Bosqichma-bosqich yechim algoritmi:', 'Пошаговый алгоритм решения:', 'Step-by-Step Solution:')}</div>
                   ${sample.steps.map((s) => `<div class="msc-step-item">${escapeHtml(s)}</div>`).join('')}
@@ -439,6 +440,9 @@
           `;
 
           document.getElementById('btnBackMasalaHub').addEventListener('click', renderHub);
+          if (window.MasalaExplain) {
+            window.MasalaExplain.attach(document.getElementById('mxSampleSlot'), lang, () => window.MasalaExplain.dnkDetail(stage, { problemText: sample.problemText, hint1: sample.formula, hint2: '', fullSolution: sample.steps.join('\n'), options: [sample.answer], correctIndex: 0 }, lang), { problem: sample.problemText, open: false });
+          }
           document.getElementById('btnBeginPractice').addEventListener('click', () => {
             phase = 'practice';
             nextProblem();
@@ -573,6 +577,7 @@
                       : tr(lang, '❌ Xato javob! Seriya 0/3 ga tushirildi. Yechimni o‘rganing:', '❌ Неверно! Серия сброшена на 0/3. Изучите решение:', '❌ Incorrect! Streak reset to 0/3. Review the solution:')}
                   </div>
                   <div class="fb-solution">${escapeHtml(currentQ.fullSolution)}</div>
+                  <div id="mxFbSlot"></div>
                   <button type="button" id="btnNextProblem" class="masala-primary-btn" style="margin-top:8px;">
                     ${streak >= 3
                       ? tr(lang, '🏆 Bosqichni yakunlash', '🏆 Завершить этап', '🏆 Complete Stage')
@@ -590,6 +595,9 @@
           renderStageView();
         });
 
+        if (answered && window.MasalaExplain) {
+          window.MasalaExplain.attach(document.getElementById('mxFbSlot'), lang, () => window.MasalaExplain.dnkDetail(stage, currentQ, lang), { problem: currentQ.problemText });
+        }
         const btnHint = document.getElementById('btnUseHint');
         if (btnHint) {
           btnHint.addEventListener('click', () => {
@@ -739,6 +747,7 @@
                       : tr(lang, `❌ Xato! (${q.stageId}-bosqich mavzusi)`, `❌ Неверно! (Тема этапа ${q.stageId})`, `❌ Incorrect! (Topic: Stage ${q.stageId})`)}
                   </div>
                   <div class="fb-solution">${escapeHtml(q.fullSolution)}</div>
+                  <div id="mxExamSlot"></div>
                   <button type="button" id="btnExamNext" class="masala-primary-btn" style="margin-top:8px;">
                     ${qIndex + 1 < cfg.questions.length
                       ? tr(lang, 'Keyingi savol →', 'Следующий вопрос →', 'Next Question →')
@@ -750,6 +759,9 @@
           </div>
         `;
 
+        if (locked && window.MasalaExplain) {
+          window.MasalaExplain.attach(document.getElementById('mxExamSlot'), lang, () => window.MasalaExplain.dnkDetail(bank.getStageById(q.stageId), q, lang), { problem: q.problemText });
+        }
         document.getElementById('btnAbortExam').addEventListener('click', () => {
           clearActiveTimer();
           renderHub();
