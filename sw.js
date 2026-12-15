@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'biohelix-v9.1.0-tushuntirish-cache';
+const CACHE_NAME = 'biohelix-v9.2.0-genetika-cache';
 
 const ASSETS_TO_CACHE = [
     './',

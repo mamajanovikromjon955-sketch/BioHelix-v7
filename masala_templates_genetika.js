@@ -570,22 +570,15 @@
   const CH = [
     { id: 1, title: T('1-bob. Gametalar va avlod', 'Глава 1. Гаметы и потомство', 'Chapter 1. Gametes and offspring'), summary: T('Mono-, di-, triduragay, jinsga birikkan irsiyat (asosiy bob • 10 daraja)', 'Моно-, ди-, тригибридное, сцепленное с полом наследование (10 уровней)', 'Mono-, di-, trihybrid, sex-linked inheritance (10 levels)'),
       levels: [
-        LV(1, T('Monoduragay gametalar', 'Моногибридные гаметы', 'Monohybrid gametes'), T('AA, Aa, aa', 'AA, Aa, aa', 'AA, Aa, aa'), [
-          G('1.1.1', T('Gomozigota: AA, aa → 1 xil', 'Гомозигота: AA, aa → 1 тип', 'Homozygous: AA, aa → 1 type'), 'AA → A;  aa → a', ['AA', 'aa'], { rand: true }),
-          G('1.1.2', T('Geterozigota: Aa → 2 xil', 'Гетерозигота: Aa → 2 типа', 'Heterozygous: Aa → 2 types'), 'Aa → A va a', ['Aa'], { rand: true }),
-          G('1.1.3', T('Aralash: AA, Aa, aa', 'Смешанные: AA, Aa, aa', 'Mixed: AA, Aa, aa'), 'N = 2ⁿ', ['AA', 'Aa', 'aa'], { rand: true, sample: 'Aa' }),
-          M('1.1.4', T('Matnli: gameta xillari', 'Текстовые: типы гамет', 'Word: gamete types'), 'N = 2ⁿ', g_monoGameteCount)]),
-        LV(2, T('Monoduragay avlod (2×2)', 'Моногибридное потомство (2×2)', 'Monohybrid offspring (2×2)'), T('Pennet 2×2, genotip va fenotip nisbati', 'Решётка 2×2, расщепление', '2×2 square, ratios'), [
-          P('1.2.1', T('AA × aa (gametalar tayyor)', 'AA × aa (гаметы даны)', 'AA × aa (gametes given)'), 'F1 = 100% Aa', 'given', [['AA', 'aa'], ['aa', 'AA']], 'mono', 'count'),
-          P('1.2.2', T('Tahliliy: Aa × aa', 'Анализирующее: Aa × aa', 'Test cross: Aa × aa'), '1 : 1', 'given', [['Aa', 'aa'], ['aa', 'Aa']], 'mono', 'pct'),
-          P('1.2.3', T('Aa × Aa — to‘liq dominantlik', 'Aa × Aa — полное доминирование', 'Aa × Aa — complete dominance'), '3 : 1 (1 AA : 2 Aa : 1 aa)', 'given', [['Aa', 'Aa']], 'mono', 'pheno'),
-          P('1.2.4', T('Aa × Aa — chala dominantlik', 'Aa × Aa — неполное доминирование', 'Aa × Aa — incomplete dominance'), '1 : 2 : 1', 'given', [['Aa', 'Aa']], 'inc1', 'pheno'),
-          P('1.2.5', T('Turli ota-onalar', 'Разные родители', 'Different parents'), 'AA × Aa, Aa × aa ...', 'given', pairsAll, ['mono', 'inc1'], 'mix'),
-          P('1.2.6', T('To‘liq mustaqil: gameta + katak', 'Полностью самостоятельно', 'Fully independent'), 'gameta → katak', 'full', pairsAll, ['mono', 'inc1'], 'mix'),
-          M('1.2.7', T('Matnli: son va nisbat', 'Текстовые: числа и доли', 'Word: counts & ratios'), '3 : 1; 1 : 1', g_mendel),
-          M('1.2.8', T('Ota-ona genotipini topish', 'Генотипы родителей', 'Find parent genotypes'), 'k / N', g_parents),
-          M('1.2.9', T('Ehtimollik', 'Вероятность', 'Probability'), '(3/4)ⁿ', g_prob),
-          M('1.2.10', T('Chala dominantlik: sonlar', 'Неполное доминирование: числа', 'Incomplete dominance: counts'), '1 : 2 : 1', g_incomplete)]),
+        LV(1, T('1-daraja', '1-й уровень', 'Level 1'), T('AA, Aa, aa', 'AA, Aa, aa', 'AA, Aa, aa'), [
+          G('1.1.1', T('1-bosqich', '1-й этап', 'Stage 1'), 'AA → A;  Aa → A, a', ['AA', 'Aa', 'aa'], { rand: true, sample: 'Aa' }),
+          M('1.1.2', T('2-bosqich', '2-й этап', 'Stage 2'), 'N = 2ⁿ', g_monoGameteCount)]),
+        LV(2, T('2-daraja', '2-й уровень', 'Level 2'), T('2×2 Pennet katagi', 'Решётка 2×2', '2×2 square'), [
+          P('1.2.1', T('1-bosqich', '1-й этап', 'Stage 1'), '3 : 1; 1 : 2 : 1; 1 : 1', 'full', pairsAll, ['mono', 'inc1'], 'mix', { sample: ['Aa', 'Aa'] }),
+          M('1.2.2', T('2-bosqich', '2-й этап', 'Stage 2'), '3 : 1; 1 : 1', g_mendel),
+          M('1.2.3', T('3-bosqich', '3-й этап', 'Stage 3'), 'k / N', g_parents),
+          M('1.2.4', T('4-bosqich', '4-й этап', 'Stage 4'), '(3/4)ⁿ', g_prob),
+          M('1.2.5', T('5-bosqich', '5-й этап', 'Stage 5'), '1 : 2 : 1', g_incomplete)]),
         LV(3, T('Diduragay gametalar', 'Дигибридные гаметы', 'Dihybrid gametes'), T('AaBb → 4 tur, AABb → 2 tur', 'AaBb → 4, AABb → 2', 'AaBb → 4, AABb → 2'), [
           G('1.3.1', T('AaBb → 4 xil', 'AaBb → 4 типа', 'AaBb → 4 types'), 'AB, Ab, aB, ab', ['AaBb'], { rand: true }),
           G('1.3.2', T('Bitta juft gomozigota → 2 xil', 'Одна пара гомозиготна → 2 типа', 'One homozygous pair → 2 types'), 'AABb → AB, Ab', ['AABb', 'AaBB', 'aaBb', 'Aabb'], { rand: true }),
