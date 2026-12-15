@@ -1,5 +1,5 @@
 // ============================================================================
-// BIOHELIX V9.2 — "GENETIKA" INTERFEYSI: rangli tugmalar, bo'sh Pennet katagi,
+// BIOHELIX V9.3.0 — "GENETIKA" INTERFEYSI: rangli tugmalar, bo'sh Pennet katagi,
 // genetik qoidaga muvofiq allel kiritish va har bir daraja uchun PNG hisobot.
 // ============================================================================
 (function () {
@@ -54,8 +54,10 @@
   const CH_SHORT = {
     1: ['1-bob: Gameta va avlod', '1-я глава: Гаметы и потомство', 'Ch. 1: Gametes & offspring'],
     2: ['2-bob: Qon guruhlari', '2-я глава: Группы крови', 'Ch. 2: Blood groups'],
-    3: ['3-bob: Genlar ta’siri', '3-я глава: Взаимодействие генов', 'Ch. 3: Gene interaction'],
-    4: ['4-bob: Krossingover va b.', '4-я глава: Кроссинговер и др.', 'Ch. 4: Crossing over & more']
+    3: ['3-bob: Genlar ta’siri (3.5–3.6)', '3-я глава: Взаимодействие (3.5–3.6)', 'Ch. 3: Gene interaction (3.5–3.6)'],
+    4: ['4-bob: Krossingover & Xarita', '4-я глава: Кроссинговер и карта', 'Ch. 4: Crossing over & map'],
+    5: ['5-bob: Xardi-Vaynberg', '5-я глава: Харди — Вайнберг', 'Ch. 5: Hardy-Weinberg'],
+    6: ['6-bob: Ko‘p allellik, ZW, 3n', '6-я глава: Аллелизм, ZW, 3n', 'Ch. 6: Alleles, ZW, 3n']
   };
   const chShortLabel = (chId, lang) => {
     const arr = CH_SHORT[chId];

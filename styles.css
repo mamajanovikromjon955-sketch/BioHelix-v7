@@ -2690,3 +2690,13 @@ body.force-landscape .game-3d-stage {
   align-items: center;
   justify-content: center;
 }
+
+/* v9.3: 5-bob va 6-bob gradient tugmalari */
+.mg-ch-c5 {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+}
+.mg-ch-c6 {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #ffffff;
+}

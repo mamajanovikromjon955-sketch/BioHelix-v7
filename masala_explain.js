@@ -96,6 +96,9 @@
       b: `Penetrantlik — kerakli genotipli organizmlarning necha foizida belgi haqiqatan namoyon bo‘lishi. Belgili avlod ulushi = (genotip bo‘yicha ulush) × penetrantlik. Masalan 1/4 · 80% = 20%.` },
     { k: 'bombay', t: 'Bombey fenomeni', re: /Bombey|\bhh\b/i,
       b: `Bombey fenomeni — hh genotipi qon guruhi genlarining ishlashiga yo‘l qo‘ymaydi (epistaz): odam qon guruhi aslida II, III yoki IV bo‘lsa ham, tekshiruvda I guruh ko‘rinadi.` }
+,
+    { k: 'epistasis', t: 'Epistaz, modifikator, χ² va interferensiya', re: /epistaz|modifikator|χ²|interferensiya|xardi|vaynberg|endosperm|ZW|ZZ/i,
+      b: `Epistaz — bir genning boshqa gen ta’sirini bo‘g‘ishi; modifikator — ekspressivlikni o‘zgartiruvchi gen; χ² = Σ[(O − E)² / E] — statistik moslik mezoni; I = 1 − C — krossingover interferensiyasi; p² + 2pq + q² = 1 — Xardi-Vaynberg muvozanati; endosperm — 3n to‘qima.` }
   ];
 
   // ==========================================================================
@@ -316,6 +319,34 @@
     '4.4': C(`Penetrantlik: belgi faqat genotipi bor organizmlarning ma’lum foizida namoyon bo‘ladi.`,
       [`Genotip bo‘yicha ulushni toping (masalan 1/4).`, `Penetrantlikka ko‘paytiring.`, `Sonlar uchun: N · ulush · penetrantlik.`],
       `1/4 · 80% = 20%.`)
+ ,
+    '3.5': C(`Murakkab noallel o‘zaro ta’sirlarda (triduragay epistaz 27:9:9:19, 52:9:3, 13:3; modifikator genlar; duplikat komplementarlik 3:5) jami ulushlar yig‘indisi aniqlanadi.`,
+      [`Masaladagi fenotipik nisbat va jami ulushlar sonini (masalan, 64, 16 yoki 8) aniqlang.`, `Kerakli belgi ulushini kasr ko‘rinishida yozing.`, `Umumiy sonni shu ulushga ko‘paytiring.`],
+      `27 : 9 : 9 : 19 (jami 64): oq tugunaklar = 19/64 × Jami.`),
+    '3.6': C(`Zigota yashovchanligi foizlari (0,5 : 2 : 0,5 → 1 : 4 : 1) avlod nisbatini o‘zgartiradi; Pirsonning χ² mezoni kuzatilgan (O) va kutilgan (E) farqini baholaydi.`,
+      [`Yashovchanlik yoki χ² = Σ[(O − E)² / E] formulasini tanlang.`, `Har bir sinf uchun qiymatlarni o‘rniga qo‘yib hisoblang.`, `Natijani yaxlitlab yozing.`],
+      `O = 55, 45; E = 50, 50 → χ² = (25/50) + (25/50) = 1.`),
+    '4.5': C(`X-xromosomada birikkan genlar orasidagi krossingover chastotasi (k%) nokrossover va krossover gametalar ulushini belgilaydi.`,
+      [`Krossingover chastotasi k% ni aniqlang.`, `Nokrossover gameta ulushi = (100 − k) / 2%.`, `O‘g‘il bolalar (XY) fenotipi onaning X-gametasiga mos keladi.`],
+      `k = 20% → nokrossover = (100 − 20) / 2 = 40%.`),
+    '4.6': C(`Uch nuqtali krossingoverda interferensiya (I = 1 − C) birinchi krossingoverning ikkinchisiga ta’sirini ko‘rsatadi.`,
+      [`Nazariy qo‘sh krossingover = P(A-B) × P(B-C).`, `Koinsidensiya C = Kuzatilgan QK / Nazariy QK.`, `Interferensiya I = 1 − C ni hisoblang.`],
+      `A–B = 10%, B–C = 20% → Nazariy QK = 2%; Kuzatilgan QK = 1% → C = 0,5 → I = 0,5.`),
+    '4.7': C(`Xromosoma xaritasida genlar orasidagi masofa (morganida, cM) krossingover foiziga teng.`,
+      [`Berilgan masofalarni solishtiring.`, `Eng katta masofa chekka genlar orasidagi masofaga teng bo‘lsa, o‘rta genni aniqlang.`, `Umumiy masofani cM da yozing.`],
+      `A–B = 10%, B–C = 15%, A–C = 25% → A—B—C = 25 cM.`),
+    '5.1': C(`Xardi-Vaynberg qonuni muvozanatdagi populyatsiyada allel (p + q = 1) va genotip (p² + 2pq + q² = 1) chastotalarini bog‘laydi.`,
+      [`Retsessiv ulush q² dan q ni, so‘ng p = 1 − q ni toping.`, `Geterozigota ulushi 2pq ni hisoblang.`, `Kerak bo‘lsa populyatsiya soni N ga ko‘paytiring.`],
+      `q² = 0,04 → q = 0,2; p = 0,8 → 2pq = 2 × 0,8 × 0,2 = 0,32 (32%).`),
+    '6.1': C(`Ko‘p allellik (Iᴬ, Iᴮ, i; quyonlarda C > cᶜʰ > cʰ > c) bir genning ikkitadan ortiq alleliga ega bo‘lishini bildiradi.`,
+      [`Ota-ona genotiplarini va mumkin bo‘lgan gametalarini yozing.`, `Kerakli genotip/fenotip ehtimolini toping.`, `Mustaqil belgilar bo‘lsa, ehtimolliklarni ko‘paytiring.`],
+      `Iᴬi × ii → 50% Iᴬi; Dd × dd → 50% dd → 0,5 × 0,5 = 25%.`),
+    '6.2': C(`Qushlar va kapalaklarda urg‘ochilar ZW, erkaklar ZZ bo‘ladi; Z-xromosomadagi genlar jinsga bog‘liq irsiylanadi.`,
+      [`Ota va ona jinsiy xromosomalari (ZZ / ZW) va allellarini yozing.`, `Gametalarni tuzib avlod nisbatini toping.`, `So‘ralgan belgi soni yoki foizini hisoblang.`],
+      `ZᴮZᵇ × ZᵇW → 50% chipor (ZᴮZᵇ, ZᴮW) va 50% qora (ZᵇZᵇ, ZᵇW).`),
+    '6.3': C(`Gulli o‘simliklarda qo‘sh urug‘lanish natijasida markaziy hujayra (2n) + spermiy (n) dan triploid endosperm (3n) hosil bo‘ladi.`,
+      [`Ona o‘simlik markaziy hujayrasi genotipini (2n) yozing.`, `Changchi (ota) spermiy genotipini (1n) qo‘shing.`, `Hosil bo‘lgan 3n genotipni yozing.`],
+      `Ona (yy) → markaziy hujayra yy; ota (YY) → spermiy Y → endosperm Yyy.`)
   };
 
   const GENERIC_CARD = C(`Masalaning mazmunini avval tushunib oling: nima berilgan, nima topish kerak, qaysi formula bog‘laydi.`,

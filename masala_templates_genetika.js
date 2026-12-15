@@ -1,5 +1,5 @@
 // ============================================================================
-// BIOHELIX V9.0 — "GENETIKA" MASALA SHABLONLARI (mavzu -> daraja -> bosqich)
+// BIOHELIX V9.3.0 — "GENETIKA" MASALA SHABLONLARI (mavzu -> daraja -> bosqich)
 // Yadro: genotip normallashtirish, gametalar, Pennet katagi, fenotip sxemalari,
 // bosqichlar (gameta / Pennet / matnli test) va 1-bob yakuniy imtihon matritsasi.
 // Javob doim dasturiy hisoblanadi (qo'lda yozilgan javob yo'q).
@@ -561,6 +561,251 @@
   }
 
   // ---------- BANK ----------
+
+  // ---------- V9.3 KENGAYTMALAR: 3.5-3.6, 4.5-4.7, 5-BOB, 6-BOB ----------
+  function g3_5_1_tri_epistasis(lang) {
+    const mode = pick(['potato', 'onion', 'chicken']);
+    if (mode === 'potato') {
+      const k = pick([10, 20, 30, 50]);
+      const tot = 64 * k, w = 19 * k;
+      return Q(
+        L(lang,
+          'Kartoshka tugunagi rangi 3 juft noallel gen bilan boshqariladi (fenotipik ajralish 27 qizil : 9 pushti : 9 ko‘k : 19 oq). AaBbCc × AaBbCc dan jami ' + tot + ' ta tugunak olinsa, oq tugunaklar nechta?',
+          'Цвет клубней картофеля (3 пары неаллельных генов, расщепление 27 красных : 9 розовых : 9 синих : 19 белых). Из ' + tot + ' клубней при AaBbCc × AaBbCc сколько белых?',
+          'Potato tuber color (3 non-allelic gene pairs, ratio 27 red : 9 pink : 9 blue : 19 white). Out of ' + tot + ' tubers from AaBbCc × AaBbCc, how many are white?'
+        ),
+        S(w), numD(w, Math.max(1, 9 * k)),
+        '27 : 9 : 9 : 19 (jami 64 qism)', '',
+        tot + ' × (19 / 64) = ' + w
+      );
+    }
+    if (mode === 'onion') {
+      const k = pick([10, 20, 40]);
+      const tot = 64 * k, r = 9 * k;
+      return Q(
+        L(lang,
+          'Piyoz boshi rangi 3 juft gen ta’sirida 52 oq : 9 qizil : 3 sariq nisbatda ajraladi. Jami ' + tot + ' ta piyoz olinsa, qizil piyozlar soni nechta?',
+          'Окраска луковиц (3 пары генов, расщепление 52 белых : 9 красных : 3 жёлтых). Из ' + tot + ' луковиц сколько красных?',
+          'Onion bulb color (3 gene pairs, ratio 52 white : 9 red : 3 yellow). Out of ' + tot + ' bulbs, how many are red?'
+        ),
+        S(r), numD(r, Math.max(1, 3 * k)),
+        '52 : 9 : 3 (jami 64 qism)', '',
+        tot + ' × (9 / 64) = ' + r
+      );
+    }
+    const k = pick([20, 40, 60, 100]);
+    const tot = 16 * k, col = 3 * k;
+    return Q(
+      L(lang,
+        'Tovuqlarda pat rangini C geni yuzaga chiqaradi, ingibitor I geni bo‘g‘adi (13 oq : 3 rangli). CcIi × CcIi dan ' + tot + ' ta jo‘jada rangli patlilar nechta?',
+        'У кур окраску даёт ген C, ингибитор I подавляет (13 белых : 3 окрашенных). Из ' + tot + ' цыплят при CcIi × CcIi сколько окрашенных?',
+        'In chickens, C produces color and inhibitor I suppresses it (13 white : 3 colored). Out of ' + tot + ' chicks from CcIi × CcIi, how many are colored?'
+      ),
+      S(col), numD(col, Math.max(1, 13 * k)),
+      '13 oq : 3 rangli (C_ii)', '',
+      tot + ' × (3 / 16) = ' + col
+    );
+  }
+
+  function g3_5_2_modifier_dup(lang) {
+    if (Math.random() < 0.55) {
+      const k = pick([10, 20, 40, 80]);
+      const tot = 16 * k, sev = 3 * k;
+      return Q(
+        L(lang,
+          'Modifikator gen: B_ — braxidaktiliya, N — kuchaytiruvchi modifikator (B_NN og‘ir = 3/16, B_Nn o‘rtacha = 6/16, B_nn yengil = 3/16, bb__ sog‘lom = 4/16). BbNn × BbNn dan ' + tot + ' ta farzandda og‘ir shakl (B_NN) nechta?',
+          'Модификатор: B_ — брахидактилия, N — усиливающий модификатор (B_NN тяжёлая 3/16). Из ' + tot + ' потомков BbNn × BbNn сколько с тяжёлой формой (B_NN)?',
+          'Modifier gene: B_ brachydactyly, N enhancer modifier (B_NN severe 3/16). Out of ' + tot + ' offspring from BbNn × BbNn, how many have severe form (B_NN)?'
+        ),
+        S(sev), numD(sev, Math.max(1, 6 * k)),
+        'B_NN = 3/16', '',
+        tot + ' × (3 / 16) = ' + sev
+      );
+    }
+    const k = pick([20, 30, 50, 100]);
+    const tot = 8 * k, part3 = 3 * k;
+    return Q(
+      L(lang,
+        'Duplikat komplementarlikda (3 : 5 fenotipik nisbat) jami ' + tot + ' ta avlod olindi. 3 ulushga to‘g‘ri keluvchi individlar soni nechta?',
+        'При дупликатном комплементарном действии (отношение 3 : 5) получено ' + tot + ' потомков. Сколько особей в доле «3»?',
+        'Under duplicate complementarity (3 : 5 ratio) out of ' + tot + ' offspring, how many belong to the «3» share?'
+      ),
+      S(part3), numD(part3, Math.max(1, 5 * k)),
+      '3 : 5 (jami 8 qism)', '',
+      tot + ' × (3 / 8) = ' + part3
+    );
+  }
+
+  function g3_6_1_viability(lang) {
+    const k = pick([20, 40, 50, 100]);
+    const tot = 6 * k, het = 4 * k;
+    return Q(
+      L(lang,
+        'Zigota yashovchanligi: AA (50%), Aa (100%), aa (50%) → 0,5 : 2 : 0,5 = 1 : 4 : 1 nisbat. Aa × Aa dan tirik qolgan ' + tot + ' ta organizmdan nechtasi Aa genotipli?',
+        'Жизнеспособность зигот: AA (50%), Aa (100%), aa (50%) → 1 : 4 : 1. Из ' + tot + ' выживших при Aa × Aa сколько особей Aa?',
+        'Zygote viability: AA (50%), Aa (100%), aa (50%) → 1 : 4 : 1. Out of ' + tot + ' survivors from Aa × Aa, how many are Aa?'
+      ),
+      S(het), numD(het, Math.max(1, k)),
+      '1 AA : 4 Aa : 1 aa (jami 6 qism)', '',
+      tot + ' × (4 / 6) = ' + het
+    );
+  }
+
+  function g3_6_2_chi_square(lang) {
+    const cases = [
+      { o1: 55, o2: 45, e1: 50, e2: 50, ans: '1', d: ['2', '0,5', '4', '1,5'] },
+      { o1: 110, o2: 90, e1: 100, e2: 100, ans: '2', d: ['1', '4', '0,5', '3'] },
+      { o1: 80, o2: 40, e1: 90, e2: 30, ans: '4,44', d: ['1,11', '3,33', '2,22', '5,56'] },
+      { o1: 160, o2: 40, e1: 150, e2: 50, ans: '2,67', d: ['1,33', '0,67', '4', '3,5'] }
+    ];
+    const c = pick(cases);
+    return Q(
+      L(lang,
+        'Kuzatilgan (O) sonlar ' + c.o1 + ' va ' + c.o2 + ', kutilgan (E) sonlar ' + c.e1 + ' va ' + c.e2 + '. Pirsonning χ² (xi-kvadrat) mezonini toping.',
+        'Наблюдаемые (O): ' + c.o1 + ' и ' + c.o2 + ', ожидаемые (E): ' + c.e1 + ' и ' + c.e2 + '. Вычислите критерий χ² Пирсона.',
+        'Observed (O): ' + c.o1 + ' and ' + c.o2 + ', expected (E): ' + c.e1 + ' and ' + c.e2 + '. Calculate Pearson’s χ².'
+      ),
+      c.ans, c.d,
+      'χ² = Σ[(O − E)² / E]', '',
+      'χ² = ' + c.ans
+    );
+  }
+
+  function g4_5_1_x_co(lang) {
+    const rf = pick([10, 12, 16, 20]);
+    const nonCoHalf = (100 - rf) / 2;
+    return Q(
+      L(lang,
+        'Gemofiliya (h) va daltonizm (d) genlari X-xromosomada birikkan, krossingover ' + rf + '%. XᴴᴰXʰᵈ (sis) × XᴴᴰY nikohda o‘g‘illarning necha foizi ikkala belgi (XʰᵈY) bilan tug‘iladi?',
+        'Гемофилия (h) и дальтонизм (d) сцеплены в X-хромосоме, кроссинговер ' + rf + '%. XᴴᴰXʰᵈ (цис) × XᴴᴰY: какой % сыновей родится XʰᵈY?',
+        'Hemophilia (h) and color blindness (d) are X-linked, crossover ' + rf + '%. XᴴᴰXʰᵈ (cis) × XᴴᴰY: what % of sons are XʰᵈY?'
+      ),
+      pc(nonCoHalf), [pc(rf / 2), pc(rf), pc(100 - rf), '25%'],
+      'Nokrossover gameta = (100 − k) / 2', '',
+      '(100 − ' + rf + ') / 2 = ' + pc(nonCoHalf)
+    );
+  }
+
+  function g4_6_interference(lang) {
+    const d1 = pick([10, 20]), d2 = pick([20, 30]), coefC = pick([0.5, 0.8]);
+    const expPct = (d1 / 100) * (d2 / 100) * 100;
+    const obsPct = Math.round(expPct * coefC * 100) / 100;
+    const interf = Math.round((1 - coefC) * 100) / 100;
+    return Q(
+      L(lang,
+        'A—B—C genlar tartibida A–B = ' + d1 + '%, B–C = ' + d2 + '%, kuzatilgan qo‘sh krossingover ' + fmt(obsPct) + '%. Interferensiya koeffitsienti (I) nechaga teng?',
+        'Порядок генов A—B—C: A–B = ' + d1 + '%, B–C = ' + d2 + '%, наблюдаемый двойной кроссинговер ' + fmt(obsPct) + '%. Чему равна интерференция (I)?',
+        'Gene order A—B—C: A–B = ' + d1 + '%, B–C = ' + d2 + '%, observed DCO ' + fmt(obsPct) + '%. What is interference (I)?'
+      ),
+      fmt(interf), [fmt(coefC), fmt(Math.max(0.1, interf - 0.2)), '0,25', '0,75'].filter((x) => x !== fmt(interf)).slice(0, 4),
+      'I = 1 − (Kuzatilgan QK / Nazariy QK)', '',
+      'C = ' + fmt(coefC) + ' → I = 1 − ' + fmt(coefC) + ' = ' + fmt(interf)
+    );
+  }
+
+  function g4_7_map(lang) {
+    const ab = pick([8, 10, 12]), bc = pick([14, 16, 18]), ac = ab + bc;
+    return Q(
+      L(lang,
+        'Krossingover chastotalari: A–B = ' + ab + '%, B–C = ' + bc + '%, A–C = ' + ac + '%. Xromosoma xaritasida chekka genlar orasidagi masofa (cM) nechaga teng?',
+        'Частоты кроссинговера: A–B = ' + ab + '%, B–C = ' + bc + '%, A–C = ' + ac + '%. Расстояние между крайними генами на карте (cM)?',
+        'Crossover frequencies: A–B = ' + ab + '%, B–C = ' + bc + '%, A–C = ' + ac + '%. Distance between outer genes on map (cM)?'
+      ),
+      ac + ' cM', [ab + ' cM', bc + ' cM', (ac + 4) + ' cM', (bc - ab) + ' cM'],
+      'A—B—C: A–C = A–B + B–C', '',
+      ab + ' + ' + bc + ' = ' + ac + ' cM'
+    );
+  }
+
+  function g5_1_hw_het(lang) {
+    const qVal = pick([0.1, 0.2, 0.3, 0.4]);
+    const pVal = Math.round((1 - qVal) * 100) / 100;
+    const hetPct = Math.round(2 * pVal * qVal * 1000) / 10;
+    const recPct = Math.round(qVal * qVal * 1000) / 10;
+    return Q(
+      L(lang,
+        'Xardi-Vaynberg muvozanatidagi populyatsiyada retsessiv (aa) belgi ' + fmt(recPct) + '% uchraydi. Geterozigota (Aa) organizmlar ulushi necha foiz?',
+        'В равновесной популяции по Харди — Вайнбергу рецессивный признак (aa) составляет ' + fmt(recPct) + '%. Какова доля гетерозигот (Aa) в %?',
+        'In a Hardy-Weinberg equilibrium population, recessive trait (aa) is ' + fmt(recPct) + '%. What is the % of heterozygotes (Aa)?'
+      ),
+      pc(hetPct), ['50%', '25%', pc(Math.round(pVal * pVal * 1000) / 10), '36%'].filter((x) => x !== pc(hetPct)).slice(0, 4),
+      'p + q = 1; 2pq', '',
+      'q = ' + fmt(qVal) + ', p = ' + fmt(pVal) + ' → 2pq = ' + pc(hetPct)
+    );
+  }
+
+  function g5_2_hw_carriers(lang) {
+    const qVal = pick([0.01, 0.02, 0.05]);
+    const pVal = Math.round((1 - qVal) * 100) / 100;
+    const pop = 10000;
+    const carriers = Math.round(2 * pVal * qVal * pop);
+    return Q(
+      L(lang,
+        'Retsessiv allel chastotasi q = ' + fmt(qVal) + '. ' + pop + ' kishilik muvozanatdagi populyatsiyada geterozigota tashuvchilar (Aa) soni nechta?',
+        'Частота рецессивного аллеля q = ' + fmt(qVal) + '. В равновесной популяции из ' + pop + ' человек сколько носителей (Aa)?',
+        'Recessive allele frequency q = ' + fmt(qVal) + '. In an equilibrium population of ' + pop + ', how many carriers (Aa)?'
+      ),
+      S(carriers), numD(carriers, Math.max(10, Math.round(pop * qVal * qVal))),
+      'N × 2pq', '',
+      pop + ' × 2 × ' + fmt(pVal) + ' × ' + fmt(qVal) + ' = ' + carriers
+    );
+  }
+
+  function g6_1_mult_alleles(lang) {
+    if (Math.random() < 0.5) {
+      return Q(
+        L(lang,
+          'Ota IV (IᴬIᴮ, Dd), ona I (ii, dd). II qon guruhli, rezus-manfiy (Iᴬidd) bola tug‘ilish ehtimoli necha foiz?',
+          'Отец IV (IᴬIᴮ, Dd), мать I (ii, dd). Вероятность ребёнка II группы, Rh− (Iᴬidd) в %?',
+          'Father IV (IᴬIᴮ, Dd), mother I (ii, dd). Probability of group II, Rh− (Iᴬidd) child in %?'
+        ),
+        '25%', ['50%', '12,5%', '75%', '0%'],
+        'P(Iᴬi) × P(dd)', '',
+        '0,5 × 0,5 = 25%'
+      );
+    }
+    const tot = pick([80, 120, 160, 200]);
+    const him = tot / 4;
+    return Q(
+      L(lang,
+        'Quyonlarda ko‘p allellik (C > cᶜʰ > cʰ > c). cᶜʰc × cʰc chatishtirishdan olingan ' + tot + ' ta quyonchadan nechtasi gimolay (cʰc) rangli bo‘ladi?',
+        'Множественный аллелизм у кроликов (C > cᶜʰ > cʰ > c). При cᶜʰc × cʰc из ' + tot + ' крольчат сколько гималайских (cʰc)?',
+        'Multiple alleles in rabbits (C > cᶜʰ > cʰ > c). From cᶜʰc × cʰc out of ' + tot + ' bunnies, how many are Himalayan (cʰc)?'
+      ),
+      S(him), numD(him, Math.max(1, tot / 2)),
+      '1 cᶜʰcʰ : 1 cᶜʰc : 1 cʰc : 1 cc', '',
+      tot + ' × (1 / 4) = ' + him
+    );
+  }
+
+  function g6_2_zw(lang) {
+    const tot = pick([100, 200, 400]);
+    const barred = tot / 2;
+    return Q(
+      L(lang,
+        'Tovuqlarda ZW (urg‘ochi) va ZZ (erkak). Chipor rang (B) Z-xromosomada dominant. ZᴮZᵇ × ZᵇW dan ' + tot + ' ta jo‘jada chipor patlilar nechta?',
+        'У кур ZW (самки) и ZZ (самцы), полосатость B доминантна в Z. Из ' + tot + ' цыплят при ZᴮZᵇ × ZᵇW сколько полосатых?',
+        'In chickens ZW (female) and ZZ (male), barring B is dominant on Z. Out of ' + tot + ' chicks from ZᴮZᵇ × ZᵇW, how many are barred?'
+      ),
+      S(barred), numD(barred, Math.max(1, tot / 4)),
+      'ZᴮZᵇ × ZᵇW → 50% chipor', '',
+      tot + ' / 2 = ' + barred
+    );
+  }
+
+  function g6_3_endosperm(lang) {
+    return Q(
+      L(lang,
+        'Makkajo‘xorida endosperm rangi: sariq (Y) oq (y) ustidan dominant. Ona (yy) × changchi (YY) changlanishda triploid endosperm (3n) genotipi qanday?',
+        'Эндосперм кукурузы: жёлтый (Y) доминирует над белым (y). При опылении матери (yy) отцом (YY) генотип триплоидного эндосперма (3n)?',
+        'Corn endosperm: yellow (Y) dominant over white (y). Mother (yy) × pollen (YY): genotype of triploid endosperm (3n)?'
+      ),
+      'Yyy', ['YYY', 'YYy', 'yyy', 'Yy'],
+      'Markaziy hujayra (yy) + spermiy (Y) = Yyy', '',
+      'yy + Y = Yyy (3n)'
+    );
+  }
+
   const LV = (level, title, summary, stages) => ({ level, title, summary, stages });
   const T = TT;
   const gm = (lang) => g_gameteN(lang, 3, 6);
@@ -649,7 +894,15 @@
         LV(4, T('Polimeriya va Bombey', 'Полимерия и Бомбей', 'Polygeny & Bombay'), T('Kumulyativ ta’sir', 'Кумулятивное действие', 'Cumulative action'), [
           P('3.4.1', T('Kumulyativ polimeriya 1:4:6:4:1', 'Кумулятивная полимерия 1:4:6:4:1', 'Cumulative polygeny 1:4:6:4:1'), 'dominant allellar soni', 'given', [['AaBb', 'AaBb']], 'pcum', 'pheno'),
           M('3.4.2', T('Polimeriya: qiymatlar', 'Полимерия: значения', 'Polygeny: values'), 'Δ = (max − min)/2n', c_cumul),
-          M('3.4.3', T('Bombey fenomeni', 'Бомбейский феномен', 'Bombay phenomenon'), 'hh → I guruh', c_bombay)])
+          M('3.4.3', T('Bombey fenomeni', 'Бомбейский феномен', 'Bombay phenomenon'), 'hh → I guruh', c_bombay)]),
+        LV(5, T('3.5 Murakkab noallel ta’sirlar', '3.5 Сложные неаллельные взаимодействия', '3.5 Complex non-allelic interactions'), T('27:9:9:19, 52:9:3, 13:3, modifikator, 3:5', '27:9:9:19, 52:9:3, 13:3, модификатор, 3:5', '27:9:9:19, 52:9:3, 13:3, modifier, 3:5'), [
+          M('3.5.1', T('Triduragay epistaz (27:9:9:19 / 52:9:3 / 13:3)', 'Тригибридный эпистаз', 'Trihybrid epistasis'), '64 / 16 qism', g3_5_1_tri_epistasis),
+          M('3.5.2', T('Modifikator genlar va duplikat (3:5)', 'Модификаторы и дубликаты (3:5)', 'Modifiers & duplicates (3:5)'), '3/16 va 3/8', g3_5_2_modifier_dup)
+        ]),
+        LV(6, T('3.6 Yashovchanlik va χ² mezoni', '3.6 Жизнеспособность и критерий χ²', '3.6 Viability & χ² test'), T('0,5:2:0,5 = 1:4:1 va Pirson χ²', '1:4:1 и критерий χ² Пирсона', '1:4:1 and Pearson χ²'), [
+          M('3.6.1', T('Zigota yashovchanlik foizlari', 'Жизнеспособность зигот', 'Zygote viability %'), '1 : 4 : 1', g3_6_1_viability),
+          M('3.6.2', T('Pirsonning χ² (xi-kvadrat) mezoni', 'Критерий χ² Пирсона', 'Pearson χ² criterion'), 'χ² = Σ[(O − E)² / E]', g3_6_2_chi_square)
+        ])
       ] },
     { id: 4, title: T('4-bob. Krossingover, pleyotropiya, penetrantlik', 'Глава 4. Кроссинговер, плейотропия, пенетрантность', 'Chapter 4. Crossing over, pleiotropy, penetrance'), summary: T('Birikkan irsiylanish, foizlar, letal genlar, penetrantlik', 'Сцепление, проценты, летальные гены, пенетрантность', 'Linkage, percentages, lethal genes, penetrance'),
       levels: [
@@ -665,8 +918,34 @@
           M('4.3.2', T('Ikki letal gen', 'Два летальных гена', 'Two lethal genes'), '(1/3)(1/3)', p_lethal2)]),
         LV(4, T('Penetrantlik', 'Пенетрантность', 'Penetrance'), T('Genning namoyon bo‘lish foizi', 'Процент проявления гена', 'Expression percentage'), [
           M('4.4.1', T('Penetrantlik: ehtimollik', 'Пенетрантность: вероятность', 'Penetrance: probability'), 'P × penetrantlik', p_pene),
-          M('4.4.2', T('Penetrantlik: sonlar', 'Пенетрантность: числа', 'Penetrance: counts'), 'N × 1/4 × p', p_pene2)])
-      ] }
+          M('4.4.2', T('Penetrantlik: sonlar', 'Пенетрантность: числа', 'Penetrance: counts'), 'N × 1/4 × p', p_pene2)]),
+        LV(5, T('4.5 X-xromosoma krossingoveri', '4.5 Кроссинговер в X-хромосоме', '4.5 X-chromosome crossing over'), T('Gemofiliya + daltonizm', 'Гемофилия + дальтонизм', 'Hemophilia + color blindness'), [
+          M('4.5.1', T('X-xromosomadagi 2 gen krossingoveri', '2 гена в X-хромосоме', '2 X-linked genes'), '(100 − k) / 2', g4_5_1_x_co)
+        ]),
+        LV(6, T('4.6 Interferensiya (I)', '4.6 Интерференция (I)', '4.6 Interference (I)'), T('Qo‘sh krossingover va I = 1 − C', 'Двойной кроссинговер и I = 1 − C', 'DCO and I = 1 − C'), [
+          M('4.6.1', T('Uch nuqtali krossingover va interferensiya', 'Интерференция при кроссинговере', 'Crossover interference'), 'I = 1 − C', g4_6_interference)
+        ]),
+        LV(7, T('4.7 Xromosoma xaritasi', '4.7 Хромосомная карта', '4.7 Chromosome map'), T('A—B—C masofalar (cM)', 'Расстояния A—B—C (cM)', 'Distances A—B—C (cM)'), [
+          M('4.7.1', T('Xromosoma xaritasini tuzish', 'Построение хромосомной карты', 'Constructing chromosome map'), 'A–C = A–B + B–C', g4_7_map)
+        ])
+      ] }    ,
+    { id: 5, title: T('5-bob. Populyatsion genetika (Xardi-Vaynberg)', 'Глава 5. Популяционная генетика (Харди — Вайнберг)', 'Chapter 5. Population genetics (Hardy-Weinberg)'), summary: T('p + q = 1, p² + 2pq + q² = 1, geterozigota tashuvchilar', 'p + q = 1, p² + 2pq + q² = 1, носители', 'p + q = 1, p² + 2pq + q² = 1, carriers'),
+      levels: [
+        LV(1, T('Xardi-Vaynberg hisoblari', 'Расчёты Харди — Вайнберга', 'Hardy-Weinberg calculations'), T('2pq va tashuvchilar soni', '2pq и число носителей', '2pq and carrier counts'), [
+          M('5.1.1', T('Geterozigotalar ulushi (%)', 'Доля гетерозигот (%)', 'Heterozygote share (%)'), '2pq × 100%', g5_1_hw_het),
+          M('5.1.2', T('Retsessiv gen tashuvchilar', 'Носители рецессивного гена', 'Recessive allele carriers'), 'N × 2pq', g5_2_hw_carriers)
+        ])
+      ]
+    },
+    { id: 6, title: T('6-bob. Ko‘p allellik, ZW/ZZ, Endosperm (3n)', 'Глава 6. Множественный аллелизм, ZW/ZZ, Эндосперм', 'Chapter 6. Multiple alleles, ZW/ZZ, Endosperm'), summary: T('ABO + Rh, quyon mo‘ynasi, qushlar ZW/ZZ, triploid endosperm', 'ABO + Rh, кролики, ZW/ZZ, эндосперм 3n', 'ABO + Rh, rabbits, ZW/ZZ, triploid endosperm'),
+      levels: [
+        LV(1, T('Maxsus irsiylanish turlari', 'Особые типы наследования', 'Special inheritance types'), T('Ko‘p allellik, ZW/ZZ, 3n', 'Множественный аллелизм, ZW/ZZ, 3n', 'Multiple alleles, ZW/ZZ, 3n'), [
+          M('6.1.1', T('Ko‘p allellik (ABO + Rh / quyon)', 'Множественный аллелизм', 'Multiple alleles'), 'Iᴬ, Iᴮ, i / C > cᶜʰ > cʰ > c', g6_1_mult_alleles),
+          M('6.2.1', T('Jinsga bog‘liq irsiylanish (ZW / ZZ)', 'Наследование ZW / ZZ', 'ZW / ZZ inheritance'), 'ZᴮZᵇ × ZᵇW', g6_2_zw),
+          M('6.3.1', T('Triploid endosperm (3n)', 'Триплоидный эндосперм (3n)', 'Triploid endosperm (3n)'), '2n + n = 3n', g6_3_endosperm)
+        ])
+      ]
+    }
   ];
 
   const allStages = [];
