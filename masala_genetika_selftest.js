@@ -1,4 +1,4 @@
-global.window = global; require('./masala_templates_genetika.js');
+global.window = global; require('./masala_templates_genetika.js'); require('./masala_templates_genetika2.js');
 const B = MASALA_GENETIKA_BANK; let bad = 0, n = 0;
 function chk(q, tag) { n++; try {
   if (!q.options || q.options.length !== 4) throw new Error('options!=4 ' + JSON.stringify(q.options));

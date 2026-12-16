@@ -2700,3 +2700,169 @@ body.force-landscape .game-3d-stage {
   background: linear-gradient(135deg, #059669 0%, #047857 100%);
   color: #ffffff;
 }
+
+
+/* ===== BioHelix v9.4 — ATF (Energiya almashinuvi) yo'nalishi ===== */
+.mg-track-atf { grid-column: 1 / -1; background: linear-gradient(135deg, #D97706 0%, #DC2626 100%); flex-direction: row; gap: 12px; }
+/* v9.6: DNK va ATF — genetikadagi kabi rangli daraja/bosqich tugmalari (2 ustunli tarmoq, mavzu — kichik izoh) */
+.mg-st-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 2px; font-size: 10.5px; font-weight: 600; line-height: 1.25; opacity: .92; white-space: normal; }
+.mg-stage-grid-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mg-stage-grid-sub .mg-stage-btn { text-align: left; align-items: flex-start; min-height: 58px; }
+.mg-stage-grid-sub .mg-st-label { white-space: normal; min-width: 0; }
+.mg-stage-grid-sub .mg-st-ic { margin-top: 1px; }
+.mg-lvl-btn { text-align: left; }
+.mg-lvl-title { display: flex; flex-direction: column; align-items: flex-start; text-align: left; line-height: 1.2; min-width: 0; }
+.mg-lvl-sub { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 600; opacity: .92; white-space: normal; line-height: 1.2; }
+.mg-lvl-left { min-width: 0; }
+/* 7-bob (tibbiy genetika) va keyingi boblar */
+.mg-ch-c7 { background: linear-gradient(135deg, #DB2777 0%, #9D174D 100%); color: #ffffff; }
+.mg-ch-c8 { background: linear-gradient(135deg, #0891B2 0%, #0E7490 100%); color: #ffffff; }
+
+/* ===== v9.7: yangi masala yo'nalishlari (Mitoz-meyoz, Fotosintez, Oziq moddalar, Ekologiya) ===== */
+.mg-track-mit  { background: linear-gradient(135deg, #7C3AED 0%, #DB2777 100%); }
+.mg-track-foto { background: linear-gradient(135deg, #15803D 0%, #65A30D 100%); }
+.mg-track-oziq { background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%); }
+.mg-track-eko  { background: linear-gradient(135deg, #0E7490 0%, #0F766E 100%); }
+
+/* ===== v9.8: Hisobotlar bo'limi ===== */
+.mg-track-report { background: linear-gradient(135deg, #334155 0%, #0F172A 100%); grid-column: 1 / -1; flex-direction: row; gap: 12px; }
+.mr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.mr-chip { border: 1.5px solid #A7F3D0; background: #fff; color: #064E3B; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.mr-chip.on { background: #0D7A5F; color: #fff; border-color: #0D7A5F; }
+.mr-sum { margin: 8px 0; }
+.mr-sum-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.mr-pct { font-size: 12px; font-weight: 800; background: #D1FAE5; color: #065F46; border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.mr-bar { height: 8px; background: #E2E8F0; border-radius: 6px; overflow: hidden; margin-top: 5px; }
+.mr-fill { height: 100%; background: linear-gradient(90deg, #0EA5E9, #059669); }
+.mr-all { margin-top: 10px; width: 100%; }
+.mr-ch { background: #fff; border: 1.5px solid #D1FAE5; border-radius: 14px; margin: 8px 0; padding: 0 12px; }
+.mr-ch > summary { list-style: none; cursor: pointer; padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+.mr-ch > summary::-webkit-details-marker { display: none; }
+.mr-ch > summary .mr-bar { grid-column: 1 / -1; }
+.mr-ch-t { font-weight: 800; font-size: 14px; color: #064E3B; }
+.mr-lv-list { padding-bottom: 10px; }
+.mr-lv { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px dashed #E2E8F0; }
+.mr-lv-main { flex: 1; min-width: 0; }
+.mr-lv-t { font-weight: 700; font-size: 13px; color: #0F172A; }
+.mr-lv-s { font-size: 12px; color: #64748B; }
+.mr-jpg { border: 0; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #2563EB, #7C3AED); cursor: pointer; white-space: nowrap; }
+.mr-jpg-ch { width: 100%; margin: 4px 0 6px; background: linear-gradient(135deg, #0D7A5F, #059669); }
+.mr-hint { font-size: 12px; color: #64748B; margin: 8px 0 0; }
+
+/* ===== v9.9: yechim qadamma-qadam (tushuntirish tepada, amal pastda) ===== */
+.ms-wrap { display: flex; flex-direction: column; gap: 9px; margin: 4px 0; text-align: left; }
+.ms-step { background: #FFFFFF; border: 1.5px solid #BBF7D0; border-radius: 13px; padding: 10px 12px 11px; box-shadow: 0 2px 6px rgba(7, 78, 60, 0.06); }
+.ms-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; color: #065F46; margin-bottom: 7px; }
+.ms-badge { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; background: linear-gradient(135deg, #0D7A5F, #10B981); color: #fff; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+.ms-text { font-size: 15px; line-height: 1.5; color: #0F2922; margin-bottom: 7px; overflow-wrap: anywhere; }
+.ms-math { display: flex; flex-direction: column; gap: 6px; }
+.ms-op { font-family: 'Cambria Math', 'Segoe UI Symbol', ui-monospace, Menlo, Consolas, monospace; font-size: 15.5px; font-weight: 600; line-height: 1.45; color: #064E3B; background: #ECFDF5; border-left: 4px solid #10B981; border-radius: 9px; padding: 8px 11px; overflow-wrap: anywhere; }
+.ms-op sup { font-size: 0.75em; }
+.ms-answer { background: #D1FAE5; border: 1.5px solid #34D399; border-radius: 13px; padding: 10px 13px; font-size: 15.5px; color: #064E3B; }
+.ms-ans-l { font-weight: 800; }
+.fb-err .ms-step { border-color: #FECACA; }
+.fb-err .ms-badge { background: linear-gradient(135deg, #DC2626, #F87171); }
+.fb-err .ms-head { color: #991B1B; }
+.fb-err .ms-op { background: #FEF2F2; border-left-color: #EF4444; color: #7F1D1D; }
+.mx-sec .ms-step { background: #F8FFFC; }
+
+/* =====================================================================
+   v9.9: MOSLASHUVCHAN MAKET (turli telefon va planshetlar) + O'QILADIGAN MATN
+   ===================================================================== */
+html, body { height: 100%; height: 100dvh; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.app-shell { height: 100%; height: 100dvh; min-height: 0; }
+img, canvas, svg, video { max-width: 100%; }
+.ws-body, .section-workspace { min-width: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ws-body { overflow-x: hidden; }
+/* uzun matn chetga chiqib ketmasin */
+.mqc-problem, .fb-solution, .msc-step-item, .ms-text, .ms-op, .mx-note, .mx-sec, .opt-text, .mg-st-sub, .mg-lvl-sub { overflow-wrap: anywhere; word-break: normal; }
+
+/* ichma-ich bo'sh joylarni kamaytirish: matn kengroq maydonga ega bo'ladi */
+.section-workspace { padding: 8px 8px; }
+.card-panel { padding: 12px 11px; }
+.masala-hub { gap: 9px; }
+.mqc-feedback { padding: 9px 10px; }
+
+/* masala matnlari: ekran kengligiga qarab silliq o'zgaradi (14–18 px) */
+.mqc-problem { font-size: clamp(15.5px, 4.3vw, 19px); line-height: 1.5; }
+.masala-opt-btn { font-size: clamp(14.5px, 4vw, 17px); padding: 11px 12px; }
+.opt-text { font-size: inherit; }
+.opt-letter { font-size: 13.5px; }
+.mhc-title { font-size: clamp(16.5px, 4.5vw, 20px); }
+.mhc-sub { font-size: clamp(12.5px, 3.4vw, 14.5px); line-height: 1.4; }
+.mhc-pct-badge { font-size: 13px; }
+.mqc-meta { font-size: 13px; }
+.masala-primary-btn { font-size: clamp(14.5px, 4vw, 16.5px); padding: 12px 14px; }
+.game-mini-btn { font-size: 13.5px; padding: 7px 12px; }
+.masala-input, .masala-textarea { font-size: 15px; }
+.mg-ch-btn { font-size: clamp(15px, 4.2vw, 18px); }
+.mg-ch-pill, .mg-lvl-pill { font-size: 13px; }
+.mg-lvl-btn { font-size: clamp(14.5px, 4vw, 17px); }
+.mg-lvl-sub { font-size: clamp(12px, 3.3vw, 14px); }
+.mg-stage-btn { font-size: clamp(14.5px, 4vw, 16.5px); padding: 10px 11px; }
+.mg-st-sub { font-size: clamp(11.5px, 3.1vw, 13px); }
+.mg-track-btn { font-size: clamp(15px, 4.2vw, 18px); }
+.mg-lvl-report-btn { font-size: 14px; }
+.msc-label { font-size: 13.5px; }
+.msc-step-item { font-size: 14.5px; }
+.msc-formula-box { font-size: 14px; }
+.msc-answer-pill { font-size: 15px; }
+.masala-hint-btn, .mqc-hint-box { font-size: 13.5px; }
+.fb-head { font-size: 15px; }
+.fb-solution { font-size: 14.5px; line-height: 1.5; }
+.mx-btn { font-size: 14.5px; }
+.mx-sub, .mx-note, .mx-grid { font-size: 13.5px; }
+.mx-legend, .mx-foot { font-size: 12.5px; }
+.mr-chip { font-size: 14px; }
+.mr-ch-t { font-size: 15px; }
+.mr-lv-t { font-size: 14.5px; }
+.mr-lv-s, .mr-pct, .mr-hint { font-size: 13px; }
+.ms-badge { font-size: 13px; }
+
+/* kichik telefonlar (<= 360 px) */
+@media (max-width: 360px) {
+  .top-header-3d { padding-left: 10px; padding-right: 10px; }
+  .brand-title { font-size: 15.5px; }
+  .brand-sub { font-size: 8.5px; letter-spacing: .4px; }
+  .mini-dna-badge { width: 34px; height: 34px; font-size: 17px; }
+  .lang-btn { padding: 4px 7px; font-size: 11px; }
+  .section-workspace { padding: 6px 6px; }
+  .mg-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mr-chips { gap: 5px; }
+  .mr-chip { padding: 6px 9px; font-size: 13px; }
+  .ms-step { padding: 9px 10px; }
+}
+/* juda tor ekranlar (<= 320 px) */
+@media (max-width: 320px) { .brand-sub { display: none; } .menu-btn-label { font-size: 12px; } .ms-op { font-size: 14.5px; } }
+
+/* planshet va katta ekranlar */
+@media (min-width: 600px) {
+  .app-shell { max-width: 820px; }
+  .section-workspace { padding: 12px 18px; }
+  .card-panel { padding: 16px 16px; }
+  .mg-stage-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  .masala-opt-btn { padding: 13px 15px; }
+}
+@media (min-width: 900px) { .app-shell { max-width: 980px; } }
+
+/* gorizontal (yotiq) holat yoki past balandlik: sarlavha va dok ixcham */
+@media (orientation: landscape) and (max-height: 520px) {
+  .top-header-3d { padding-top: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 4px); padding-bottom: 6px; border-radius: 0 0 14px 14px; }
+  .brand-sub, .menu-btn-label { display: none; }
+  .menu-trigger-wrap { margin-top: 4px; }
+  .bottom-dock-3d { padding-top: 4px; padding-bottom: calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 4px); }
+  .dock-btn { flex-direction: row; gap: 6px; padding: 5px 10px; }
+  .section-workspace { padding: 6px 12px; }
+  .mqc-problem { font-size: 16px; }
+}
+/* chap/o'ng chekka (notch, jestlar paneli) */
+.app-shell { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+
+.mg-png-modal { max-width: min(560px, 100%); }
+.mg-png-body { -webkit-overflow-scrolling: touch; }
+.mg-png-img { max-width: 100%; height: auto; }
+.mg-png-img.mr-zoomed { max-width: none; width: 190%; }
+.mg-png-body:has(.mr-zoomed) { overflow-x: auto; text-align: left; }
+.mg-png-actions { flex-wrap: wrap; }
+.msc-problem { font-size: clamp(14.5px, 4vw, 17px); line-height: 1.5; }
+.msc-title { font-size: clamp(15px, 4.2vw, 18px); }

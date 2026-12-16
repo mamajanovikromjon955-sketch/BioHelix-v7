@@ -344,9 +344,118 @@
     '6.2': C(`Qushlar va kapalaklarda urg‘ochilar ZW, erkaklar ZZ bo‘ladi; Z-xromosomadagi genlar jinsga bog‘liq irsiylanadi.`,
       [`Ota va ona jinsiy xromosomalari (ZZ / ZW) va allellarini yozing.`, `Gametalarni tuzib avlod nisbatini toping.`, `So‘ralgan belgi soni yoki foizini hisoblang.`],
       `ZᴮZᵇ × ZᵇW → 50% chipor (ZᴮZᵇ, ZᴮW) va 50% qora (ZᵇZᵇ, ZᵇW).`),
+    '5.2': C(`Tibbiyotda kam uchraydigan retsessiv kasallik chastotasi q² ga teng. Undan q = √q², p = 1 − q topiladi; tashuvchilar ulushi 2pq, soni N · 2pq.`,
+      [`Kasallar ulushini kasr yoki foizdan q² ga aylantiring.`, `q = √q², p = 1 − q.`, `Kerakli ulush: AA = p², Aa = 2pq, aa = q²; sonini topish uchun N ga ko‘paytiring.`, `Dominant fenotip foizi berilsa, avval aa = 100% − shu foiz.`],
+      `q² = 0,0004 → q = 0,02; p = 0,98 → 2pq = 2 × 0,98 × 0,02 = 0,0392 (3,92%).`),
+    '5.3': C(`Kodominant MN tizimida allel chastotasi genotip sonlaridan topiladi: har odamda 2 ta allel. Penetrantli dominant genda tashuvchilar = kasallar / penetrantlik. O‘z-o‘zidan changlanishda Aa ulushi har avlodda 2 marta kamayadi.`,
+      [`Qaysi turdagi masala ekanini aniqlang: MN, penetrantlik, selfing yoki skrining.`, `MN: f(Lᴹ) = (2·MM + MN) / 2N.`, `Penetrantlik: tashuvchilar = kasallar / penetrantlik.`, `Selfing: Aa(Fₙ) = 100% / 2ⁿ.`, `Skrining: bemorlar × (1 000 000 / tekshirilgan).`],
+      `MM = 1218, MN = 2100, NN = 882, N = 4200 → f(Lᴹ) = (2436 + 2100) / 8400 = 0,54 (54%).`),
+    '7.1': C(`Egizaklar usulida belgi monozigota (BE) va dizigota (IE) egizaklarda qanchalik bir xil uchrashiga qarab irsiyat ulushi topiladi (Xolsinger formulasi). H = 1 (100%) — belgi butunlay irsiy; H = 0 — muhit hal qiladi.`,
+      [`BE va IE konkordantligini yozing.`, `H = (BE − IE) / (100 − IE) × 100.`, `Muhit ulushi = 100% − H.`, `Teskari masalada: BE = IE + H · (100 − IE) / 100.`],
+      `Tutqanoq: BE = 67%, IE = 3% → H = (67 − 3) / (100 − 3) × 100 = 66%; muhit = 34%.`),
+    '7.2': C(`Variatsion statistika belgining o‘rtacha qiymati va tarqalishini baholaydi: o‘rtacha M = Σv/n, amplituda = max − min, moda — eng ko‘p uchraydigan qiymat, mediana — tartiblangan qatorning o‘rtasi.`,
+      [`Qatorni o‘sish tartibida joylang.`, `O‘rtacha uchun barcha qiymatlarni qo‘shib n ga bo‘ling.`, `Variatsion qatorda M = Σ(v·p) / n (p — chastota).`, `Amplituda = eng katta − eng kichik.`],
+      `170, 174, 176, 180 → M = 700 / 4 = 175; amplituda = 180 − 170 = 10.`),
+    '7.3': C(`Shajara tahlili belgining irsiylanish tipini va oiladagi xavfni aniqlaydi. Sog‘lom ota-onadan kasal bola — retsessiv; barcha avlodda — dominant; asosan erkaklarda va onadan o‘g‘ilga — X-retsessiv; faqat otadan o‘g‘illarga — Y-birikkan.`,
+      [`Belgi har avlodda uchraydimi yoki «sakraydimi»?`, `Jinslar bo‘yicha taqsimlanishiga qarang (erkaklar ko‘pmi, teng mi).`, `Ota-ona genotipini yozing va Pennet katagini tuzing.`, `Murakkab xavfda ehtimolliklarni ko‘paytiring (masalan 2/3 × 1/c × 1/4).`],
+      `Sog‘lom ota-ona, kasal bola → Aa × Aa; keyingi bola kasal bo‘lish ehtimoli 1/4 = 25%.`),
+    '7.4': C(`Qon guruhi (autosoma) va jinsga birikkan belgi (X) mustaqil irsiylanadi, shuning uchun ehtimolliklar alohida hisoblanib ko‘paytiriladi.`,
+      [`Ota-ona qon guruhi genotiplaridan guruh ehtimolini toping (Pennet).`, `X-birikkan belgi uchun qiz/o‘g‘il va kasal/sog‘lom ehtimolini toping.`, `Ikki ehtimollikni ko‘paytiring; N bola uchun N ga ko‘paytiring.`],
+      `IAi × IBi: P(I guruh) = 1/4; XᴰXᵈ × XᴰY: P(kasal o‘g‘il) = 1/4 → 1/4 × 1/4 = 1/16 = 6,25%.`),
     '6.3': C(`Gulli o‘simliklarda qo‘sh urug‘lanish natijasida markaziy hujayra (2n) + spermiy (n) dan triploid endosperm (3n) hosil bo‘ladi.`,
       [`Ona o‘simlik markaziy hujayrasi genotipini (2n) yozing.`, `Changchi (ota) spermiy genotipini (1n) qo‘shing.`, `Hosil bo‘lgan 3n genotipni yozing.`],
       `Ona (yy) → markaziy hujayra yy; ota (YY) → spermiy Y → endosperm Yyy.`)
+  };
+
+
+  // ==========================================================================
+  // 2b. ENERGIYA ALMASHINUVI (ATF): atamalar va daraja kartalari (kalit: bob.daraja)
+  // ==========================================================================
+  const TERMS_ATF = [
+    { k: 'atf', t: 'ATF, ADF va 40 kJ', re: /ATF|ADF|H₃PO₄|fosfat/i,
+      b: `ADF + H₃PO₄ → ATF + H₂O. Har 1 ATF hosil bo‘lishi uchun 1 ADF va 1 H₃PO₄ sarflanadi, 1 H₂O ajraladi va 1 ATF da 40 kJ energiya to‘planadi. Shuning uchun «ATF soni», «ADF sarfi», «H₃PO₄ sarfi», «hosil bo‘lgan suv (fosforlanishdan)» bir xil son bo‘ladi.` },
+    { k: 'glik', t: 'Chala parchalanish (glikoliz)', re: /chala|anaerob|glikoliz|sut kislota|sitoplazma/i,
+      b: `Sitoplazmada 1 mol C₆H₁₂O₆ (180 g) → 2 mol C₃H₆O₃ + 2 ATF + 2 H₂O. Ajralgan 200 kJ ning 80 kJ i ATF da (2 × 40), 120 kJ i issiqlik. Hammasi «2 ta»: sut kislota, ATF, suv — 2 tadan.` },
+    { k: 'aerob', t: 'Aerob bosqich (mitoxondriya)', re: /aerob|mitoxondriya|3-bosqich|CO₂/i,
+      b: `2 mol sut kislota (1 mol glukoza) kislorodda yonib 6 CO₂ + 42 H₂O + 36 ATF beradi. 2600 kJ = 1440 (ATF) + 1160 (issiqlik). Suv 42 ta: 6 ta oksidlanishdan, 36 ta fosforlanishdan.` },
+    { k: 'toliq', t: 'To‘liq parchalanish: jami', re: /to‘liq|to‘la|jami|38 /i,
+      b: `To‘liq parchalanishda 2 + 36 = 38 ATF, 2 + 42 = 44 H₂O, 6 CO₂ hosil bo‘ladi; energiya 200 + 2600 = 2800 kJ = 1520 (ATF) + 1280 (issiqlik). Aralash masalalarda chala parchalangan glukozani x, to‘liq parchalanganini y deb belgilaymiz.` },
+    { k: 'foto', t: 'Fotosintez ko‘prigi (xloroplast)', re: /fotosintez|xloroplast|tilakoid|stroma|fotoliz|NADF|sintez/i,
+      b: `1 mol glukoza sintezi: 18 ATF (720 kJ), 24 NADF·H (24 H₂O fotolizi), 6 CO₂; 12 H₂O va 6 O₂ ajraladi. Xloroplastda hosil bo‘lgan ATF = 30 × mitoxondriyadagi ATF = 1080y (y — to‘liq parchalangan glukoza moli).` },
+    { k: 'nisb', t: 'Nisbat, «n marta» va foiz', re: /nisbat|marta|foiz|%/i,
+      b: `«k marta kamaydi» — oxirida x qoldi, dastlab kx edi, sarflangani (k − 1)x. «k marta ortdi» — dastlab y edi, qo‘shilgani (k − 1)y. Foiz = qism ÷ butun × 100%.` }
+  ];
+
+  const ATF_CARDS = {
+    '1.1': C(`Glukoza chala parchalanganda (sitoplazma) 1 mol glukozadan 2 mol sut kislota, 2 ATF va 2 H₂O hosil bo‘ladi; ajralgan 200 kJ ning 80 kJ i ATF da to‘planadi, 120 kJ i issiqlik bo‘ladi. 1 mol glukoza = 180 g.`,
+      [`Berilgan kattalikni 1 mol glukozadagi koeffitsiyentiga bo‘lib, glukoza molini toping (massa bo‘lsa 180 ga bo‘ling).`, `Glukoza molini so‘ralgan kattalikning koeffitsiyentiga ko‘paytiring (sut kislota 2, ATF 2, suv 2, energiya 200 / 80 / 120).`, `Birligini (mol, g, kJ) yozing va javobni tekshiring.`],
+      `3 mol glukoza → 3 × 2 = 6 mol sut kislota; 3 × 200 = 600 kJ.`),
+    '1.2': C(`Teskari masalalarda energiya, issiqlik yoki mahsulot berilgan, glukozani topish kerak. Hamma narsa glukoza moli orqali bog‘lanadi: avval molga qaytamiz, keyin so‘ralganga o‘tamiz.`,
+      [`Berilgan kattalikni uning 1 mol glukozadagi koeffitsiyentiga bo‘ling → glukoza moli.`, `Glukoza molini so‘ralgan kattalik koeffitsiyentiga ko‘paytiring.`, `Massa so‘ralsa, molni 180 ga ko‘paytiring (sut kislota 90 g/mol, suv 18 g/mol).`],
+      `600 kJ ÷ 200 = 3 mol glukoza → 3 × 180 = 540 g.`),
+    '1.3': C(`Murakkab shartlarda glukoza moli x deb olinadi, shartdagi yig‘indi, farq yoki foiz x orqali yoziladi. I bosqich energiyasi (a) glukozadan emas: u umumiy energiyadan II bosqich energiyasini ayirib topiladi.`,
+      [`Glukozani x deb oling; boshqa kattaliklarni x orqali yozing (sut kislota 2x, ATF 2x, suv 2x).`, `Shartdagi yig‘indi yoki farqdan tenglama tuzib, x ni toping.`, `I bosqich (a) bo‘lsa: a = umumiy energiya − 200x.`, `So‘ralgan kattalikni x dan hisoblang.`],
+      `x + 2x = 27 → x = 9 mol → 9 × 200 = 1800 kJ.`),
+    '2.1': C(`Aerob bosqichda (mitoxondriya) 2 mol sut kislota 6 CO₂ + 42 H₂O + 36 ATF beradi. 1 mol sut kislotadan: 18 ATF, 720 kJ ATF energiyasi, 580 kJ issiqlik, 1300 kJ umumiy energiya.`,
+      [`Sut kislota (yoki glukoza) molini aniqlang.`, `1 mol sut kislotadagi koeffitsiyentga ko‘paytiring (18 ATF; 720, 580, 1300 kJ).`, `Javobni birligi bilan yozing.`],
+      `4 mol sut kislota → 4 × 18 = 72 ATF.`),
+    '2.2': C(`Bu darajada boshlang‘ich kattalik CO₂, H₂O yoki issiqlik. Ular energiya bilan bir xil nisbatda o‘zgaradi: 6 mol CO₂ ↔ 42 mol H₂O ↔ 2600 kJ (1 mol glukoza). Farqlar ham 1 mol glukoza uchun o‘zgarmas: H₂O − CO₂ = 36, ATF − issiqlik = 280 kJ.`,
+      [`Berilgan kattalik asosiy qiymatdan necha marta katta ekanini toping (masalan 126 ÷ 42 = 3).`, `So‘ralgan kattalikning asosiy qiymatini shu songa ko‘paytiring.`, `Sut kislota yoki glukozani topish kerak bo‘lsa, aksincha bo‘ling.`],
+      `126 mol H₂O ÷ 42 = 3 marta → 2600 × 3 = 7800 kJ.`),
+    '2.3': C(`Teskari va ko‘prik masalalari: jami suv, sitoplazma ↔ mitoxondriya bog‘lanishi, ATF energiyasi va issiqlik farqi, sut kislotaning bir qismi (%) va «shuncha energiya uchun necha mol chala parchalanadi» savoli.`,
+      [`Avval bog‘lovchi miqdorni (glukoza yoki sut kislota moli) toping.`, `Foiz berilsa, avval qismini ajrating (n × p%).`, `«Xuddi shuncha energiya» bo‘lsa, birinchi jarayon energiyasini hisoblab, ikkinchi jarayonning 1 moldagi energiyasiga (80 yoki 200) bo‘ling.`],
+      `4 mol sut kislota → issiqlik 4 × 580 = 2320 kJ → 2320 ÷ 80 = 29 mol glukoza.`),
+    '2.4': C(`Uch bosqich birgalikda: I bosqich (a) kichik energiya beradi, II + III bosqichlar 1 mol glukozadan 2800 kJ (200 + 2600). Jami ATF ÷ 38 = glukoza moli (y).`,
+      [`Jami ATF ni 38 ga bo‘lib, y ni toping (yoki issiqlik/ATF energiyasidan: 1160 yoki 1440 ga bo‘ling).`, `II + III bosqichlar energiyasi = 2800y.`, `I bosqich (a) = jami energiya − 2800y yoki teskarisi.`, `Foiz so‘ralsa: a ÷ jami × 100%.`],
+      `190 ATF ÷ 38 = 5 mol → 5 × 2800 = 14000 kJ; I bosqich 40 kJ → jami 14040 kJ.`),
+    '3.1': C(`ADF va ATF o‘zaro bog‘liq: har bir ATF uchun 1 ADF va 1 H₃PO₄ sarflanadi. Sitoplazmada n = 2 × glukoza, mitoxondriyada n = 36 × glukoza = 18 × sut kislota = 6 × CO₂ ta ATF hosil bo‘ladi.`,
+      [`Hosil bo‘lgan ATF sonini (n) toping.`, `Dastlabki ADF = kx, ATF = x deb oling (nisbat k : 1).`, `Jarayondan keyingi nisbatdan tenglama tuzing: (kx − n) / (x + n) = yangi nisbat.`, `x ni toping va masala so‘ragan kattalikka o‘ting.`],
+      `ADF : ATF = 5 : 1, n = 10 → (5x − 10)/(x + 10) = 2 → x = 10.`),
+    '3.2': C(`Murakkab muvozanat: teskari savol («necha marta ortdi?»), butun hujayradagi jami ADF/ATF, sitoplazma va mitoxondriyani alohida hisoblash, xloroplast ATF ni qo‘shish.`,
+      [`To‘liq (y) va chala (x) parchalangan glukozani belgilang.`, `Sitoplazma ATF = 2(x + y); mitoxondriya ATF = 36y; xloroplast ATF = 1080y.`, `«k marta kamaydi / ortdi» shartlarini (k − 1) qoidasi bilan yozing.`, `Noma’lumni toping va so‘ralganini hisoblang.`],
+      `ADF 3 marta kamaydi: dastlab 3x, sarflangani 2x = 36 → x = 18, dastlab 54.`),
+    '3.3': C(`Fotosintez ko‘prigi: 1 mol glukoza sintezi uchun 18 ATF (720 kJ), 24 NADF·H (24 H₂O fotolizi), 6 CO₂; fotolizda 6 O₂ ajraladi. Xloroplast ATF = 30 × mitoxondriya ATF.`,
+      [`Sintezlangan (yoki parchalangan) glukoza molini toping.`, `Koeffitsiyentlarga ko‘paytiring: 18 ATF, 24 H₂O, 6 O₂, 720 kJ.`, `Xloroplast va mitoxondriya ATF nisbati 30 : 1 ekanini unutmang.`],
+      `4 mol glukoza sintezi → 4 × 18 = 72 mol ATF; 4 × 24 = 96 mol H₂O fotolizi.`),
+    '4.1': C(`Aralash masalada glukozaning bir qismi chala (x), bir qismi to‘liq (y) parchalanadi. Bitta shartdan y yoki x topiladi: CO₂ = 6y, H₂O = 2x + 44y, ATF = 2x + 38y, issiqlik = 120x + 1280y.`,
+      [`Shartdagi kattalikni x va y orqali yozing.`, `«Hammasi chala bo‘lsa» usuli: jami glukozani 2 (yoki 120) ga ko‘paytirib, ortiqchani toping.`, `Ortiqchani to‘liq glukozaning qo‘shimcha hissasiga bo‘ling (suv 42, ATF 36, issiqlik 1160).`, `x = jami − y; so‘ralgan kattalikni hisoblang.`],
+      `10 mol, ATF = 164: hammasi chala 20; ortiqcha 144 → y = 144 ÷ 36 = 4; x = 6.`),
+    '4.2': C(`Ikki shart va foiz: ikkita tenglamadan x va y topiladi (yoki «ortiqcha» usuli bilan). Glikogenga ketgan qism avval ayiriladi; foiz = y ÷ (x + y) × 100%.`,
+      [`Har bir shartni x va y orqali yozing.`, `Ikkinchi tenglamani mos songa ko‘paytirib, birinchisidan ayiring — bitta noma’lum qoladi.`, `x va y ni toping, foiz yoki energiyani hisoblang.`],
+      `120x + 1280y = 4080, 2x + 38y = 118 → y = 3, x = 2 → to‘liq 60%.`),
+    '4.3': C(`Farq, yig‘indi va «marta» shartlari: A = k × B ko‘rinishidagi shart tenglamaga aylantiriladi. Mitoxondriya va sitoplazma ATF si, uch bosqich energiyasi va xloroplast ATF (1080y) bog‘lanadi.`,
+      [`x va y ni belgilang va shartlarni tenglamaga aylantiring.`, `Farq shartida kattalarni yozib ayiring (masalan 36y − (4y + 8) = 88).`, `y ni toping, keyin x ni toping.`, `So‘ralgan energiya, ATF yoki glukoza miqdorini hisoblang.`],
+      `x = y + 4 → 36y − (4y + 8) = 88 → y = 3, x = 7 → issiqlik 120 × 10 = 1200 kJ.`),
+    '4.4': C(`Eng murakkab masalalar: bir necha to‘qima (nerv, muskul), xloroplast ATF ning bir qismi sintezga sarflanishi va sintezlangan : parchalangan glukoza nisbati.`,
+      [`Har bir to‘qima uchun alohida belgi kiriting va umumiy massa/mol bilan tenglang.`, `Xloroplast ATF = 1080y; sintezga ketgan qismi = qism × 1080y.`, `Sintezlangan glukoza = sarflangan ATF ÷ 18.`, `Nisbat yoki farq shartidan y ni toping va so‘ralganini hisoblang.`],
+      `Sintezga 50%: 540y ATF → glukoza 30y. 6 : 1 bo‘lsa, parchalangan 5y → chala : to‘liq = 4 : 1.`),
+    '2.5': C(`3-bosqich (mitoxondriya) va «n marta» sharti: 2 mol sut kislota → 36 ATF (36 ADF sarflanadi). ADF k marta kamaysa: sarflangan = dastlabki × (k − 1)/k; ATF t marta ortsa: hosil bo‘lgan = dastlabki × (t − 1).`,
+      [`Sut kislota (yoki berilgan kattalik) bo‘yicha hosil bo‘lgan ATF ni toping (18 × sut kislota mol).`, `Sarflangan ADF = hosil bo‘lgan ATF ekanini yozing.`, `«k marta kamaydi» → a = sarflangan × k ÷ (k − 1); «t marta ortdi» → b = hosil bo‘lgan ÷ (t − 1).`, `Xloroplast ATF = 30 × mitoxondriya ATF ko‘prigini kerak joyda qo‘llang.`],
+      `4 mol sut kislota → 72 ATF. ADF 3 marta kamaysa a = 72 × 3 ÷ 2 = 108; ATF 4 marta ortsa b = 72 ÷ 3 = 24.`),
+    '4.5': C(`Jami glukoza n mol berilgan, bitta shart y yoki x ni beradi. Mitoxondriya issiqligi 1160y; aerob ATF 36y; oksidlanish H₂O 6y; fosforlanish H₂O 36y; aerob H₂O 42y; glikoliz issiqligi 120(x + y); sitoplazma ATF energiyasi 80(x + y); xloroplast ATF 1080y.`,
+      [`Shartdagi kattalikni y (yoki x + y) orqali yozing.`, `y ni toping, keyin x = n − y.`, `So‘ralgan kattalikka o‘ting: chala ATF energiyasi 80x, chala issiqligi 120x, chala sintezi 18x.`],
+      `n = 5, mitoxondriya issiqligi 3480 → y = 3480 ÷ 1160 = 3, x = 2.`),
+    '4.6': C(`Ikki shartli masalalar: har bir shartni x va y orqali yozing, sistemani yeching. «Farq» va «marta» shartlari: A = k·B ko‘rinishida tenglamaga aylantiriladi. Ayirma H₂O − ATF = 6y har doim.`,
+      [`Berilgan ikki kattalikni x, y orqali yozing.`, `Tenglamalarni ayiring yoki qo‘shing — bitta noma’lum qoladi.`, `x va y ni toping.`, `So‘ralgan kattalikni formula bilan hisoblang.`],
+      `ATF = 118, H₂O = 136 → 6y = 18 → y = 3, x = 2; xloroplast ATF = 1080 × 3 = 3240.`),
+    '4.7': C(`Murakkab kitob masalalari: kasr qismlar (1/4, 2/3), nisbatlar (1:3, «5 marta ortdi, 7 marta kamaydi»), ko‘p to‘qima (nerv, muskul, jigar, qon). Har bir qismni X ning ulushi sifatida yozib tenglama tuziladi.`,
+      [`To‘qimalarning ulushlarini X (yoki y) orqali yozing.`, `Har to‘qima uchun x va y ni ulushdan toping.`, `Energiya yoki ATF farqidan X ni toping.`, `Qolgan (qondagi) qismni 100% dan ayirib toping.`],
+      `Nerv 10%: x = y = 0,05X; issiqlik = 70X. Muskul 50%: x = 0,2X, y = 0,3X; ATF energiyasi 472X.`),
+    '5.1': C(`Olimpiada: ikki shart + tenglamalar sistemasi. Eslang: H₂O − ATF = 6y; (CO₂ + H₂O) − ATF = 12y; ATF − glukoza = x + 37y.`,
+      [`Har bir shartni x va y orqali yozing.`, `Sistemadan y va x ni toping.`, `Savolga mos formulani qo‘llang.`],
+      `Jami 10 mol, farq 48 → 12y = 48 → y = 4, x = 6.`),
+    '5.2': C(`Suv, issiqlik va ATF farqlari: fosforlanish suvi 36y (+ sitoplazma 2(x + y)); oksidlanish suvi 6y; mitoxondriya issiqligi 1160y; sitoplazma ATF energiyasi 80(x + y). ADF «k marta» kamaysa: a = hosil bo‘lgan ATF × k ÷ (k − 1).`,
+      [`Shartlarni x va y orqali yozing.`, `Ikki tenglamani yeching.`, `Kerak bo‘lsa ADF/ATF ni (k − 1) qoidasi bilan toping.`],
+      `2x + 32y = 106 va 1080y − 80x = 2840 → y = 3, x = 5.`),
+    '5.3': C(`Xloroplast bilan bog‘lanish: xloroplast ATF = 1080y; sintezga ketgan ATF = ulush × 1080y; sintezlangan glukoza = ATF ÷ 18 = 60 · ulush · y. O₂ siz ATF = sitoplazma 2(x + y) + xloroplast 1080y. NADF·H = 24 × glukoza.`,
+      [`y ni xloroplast ATF yoki O₂ siz ATF dan toping.`, `Sintezlangan glukozani ulush bo‘yicha hisoblang.`, `So‘ralgan foiz, mol yoki energiyani toping.`],
+      `Xloroplast ATF 3240 → y = 3; 40% sintezga: 1296 ATF → 72 mol glukoza.`),
+    '5.4': C(`ADF/ATF dinamikasi: sarflangan ADF = hosil bo‘lgan ATF. «k marta kamaydi»: qolgan = sarflangan ÷ (k − 1). «t marta ortdi»: dastlabki = hosil bo‘lgan ÷ (t − 1). Mitoxondriyada 2 mol sut kislota ↔ 36 ATF.`,
+      [`Hosil bo‘lgan ATF ni x va y orqali yozing.`, `Dastlabki va oxirgi holatlar uchun tenglama tuzing.`, `Noma’lumni toping va so‘ralganini hisoblang.`],
+      `ADF 4 marta kamaydi, sarflangan 144 → dastlabki 192, qolgan 48.`),
+    '5.5': C(`Eng murakkab: bir nechta bosqich va shartlar. Avval y ni eng sodda shartdan toping, so‘ng x, sintez va ortib qolgan ATF ni hisoblang. Hujayralar (A, B, C) bo‘lsa, har biriga alohida glukoza miqdori kiriting.`,
+      [`Berilgan shartlardan noma’lumlar (x, y, S) ro‘yxatini tuzing.`, `Eng oddiy shartdan boshlab ketma-ket toping.`, `Natijani boshqa shart bilan tekshiring.`],
+      `Xloroplast ATF = 1080y; sintezga 18S; ortib qolgan = 1080y − 18S.`)
   };
 
   const GENERIC_CARD = C(`Masalaning mazmunini avval tushunib oling: nima berilgan, nima topish kerak, qaysi formula bog‘laydi.`,
@@ -357,6 +466,7 @@
   // ==========================================================================
   const NUM_RE = /\d+(?:[.,]\d+)?/g;
   const CONST_NUMS = new Set(['0', '1', '2', '3', '4', '6', '8', '10', '16', '20', '50', '64', '100', '0.34', '3.4', '345', '110', '120', '138']);
+  const CONST_ATF = new Set(['1', '2', '6', '18', '24', '30', '36', '38', '40', '42', '44', '80', '90', '100', '120', '180', '200', '280', '720', '1080', '1160', '1280', '1440', '1520', '2600', '2800']);
   const normNum = (s) => String(s).replace(',', '.');
 
   function sentences(text) {
@@ -376,11 +486,12 @@
     return { given: [], ask: one };
   }
 
-  function colorNumbers(text, problemText) {
+  function colorNumbers(text, problemText, constSet) {
     const given = new Set((String(problemText || '').match(NUM_RE) || []).map(normNum));
+    const consts = constSet || CONST_NUMS;
     return esc(text).replace(NUM_RE, (m) => {
       const n = normNum(m);
-      const cls = given.has(n) ? 'g' : (CONST_NUMS.has(n) ? 'k' : 'c');
+      const cls = given.has(n) ? 'g' : (consts.has(n) ? 'k' : 'c');
       return '<span class="mx-n ' + cls + '">' + m + '</span>';
     });
   }
@@ -599,13 +710,16 @@
     }
   };
 
+  const EXTRA = {};   // V9.7: yangi yo'nalishlar kartalari (masala_explain_ext.js orqali ro'yxatga olinadi)
+  function registerCards(dom, cards, terms) { EXTRA[dom] = { cards: cards || {}, terms: terms || [] }; }
+
   function panelHtml(ctx) {
     const dom = ctx.domain || 'dnk';
     const q = ctx.q || {};
     const stageId = ctx.stageId || (ctx.stage && ctx.stage.id) || '';
-    const cards = dom === 'gen' ? GEN_CARDS : DNK_CARDS;
+    const cards = EXTRA[dom] ? EXTRA[dom].cards : (dom === 'gen' ? GEN_CARDS : (dom === 'atf' ? ATF_CARDS : DNK_CARDS));
     const parts = stageId.split('.');
-    const key = dom === 'gen' ? parts[0] + '.' + parts[1] : stageId;
+    const key = (dom !== 'dnk') ? parts[0] + '.' + parts[1] : stageId;
     const card = cards[key] || GENERIC_CARD;
     const task = ctx.task || q._task || null;
     const problemText = q.problemText || (task && task.question && task.question.problemText) || '';
@@ -641,14 +755,16 @@
       const nums = (problemText.match(NUM_RE) || []).map((x) => parseFloat(normNum(x)));
       const auto = dom === 'dnk' && AUTO[stageId] ? AUTO[stageId](nums, problemText) : null;
       if (auto) html += sec('🧮', 'To‘liq hisob — shu masala sonlari bilan', li(auto));
-      const lines = sentences(sol);
-      html += sec('🧪', 'Shu masalaning yechimi — qadamma-qadam', LEGEND + li(lines.map((l) => { const nt = dom === 'dnk' ? stepNote(l) : ''; return colorNumbers(l, problemText) + (nt ? '<div class="mx-note">↳ ' + esc(nt) + '</div>' : ''); })));
+      const cset = (dom === 'atf' || EXTRA[dom]) ? CONST_ATF : null;
+      const fmtM = (l) => { const nt = dom === 'dnk' ? stepNote(l) : ''; return colorNumbers(l, problemText, cset) + (nt ? '<div class="mx-note">↳ ' + esc(nt) + '</div>' : ''); };
+      const stepsH = root.MASALA_STEPS ? root.MASALA_STEPS.html(sol, { lang: 'uz', fmt: fmtM }) : li(sentences(sol).map((l) => colorNumbers(l, problemText, cset)));
+      html += sec('🧪', 'Shu masalaning yechimi — qadamma-qadam', LEGEND + stepsH);
       if (q.hint1 && /[=+·×]/.test(q.hint1)) html += `<div class="mx-note">Asosiy formula: <b>${esc(q.hint1)}</b></div>`;
     }
 
     // 4) Formulalar qayerdan
     const hay = [problemText, sol, q.hint1 || '', q.hint2 || '', ctx.formula || '', card.w, (card.s || []).join(' ')].join(' ');
-    const terms = pickTerms(dom === 'gen' ? TERMS_GEN : TERMS_DNK, hay, dom === 'gen' ? 5 : 6);
+    const terms = pickTerms(EXTRA[dom] ? EXTRA[dom].terms : (dom === 'gen' ? TERMS_GEN : (dom === 'atf' ? TERMS_ATF : TERMS_DNK)), hay, dom === 'dnk' ? 6 : 5);
     if (terms.length) {
       html += sec('🔍', 'Formulalar va tushunchalar qayerdan kelib chiqadi?', terms.map((t) => `<div class="mx-term"><div class="mx-term-t">${esc(t.t)}</div><div>${t.b}</div></div>`).join(''));
     }
@@ -673,5 +789,5 @@
     });
   }
 
-  root.MASALA_EXPLAIN = { mount, panelHtml, DNK_CARDS, GEN_CARDS, TERMS_DNK, TERMS_GEN, splitProblem, colorNumbers, sentences };
+  root.MASALA_EXPLAIN = { registerCards, C, mount, panelHtml, DNK_CARDS, GEN_CARDS, ATF_CARDS, TERMS_DNK, TERMS_GEN, TERMS_ATF, splitProblem, colorNumbers, sentences };
 })(typeof window !== 'undefined' ? window : globalThis);

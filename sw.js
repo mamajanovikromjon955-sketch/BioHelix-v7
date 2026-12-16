@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'biohelix-v9.3.0-cache';
+const CACHE_NAME = 'biohelix-v9.9.0-cache';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -12,15 +12,27 @@ const ASSETS_TO_CACHE = [
     './dna_calc.js',
     './masala_templates_dnk.js',
     './masala_templates_dnk_ext.js',
+    './masala_steps.js',
     './masala_engine.js',
     './masala_templates_genetika.js',
+    './masala_templates_genetika2.js',
     './masala_templates_bio.js',
+    './masala_templates_atf.js',
+    './masala_templates_atf2.js',
+    './masala_kit.js',
+    './masala_templates_mitoz.js',
+    './masala_templates_fotosintez.js',
+    './masala_templates_oziq.js',
+    './masala_templates_ekologiya.js',
     './masala_explain.js',
+    './masala_explain_ext.js',
     './masala_genetika_ui.js',
+    './masala_report.js',
     './genetics.js',
     './bio_calcs.js',
     './labs_and_ref.js',
     './app.js',
+    './nav_back.js',
     './games_part1.js',
     './games_part2.js',
     './chess_worker.js',

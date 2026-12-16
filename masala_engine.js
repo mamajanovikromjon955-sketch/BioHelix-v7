@@ -55,6 +55,8 @@
   }
 
   // ==================== 2. ANDROID WEBVIEW VA BRAUZER UCHUN NUSXALASH ====================
+  function stepsHtml(x, lang, skipAnswer) { return window.MASALA_STEPS ? window.MASALA_STEPS.html(x, { lang, skipAnswer }) : escapeHtml(Array.isArray(x) ? x.join('\n') : x); }
+
   function copyTextUniversal(text, onDone) {
     const cleanText = String(text || '');
     function fallbackExecCopy() {
@@ -203,41 +205,35 @@
         const stagesHtml = lvl.stages.map((st, idx) => {
           const done = Boolean(progress.completedStages[st.id]);
           const unlocked = isStageUnlocked(lvl, idx);
-          const statusIcon = done ? '✅' : (unlocked ? '▶' : '🔒');
+          const cls = done ? 'mg-st-done' : (unlocked ? 'mg-st-open' : 'mg-st-lock');
+          const rawTitle = String(st.title[lang] || st.title.uz).replace(/^\s*\d+\.\d+\s*-?\s*(bosqich|этап|stage)\s*\.?\s*/i, '');
           return `
             <button type="button"
-              class="masala-stage-btn ${done ? 'done' : ''} ${unlocked ? 'unlocked' : 'locked'}"
+              class="mg-stage-btn ${cls}"
               data-stage-id="${st.id}"
               ${unlocked ? '' : 'data-locked="1"'}>
-              <div class="msb-top">
-                <span class="msb-badge">${st.id}</span>
-                <span class="msb-status">${statusIcon}</span>
-              </div>
-              <div class="msb-title">${escapeHtml(st.title[lang] || st.title.uz)}</div>
-              <div class="msb-formula">${escapeHtml(st.formula)}</div>
+              <span class="mg-st-label">${tr(lang, (idx + 1) + '-bosqich', (idx + 1) + '-й этап', 'Stage ' + (idx + 1))}<small class="mg-st-sub">${escapeHtml(rawTitle)}</small></span>
+              <span class="mg-st-ic">${done ? '✅' : (unlocked ? '▶' : '🔒')}</span>
             </button>
           `;
         }).join('');
 
         return `
-          <div class="masala-level-card ${lvlCompleted ? 'lvl-done' : ''}">
-            <button type="button" class="masala-level-header" data-toggle-lvl="${lvl.level}">
-              <div class="mlh-left">
-                <span class="mlh-num">${lvl.level}</span>
-                <div>
-                  <div class="mlh-title">${escapeHtml(lvl.title[lang] || lvl.title.uz)}</div>
-                  <div class="mlh-sub">${escapeHtml(lvl.summary[lang] || lvl.summary.uz)}</div>
-                </div>
-              </div>
-              <div class="mlh-right">
-                <span class="mlh-pill">${lvlDoneCount}/${lvl.stages.length} ${lvlCompleted ? '🏆' : ''}</span>
-                <span class="mlh-arrow">${isOpen ? '▲' : '▼'}</span>
-              </div>
+          <div class="masala-level-card ${lvlCompleted ? 'lvl-done' : ''}" style="margin:8px 0">
+            <button type="button" class="mg-lvl-btn mg-lvl-c${((lvl.level - 1) % 4) + 1} ${lvlCompleted ? 'is-done' : ''}" data-toggle-lvl="${lvl.level}">
+              <span class="mg-lvl-left">
+                <span class="mg-lvl-badge">${lvl.level}</span>
+                <span class="mg-lvl-title">${tr(lang, lvl.level + '-daraja', lvl.level + '-й уровень', 'Level ' + lvl.level)}<small class="mg-lvl-sub">${escapeHtml(String(lvl.title[lang] || lvl.title.uz).replace(/^\s*\d+\s*-\s*(daraja|й уровень|level)\s*\.?\s*/i, ''))}</small></span>
+              </span>
+              <span class="mg-lvl-right">
+                <span class="mg-lvl-pill">${lvlDoneCount}/${lvl.stages.length}${lvlCompleted ? ' 🏆' : ''}</span>
+                <span class="mg-lvl-arrow">${isOpen ? '▲' : '▼'}</span>
+              </span>
             </button>
 
             ${isOpen ? `
               <div class="masala-level-body">
-                <div class="masala-stage-grid">${stagesHtml}</div>
+                <div class="mg-stage-grid mg-stage-grid-sub">${stagesHtml}</div>
                 <div class="masala-lvl-footer">
                   <button type="button" class="masala-consolidate-btn" data-consolidate-lvl="${lvl.level}">
                     🎯 ${tr(lang,
@@ -427,7 +423,7 @@
 
                 <div class="msc-steps">
                   <div class="msc-label">🧩 ${tr(lang, 'Bosqichma-bosqich yechim algoritmi:', 'Пошаговый алгоритм решения:', 'Step-by-Step Solution:')}</div>
-                  ${sample.steps.map((s) => `<div class="msc-step-item">${escapeHtml(s)}</div>`).join('')}
+                  ${stepsHtml(sample.steps, lang, true)}
                   <div class="msc-answer-pill">✅ ${tr(lang, 'To‘g‘ri javob:', 'Правильный ответ:', 'Correct Answer:')} <strong>${escapeHtml(sample.answer)}</strong></div>
                   <div class="mx-slot" id="mxSlot"></div>
                 </div>
@@ -574,7 +570,7 @@
                         : tr(lang, '✅ Barakalla! Seriya: ' + streak + '/3', '✅ Отлично! Серия: ' + streak + '/3', '✅ Great job! Streak: ' + streak + '/3'))
                       : tr(lang, '❌ Xato javob! Seriya 0/3 ga tushirildi. Yechimni o‘rganing:', '❌ Неверно! Серия сброшена на 0/3. Изучите решение:', '❌ Incorrect! Streak reset to 0/3. Review the solution:')}
                   </div>
-                  <div class="fb-solution">${escapeHtml(currentQ.fullSolution)}</div>
+                  <div class="fb-solution">${stepsHtml(currentQ.fullSolution, lang)}</div>
                   <div class="mx-slot" id="mxSlot"></div>
                   <button type="button" id="btnNextProblem" class="masala-primary-btn" style="margin-top:8px;">
                     ${streak >= 3
@@ -742,7 +738,7 @@
                       ? tr(lang, '✅ To‘g‘ri javob!', '✅ Правильный ответ!', '✅ Correct!')
                       : tr(lang, `❌ Xato! (${q.stageId}-bosqich mavzusi)`, `❌ Неверно! (Тема этапа ${q.stageId})`, `❌ Incorrect! (Topic: Stage ${q.stageId})`)}
                   </div>
-                  <div class="fb-solution">${escapeHtml(q.fullSolution)}</div>
+                  <div class="fb-solution">${stepsHtml(q.fullSolution, lang)}</div>
                   <div class="mx-slot" id="mxSlot"></div>
                   <button type="button" id="btnExamNext" class="masala-primary-btn" style="margin-top:8px;">
                     ${qIndex + 1 < cfg.questions.length
