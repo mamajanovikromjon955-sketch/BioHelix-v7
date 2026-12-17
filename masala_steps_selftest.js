@@ -1,7 +1,7 @@
 // node masala_steps_selftest.js — barcha banklardagi yechimlar «qadamma-qadam» ko‘rinishiga xatosiz o‘tishini tekshiradi
 global.window = global; global.localStorage = { getItem() { return null; }, setItem() {} };
 const d = __dirname + '/';
-['masala_steps.js','masala_templates_dnk.js','masala_templates_dnk_ext.js','masala_engine.js','masala_templates_genetika.js','masala_templates_genetika2.js','masala_templates_atf.js','masala_templates_atf2.js','masala_kit.js','masala_templates_mitoz.js','masala_templates_fotosintez.js','masala_templates_oziq.js','masala_templates_ekologiya.js'].forEach(f => require(d + f));
+['masala_steps.js','masala_templates_dnk.js','masala_templates_dnk_ext.js','masala_templates_dnk_ms.js','masala_engine.js','masala_templates_genetika.js','masala_templates_genetika2.js','masala_templates_genetika3.js','masala_templates_atf.js','masala_templates_atf2.js','masala_kit.js','masala_templates_mitoz.js','masala_templates_fotosintez.js','masala_templates_oziq.js','masala_templates_ekologiya.js'].forEach(f => require(d + f));
 const S = MASALA_STEPS; let n = 0, bad = 0, both = 0, mathOnly = 0, textOnly = 0, steps = 0; const examples = [];
 const banks = { DNK: MASALA_DNK_BANK.levels.flatMap(l => l.stages), GEN: MASALA_GENETIKA_BANK.allStages, ATF: MASALA_ATF_BANK.allStages, MIT: MASALA_MITOZ_BANK.allStages, FOTO: MASALA_FOTO_BANK.allStages, OZ: MASALA_OZIQ_BANK.allStages, EKO: MASALA_EKO_BANK.allStages };
 const check = (src, label) => { if (src == null || src === '') return; n++; const h = S.html(src, { lang: 'uz' }); const p = S.parse(src);

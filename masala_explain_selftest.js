@@ -1,7 +1,7 @@
 // node masala_explain_selftest.js — «Yechimni batafsil tushuntir» modulini barcha bosqichlarda tekshiradi.
 global.window = global; global.localStorage = { getItem() { return null; }, setItem() {} };
 const path = require('path'); const d = __dirname;
-['masala_steps.js', 'masala_templates_dnk.js', 'masala_templates_dnk_ext.js', 'masala_engine.js', 'masala_templates_genetika.js', 'masala_templates_genetika2.js', 'masala_templates_atf.js', 'masala_kit.js', 'masala_templates_mitoz.js', 'masala_templates_fotosintez.js', 'masala_templates_oziq.js', 'masala_templates_ekologiya.js', 'masala_templates_atf2.js', 'masala_explain.js', 'masala_explain_ext.js'].forEach((f) => require(path.join(d, f)));
+['masala_steps.js', 'masala_templates_dnk.js', 'masala_templates_dnk_ext.js', 'masala_templates_dnk_ms.js', 'masala_engine.js', 'masala_templates_genetika.js', 'masala_templates_genetika2.js', 'masala_templates_genetika3.js', 'masala_templates_atf.js', 'masala_kit.js', 'masala_templates_mitoz.js', 'masala_templates_fotosintez.js', 'masala_templates_oziq.js', 'masala_templates_ekologiya.js', 'masala_templates_atf2.js', 'masala_explain.js', 'masala_explain_ext.js', 'masala_explain_ext2.js'].forEach((f) => require(path.join(d, f)));
 const ME = window.MASALA_EXPLAIN, D = window.MASALA_DNK_BANK, B = window.MASALA_GENETIKA_BANK, A = window.MASALA_ATF_BANK;
 let n = 0, bad = 0;
 function check(html, label) {

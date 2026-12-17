@@ -2866,3 +2866,25 @@ img, canvas, svg, video { max-width: 100%; }
 .mg-png-actions { flex-wrap: wrap; }
 .msc-problem { font-size: clamp(14.5px, 4vw, 17px); line-height: 1.5; }
 .msc-title { font-size: clamp(15px, 4.2vw, 18px); }
+
+/* ===== v10.0 — Milliy sertifikat yozma ish ===== */
+.mg-track-yozma { background: linear-gradient(135deg, #B45309 0%, #78350F 100%); grid-column: 1 / -1; flex-direction: row; gap: 12px; }
+.my-info { margin: 8px 0 12px 18px; font-size: clamp(14px, 3.8vw, 16px); line-height: 1.45; }
+.my-best, .my-note { font-size: clamp(14px, 3.8vw, 16px); margin: 6px 0; }
+.my-timer { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; font-size: clamp(15px, 4vw, 18px); }
+.my-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+.my-tab { flex: 1; padding: 10px 0; border-radius: 10px; border: 2px solid #CBD5E1; background: #fff; font-weight: 800; font-size: clamp(15px, 4vw, 18px); }
+.my-tab.on { background: #B45309; border-color: #B45309; color: #fff; }
+.my-title { margin: 4px 0; font-size: clamp(16px, 4.4vw, 20px); }
+.my-sub { margin: 0 0 8px; opacity: .8; font-size: clamp(13px, 3.6vw, 15px); }
+.my-band { border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px; margin: 8px 0; font-size: clamp(14px, 3.9vw, 17px); line-height: 1.45; }
+.my-band.my-ok { border-color: #22C55E; background: rgba(34,197,94,.08); }
+.my-band.my-bad { border-color: #F87171; background: rgba(248,113,113,.08); }
+.my-bh { font-weight: 800; margin-bottom: 4px; } .my-bh span { font-weight: 500; opacity: .7; }
+.my-in { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 2px solid #CBD5E1; font-size: 16px; }
+.my-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.my-rate { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.my-rb { padding: 8px 12px; border-radius: 10px; border: 2px solid #CBD5E1; background: #fff; font-weight: 700; }
+.my-rb.on { background: #B45309; border-color: #B45309; color: #fff; }
+.my-sol { white-space: pre-wrap; font-size: .95em; }
+.my-hist { padding: 4px 0; font-size: clamp(13px, 3.6vw, 15px); }

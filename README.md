@@ -1,4 +1,4 @@
-# BioHelix 3D (v9.9.0)
+# BioHelix 3D (v10.2.0)
 
 BioHelix v9.0 — 8 ta biologiya boʻlimi, 9 ta interaktiv 3D oʻyin, **BioChess 3D** multik organlar shaxmati, genetika kalkulyatori va 3 tillik (UZ / EN / RU) oflayn taʼlim ilovasi.
 
@@ -9,6 +9,15 @@ BioHelix v9.0 — 8 ta biologiya boʻlimi, 9 ta interaktiv 3D oʻyin, **BioChess
 
 ## Talablar (Google Play, API 36)
 Loyiha Capacitor 8 (Android target SDK 36) da yigʻiladi. GitHub Actions: Node 22, Java 21, Gradle 8.14.3.
+
+
+## v10.2.0 — «Anatomiya 3D» bo‘limi (9 ta interaktiv model)
+- **Yangi bo‘lim** (menyuda «🫀 Anatomiya 3D» va bosh ekranda tezkor kartalar): Yurak kesimi, O‘pka (nafas animatsiyasi, alveolalar), Buyrak (nefron, siydik hosil bo‘lishi), Ko‘z (yorug‘lik yo‘li), Bosh miya kesimi, Odam skeleti, Hazm qilish tizimi, Bakteriya (basilla), T4 bakteriofag.
+- Modellar `anatomy/*.html` da: har biri mustaqil, oflayn, WebGL. Bo‘limdan to‘liq ekranli oynada (iframe) ochiladi; ilova tili `?lang=` orqali uzatiladi.
+- **Orqaga**: «←» tugmasi yoki telefon tugmasi avval model ichidagi izoh kartasini, keyin modelni yopadi. Yopilganda iframe bo‘shatiladi (WebGL xotirasi qaytadi).
+- **Shrift**: Inter ilova ichida (`fonts/Inter-*.woff`, lotin + kirill). Endi telefon mavzusidagi shrift (masalan, qo‘lyozma uslubi) modellarga ta’sir qilmaydi, internet kerak emas.
+- Yangi fayllar: `anatomy_hub.js`, `anatomy/`, `fonts/`. `package.json` → `build:web` endi `anatomy/` va `fonts/` papkalarini ham `www/` ga ko‘chiradi; `sw.js` keshiga qo‘shildi.
+- Model qo‘shish: faylni `anatomy/` ga qo‘ying, `anatomy_hub.js` dagi `MODELS` ro‘yxatiga yozing va `sw.js` ga qo‘shing.
 
 
 ## v9.0 — "Genetika" moduli
@@ -87,3 +96,19 @@ Barcha masalalar shu loyiha uchun yangidan tuzilgan; har bir masala matnida kera
 - Tekshiruv: `node masala_atf_selftest.js <pdf-matni.txt>` — 87 ta namunani PDF javoblari bilan solishtiradi va ~42 000 tasodifiy masalani tekshiradi; `node masala_explain_selftest.js`.
 - PDF dagi ikki ichki nomuvofiqlik tuzatildi: **C-9** (shartda «1/3», yechimida va javobida 1/4 — 1/4 olindi) va **D-5** (shartdagi «32 mol» farq 1/4 holatda butun y bermaydi — farq 52 mol qilindi; javob 43200 o‘zgarmadi).
 - `package.json` dagi `build:web` ro‘yxatiga avval tushib qolgan `masala_explain.js` ham qo‘shildi (aks holda APK da «Yechimni batafsil tushuntir» tugmasi chiqmasdi).
+
+## v10.0.0 — Milliy sertifikat: yozma ish rejimi
+- `masala_yozma.js`: Masalalar → «📝 Milliy sertifikat: yozma ish». 3 topshiriq (41: 30, 42: 35, 43: 10 ball = 75), 80 daqiqa taymer.
+- Bandlar mavjud banklardan (DNK, ATF, Fotosintez, Genetika, Mitoz) tasodifiy, qiyinlik bo'yicha tanlanadi. Masalalar rasmiy emas.
+- Hisob (A) avtomatik tekshiriladi (son: 0,5% tolerantlik; son bo'lmasa variantlardan tanlanadi). Usul (M) — o'quvchi o'zi baholaydi. Ball taqsimoti taxminiy: 60% usul, 40% hisob.
+- Natijalar `biohelix_yozma_v1` kalitida saqlanadi (oxirgi 30 urinish).
+- Test: `node masala_yozma_selftest.js`.
+
+## v10.1.0 — «Aralash» to'plami asosida yangi tiplar
+- **Genetika 8-bob «Krossingover: milliy sertifikat darajasi»** (`masala_templates_genetika3.js`, 28 bosqich): ikki birikkan gen (tahliliy, F₂, cis × trans, faqat urg'ochida krossingover, 50 M dan katta masofa), genetik xarita, uch nuqtali jadval (tartib, masofa, qo'sh krossingover, koinsidensiya/interferensiya, faza), trigeterozigota sonlari, trigeterozigota × trigeterozigota, ikki birikish guruhi, X-xromosomadagi ikki gen, tirnoq displaziyasi + qon guruhi, birikish + letal + modifikator, uch gen + X.
+- **Genetika 9-bob «Poliploidiya va yozma ish 41 uslubi»** (9 bosqich): tetra-, tri-, penta-, geksaploid gametalari, kumulyativ ta'sir; komplementarlik + ko'p allellik (nisbatdan ota-onani topish), toj shakli + letal gen, Bombey + chala dominantlik.
+- **DNK** (`masala_templates_dnk_ms.js`): 3.10, 6.4, 7.5, 9.8–9.12 — oqsil tuzilmasidan i-RNK/DNK, zanjirlararo nisbatlar, ekzon/intron jadvali, H − F = G + 2, teng H li fragmentlar, molyar massa va G–C ulushi, X:Y:Z nisbati, (H + F) yig'indisi.
+- **Ekologiya 4-bob** (7 bosqich): konsument tartiblari, yeyilmagan produsent, geterotroflar, ozuqa moddasi energiyasi, bolalarni boqish, quyon–tulki, tyulen.
+- **Yozma ish** 41–43 tuzilmasi 2026-yil kuzgi imtihon namunalariga moslandi (41 — gen ta'siri, 42 — birikish, 43 — DNK/oqsil).
+- Tushuntirish kartalari: `masala_explain_ext2.js`.
+- Testlar: `node masala_genetika3_selftest.js`, `node masala_dnk_ms_selftest.js` (manbadagi yechilgan javoblar bilan solishtirish ham bor).

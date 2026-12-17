@@ -114,6 +114,10 @@
             <span class="mg-track-ic">${EXT[k].icon}</span>
             <span class="mg-track-txt">${L(lang, EXT[k].name.uz, EXT[k].name.ru, EXT[k].name.en)}</span>
           </button>`).join('')}
+          <button type="button" class="mg-track-btn mg-track-yozma" id="mgGoYozma">
+            <span class="mg-track-ic">📝</span>
+            <span class="mg-track-txt">${L(lang, 'Milliy sertifikat: yozma ish', 'Нац. сертификат: письменная часть', 'National certificate: written part')}</span>
+          </button>
           <button type="button" class="mg-track-btn mg-track-report" id="mgGoReport">
             <span class="mg-track-ic">📑</span>
             <span class="mg-track-txt">${L(lang, 'Hisobotlar (JPG)', 'Отчёты (JPG)', 'Reports (JPG)')}</span>
@@ -122,6 +126,7 @@
       </div>`;
     document.getElementById('mgGoDnk').addEventListener('click', () => openTrack(container, lang, 'dnk'));
     document.getElementById('mgGoGen').addEventListener('click', () => openTrack(container, lang, 'gen'));
+    const goYz = document.getElementById('mgGoYozma'); if (goYz) goYz.addEventListener('click', () => { if (W.MasalaYozma) W.MasalaYozma.open(container, lang, () => showChooser(container, lang)); });
     const goRep = document.getElementById('mgGoReport'); if (goRep) goRep.addEventListener('click', () => { if (W.MasalaReport) W.MasalaReport.open(container, lang, () => showChooser(container, lang)); });
     Object.keys(EXT).forEach((k) => { const b = document.getElementById('mgGo_' + k); if (b) b.addEventListener('click', () => openTrack(container, lang, k)); });
   }

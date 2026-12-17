@@ -21,6 +21,13 @@ function expect(m) {
     case 'need_chain': return m.m * m.kjPerKg * Math.pow(10, m.k - 1);
     case 'eff': return m.E * Math.pow(m.eff / 100, m.k - 1);
     case 'dblminus': return m.pop0 * Math.pow(2, m.g) - m.eat;
+    case 'uneaten': return m.top * 1000 / (1 - m.fr[0] / m.fr[1]) / 1000;
+    case 'ordk': return m.P / Math.pow(10, m.k - 1);
+    case 'hetero': return m.ask === 'sumPT' ? 1001 * m.x : m.ask === 'prod' ? 1000 * m.x : m.x;
+    case 'nutr': return (m.E / m.kj) / (m.pct / 100) * 100 / 1000;
+    case 'chicks': return m.nb * (m.b - m.a) * 10;
+    case 'fox': return m.W * m.fr[0] / m.fr[1] / 10;
+    case 'seal': return ((m.S - m.d) / 2 === undefined ? 0 : (m.target - (m.S - m.d) / 2) * 10);
   }
   return undefined;
 }

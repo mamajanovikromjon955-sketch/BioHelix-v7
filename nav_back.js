@@ -27,6 +27,8 @@
 
   // Bir qadam orqaga: bajarildi -> true, bosh ekranda bajariladigan narsa yo'q -> false
   function stepBack() {
+    // 0) Anatomiya 3D modeli (to'liq ekran): avval model kartasi, keyin oyna yopiladi
+    if (root.BHAnatomy && root.BHAnatomy.isOpen()) { root.BHAnatomy.back(); return true; }
     // 1) ochiq oynalar
     const calc = $('calcModal'); if (shown(calc)) { const b = $('btnCloseCalc'); if (b) b.click(); else calc.classList.add('hidden'); return true; }
     const info = $('infoModal'); if (shown(info)) { const b = $('btnCloseInfo'); if (b) b.click(); else info.classList.add('hidden'); return true; }

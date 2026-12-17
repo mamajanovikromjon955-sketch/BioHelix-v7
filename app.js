@@ -389,7 +389,8 @@
         sistematika: 'sec_sis',
         mitoz: 'sec_mit',
         fotosintez: 'sec_fot',
-        oyin: 'sec_games'
+        oyin: 'sec_games',
+        anatomiya: 'sec_anat'
       };
       wsTitle.textContent = translate(map[secKey] || secKey);
     }
@@ -502,6 +503,8 @@
         renderSistematikaModule(wsBody, currentLang);
       } else if (secKey === 'fotosintez' && typeof renderFotosintezModule === 'function') {
         renderFotosintezModule(wsBody, currentLang);
+      } else if (secKey === 'anatomiya' && typeof renderAnatomiyaModule === 'function') {
+        renderAnatomiyaModule(wsBody, currentLang);
       } else if (secKey === 'oyin') {
         renderGamesHub(wsBody, currentLang);
       } else {

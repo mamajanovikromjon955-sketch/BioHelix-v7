@@ -9,6 +9,7 @@
   if (!K) return;
   const { R, pick, shuffle, L, Q, TT, M, fd, names, withMeta, uniq, nf, LV, CHP, build } = K;
   const f1 = (x) => fd(x, 1), f2 = (x) => fd(x, 2), f0 = (x) => fd(x, 0);
+  const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
   const RULE = (lang) => L(lang, '(har bir keyingi trofik darajaga energiyaning 10% i o‘tadi)', '(на следующий трофический уровень переходит 10% энергии)', '(10% of the energy passes to each next trophic level)');
   const CHAINS = [
     [TT('o‘t', 'трава', 'grass'), TT('chigirtka', 'кузнечик', 'grasshopper'), TT('qurbaqa', 'лягушка', 'frog'), TT('ilon', 'змея', 'snake'), TT('burgut', 'орёл', 'eagle')],
@@ -112,6 +113,81 @@
       nf(ans), uniq([pop0 * Math.pow(2, g), pop0 * g * 2 - eat, pop0 * Math.pow(2, g - 1) - eat, ans + 2 * eat, pop0 * Math.pow(2, g + 1) - eat].map(nf), nf(ans)), 'Avval ko‘payish, keyin yo‘qotish', 'N = N₀·2^g − yeb ketilgan', pop0 + ' × ' + Math.pow(2, g) + ' − ' + eat + ' = ' + nf(ans)), { type: 'dblminus', pop0, g, eat, ans: nf(ans) });
   }
 
+  // ---------- 4-BOB (V10.1): MILLIY SERTIFIKAT USLUBIDAGI OZIQ ZANJIRI MASALALARI ----------
+  const CH4 = [
+    [TT('bug‘doy', 'пшеница', 'wheat'), TT('chigirtka', 'кузнечик', 'grasshopper'), TT('kaltakesak', 'ящерица', 'lizard'), TT('lochin', 'сокол', 'falcon')],
+    [TT('o‘simlik', 'растение', 'plant'), TT('pashsha', 'муха', 'fly'), TT('baqa', 'лягушка', 'frog'), TT('ilon', 'змея', 'snake')],
+    [TT('o‘t', 'трава', 'grass'), TT('quyon', 'заяц', 'hare'), TT('tulki', 'лиса', 'fox'), TT('burgut', 'орёл', 'eagle')]
+  ];
+  const ORD = (k, lang) => L(lang, ['', 'produsent', 'I tartibli konsument', 'II tartibli konsument', 'III tartibli konsument'][k], ['', 'продуцент', 'консумент I порядка', 'консумент II порядка', 'консумент III порядка'][k], ['', 'producer', '1st-order consumer', '2nd-order consumer', '3rd-order consumer'][k]);
+  const ch4Txt = (ch, lang) => ch.map((x) => names(x, lang)).join(' – ');
+  function m411(lang) { // produsentning bir qismi iste'mol qilinmadi
+    const ch = pick(CH4); let top, fr, eaten, init;
+    for (let t = 0; t < 100; t++) { top = pick([2, 3, 4, 5, 6, 8, 9, 10, 12]); fr = pick([[1, 2], [1, 4], [1, 5], [3, 4], [1, 3], [2, 3]]); eaten = top * 1000; init = eaten * fr[1] / (fr[1] - fr[0]); if (Number.isInteger(init)) break; }
+    const ans = init / 1000; // tonna
+    return withMeta(Q(L(lang, 'Ekologik piramida: ' + ch4Txt(ch, 'uz') + '. ' + cap1(names(ch[0], 'uz')) + 'ning ' + fr[0] + '/' + fr[1] + ' qismi iste’mol qilinmay qoldi. ' + cap1(names(ch[3], 'uz')) + 'ning biomassasi ' + top + ' kg bo‘lsa, ' + names(ch[0], 'uz') + 'ning dastlabki umumiy massasini tonnada aniqlang. ' + RULE(lang),
+      'Экологическая пирамида: ' + ch4Txt(ch, 'ru') + '. ' + fr[0] + '/' + fr[1] + ' продуцента не съедено. Биомасса последнего звена ' + top + ' кг. Найдите исходную массу продуцента (т). ' + RULE(lang),
+      'Pyramid: ' + ch4Txt(ch, 'en') + '. ' + fr[0] + '/' + fr[1] + ' of the producer was not eaten. The top link weighs ' + top + ' kg. Find the initial producer mass (t). ' + RULE(lang)),
+      fd(ans, 3), uniq([eaten / 1000, ans * 2, eaten / 100, ans / 2, init / 100].map((x) => fd(x, 3)), fd(ans, 3)), L(lang, 'Avval yeyilgan qismni toping', 'Сначала найдите съеденную часть', 'First find the eaten part'), '',
+      L(lang, 'Yeyilgan produsent: ' + top + ' × 10³ = ' + nf(eaten) + ' kg; Bu dastlabki massaning 1 − ' + fr[0] + '/' + fr[1] + ' = ' + (fr[1] - fr[0]) + '/' + fr[1] + ' qismi: ' + nf(eaten) + ' : ' + (fr[1] - fr[0]) + '/' + fr[1] + ' = ' + nf(init) + ' kg = ' + fd(ans, 3) + ' t',
+        'Съедено: ' + nf(eaten) + ' кг = ' + (fr[1] - fr[0]) + '/' + fr[1] + ' исходной; ' + nf(init) + ' кг = ' + fd(ans, 3) + ' т', 'Eaten: ' + nf(eaten) + ' kg = ' + (fr[1] - fr[0]) + '/' + fr[1] + ' of initial; ' + nf(init) + ' kg = ' + fd(ans, 3) + ' t')), { type: 'uneaten', top, fr, ans });
+  }
+  function m412(lang) { // produsent massasidan k-tartibli konsument
+    const ch = pick(CH4); const P = pick([50, 100, 200, 300, 500, 1000]); const k = pick([2, 3, 4]); const ans = P / Math.pow(10, k - 1);
+    return withMeta(Q(L(lang, 'Ekologik piramida: ' + ch4Txt(ch, 'uz') + '. Produsent massasi ' + P + ' t. ' + cap1(ORD(k, lang)) + 'ning biomassasini (t) aniqlang. ' + RULE(lang), 'Пирамида: ' + ch4Txt(ch, 'ru') + '. Масса продуцента ' + P + ' т. Найдите биомассу (т): ' + ORD(k, lang) + '. ' + RULE(lang), 'Pyramid: ' + ch4Txt(ch, 'en') + '. Producer mass ' + P + ' t. Find the biomass (t) of the ' + ORD(k, lang) + '. ' + RULE(lang)),
+      fd(ans, 3), uniq([P / 10, P / 100, P / 1000, P / 10000].map((x) => fd(x, 3)), fd(ans, 3)), L(lang, 'I tartibli konsument — 2-bo‘g‘in', 'Консумент I порядка — 2-е звено', '1st-order consumer is link 2'), '',
+      L(lang, cap1(ORD(k, lang)) + ' — ' + k + '-bo‘g‘in (' + names(ch[k - 1], 'uz') + '); ' + P + ' : 10^' + (k - 1) + ' = ' + fd(ans, 3) + ' t', ORD(k, lang) + ' — звено ' + k + '; ' + P + ' : 10^' + (k - 1) + ' = ' + fd(ans, 3) + ' т', ORD(k, lang) + ' — link ' + k + '; ' + P + ' / 10^' + (k - 1) + ' = ' + fd(ans, 3) + ' t')), { type: 'ordk', P, k, ans });
+  }
+  function m413(lang) { // geterotroflar umumiy massasidan produsent + III tartibli konsument
+    const ch = pick(CH4); const x = pick([2, 5, 10, 12, 20, 22, 30]); const Mh = 111 * x; const ask = pick(['sumPT', 'prod', 'top']);
+    const ans = ask === 'sumPT' ? 1000 * x + x : ask === 'prod' ? 1000 * x : x;
+    const q = ask === 'sumPT' ? L(lang, 'produsent va III tartibli konsumentning umumiy biomassasini (kg) aniqlang.', 'найдите суммарную биомассу продуцента и консумента III порядка (кг).', 'find the total biomass of the producer and the 3rd-order consumer (kg).') : ask === 'prod' ? L(lang, 'produsent biomassasini (kg) aniqlang.', 'найдите биомассу продуцента (кг).', 'find the producer biomass (kg).') : L(lang, 'III tartibli konsument biomassasini (kg) aniqlang.', 'найдите биомассу консумента III порядка (кг).', 'find the biomass of the 3rd-order consumer (kg).');
+    return withMeta(Q(L(lang, 'Ekologik piramida: ' + ch4Txt(ch, 'uz') + '. Geterotroflarning umumiy massasi ' + nf(Mh) + ' kg bo‘lsa, ', 'Пирамида: ' + ch4Txt(ch, 'ru') + '. Общая масса гетеротрофов ' + nf(Mh) + ' кг; ', 'Pyramid: ' + ch4Txt(ch, 'en') + '. The total heterotroph mass is ' + nf(Mh) + ' kg; ') + q + ' ' + RULE(lang),
+      nf(ans), uniq([1000 * x, x, 1100 * x, 1000 * x + 111 * x, 100 * x + x].map(nf), nf(ans)), L(lang, 'Geterotroflar — 2-, 3-, 4-bo‘g‘inlar', 'Гетеротрофы — звенья 2–4', 'Heterotrophs are links 2–4'), '',
+      L(lang, 'III tartibli konsument = x, II = 10x, I = 100x; Geterotroflar: x + 10x + 100x = 111x = ' + nf(Mh) + ' → x = ' + x + ' kg; Produsent: 1000x = ' + nf(1000 * x) + ' kg; Javob: ' + nf(ans),
+        'x + 10x + 100x = 111x = ' + nf(Mh) + ' → x = ' + x + '; продуцент 1000x = ' + nf(1000 * x) + '; ответ ' + nf(ans), 'x + 10x + 100x = 111x = ' + nf(Mh) + ' → x = ' + x + '; producer 1000x = ' + nf(1000 * x) + '; answer ' + nf(ans))), { type: 'hetero', x, ask, ans });
+  }
+  const NUTR = [[TT('uglevod', 'углеводы', 'carbohydrates'), 17.6], [TT('oqsil', 'белки', 'proteins'), 17.6], [TT('yog‘', 'жиры', 'fats'), 38.9]];
+  function m414(lang) { // ozuqa tarkibidagi modda energiyasidan produsent massasi
+    const ch = CH4[0]; let nu, pct, E, food, ans;
+    for (let t = 0; t < 300; t++) { nu = pick(NUTR); pct = pick([10, 20, 25, 30, 40, 50]); const g = pick([20, 25, 30, 40, 50, 60, 75, 80, 100, 150]); E = Math.round(g * nu[1] * 10) / 10; food = g / (pct / 100); ans = food * 100 / 1000; if (Number.isInteger(food)) break; }
+    const g = E / nu[1];
+    return withMeta(Q(L(lang, 'Ekologik piramida: ' + ch4Txt(ch, 'uz') + '. Lochin ozuqasi (kaltakesak) tarkibidagi ' + names(nu[0], 'uz') + ' ' + pct + '% ni tashkil etib, undan ' + fd(E, 1) + ' kJ energiya ajraldi (1 g ' + names(nu[0], 'uz') + ' — ' + fd(nu[1], 1) + ' kJ). Bug‘doyning massasini (kg) hisoblang. ' + RULE(lang),
+      'Пирамида: ' + ch4Txt(ch, 'ru') + '. В пище сокола (ящерицы) ' + names(nu[0], 'ru') + ' — ' + pct + '%, из них выделилось ' + fd(E, 1) + ' кДж (1 г — ' + fd(nu[1], 1) + ' кДж). Найдите массу пшеницы (кг). ' + RULE(lang),
+      'Pyramid: ' + ch4Txt(ch, 'en') + '. The falcon’s food (lizards) is ' + pct + '% ' + names(nu[0], 'en') + ', releasing ' + fd(E, 1) + ' kJ (1 g = ' + fd(nu[1], 1) + ' kJ). Find the wheat mass (kg). ' + RULE(lang)),
+      fd(ans, 2), uniq([food * 10 / 1000, food * 1000 / 1000, ans * 10, g * 100 / 1000, ans / 2].map((x) => fd(x, 2)), fd(ans, 2)), L(lang, 'Energiya → modda massasi → ozuqa massasi', 'Энергия → масса вещества → масса пищи', 'Energy → nutrient mass → food mass'), '',
+      L(lang, cap1(names(nu[0], 'uz')) + ': ' + fd(E, 1) + ' : ' + fd(nu[1], 1) + ' = ' + fd(g, 2) + ' g; Kaltakesak massasi: ' + fd(g, 2) + ' : ' + fd(pct / 100, 2) + ' = ' + fd(food, 2) + ' g; Kaltakesak — 3-bo‘g‘in, bug‘doy — 1-bo‘g‘in: ' + fd(food, 2) + ' × 100 = ' + fd(food * 100, 0) + ' g = ' + fd(ans, 2) + ' kg',
+        fd(E, 1) + ' : ' + fd(nu[1], 1) + ' = ' + fd(g, 2) + ' г; ящерицы ' + fd(food, 2) + ' г; × 100 = ' + fd(ans, 2) + ' кг', fd(E, 1) + ' / ' + fd(nu[1], 1) + ' = ' + fd(g, 2) + ' g; lizards ' + fd(food, 2) + ' g; × 100 = ' + fd(ans, 2) + ' kg')), { type: 'nutr', E, kj: nu[1], pct, ans });
+  }
+  function m415(lang) { // bolalarni boqish (qaldirg'och)
+    const nb = pick([2, 3, 4, 5]); const a = pick([5, 8, 10, 12]); const b = a + pick([15, 20, 25, 30, 35]); const mom = pick([40, 50, 60]);
+    const gain = nb * (b - a), ans = gain * 10;
+    return withMeta(Q(L(lang, 'Urg‘ochi qaldirg‘ochning og‘irligi ' + mom + ' g. Uning ' + nb + ' ta bolasining har biri ' + a + ' g edi, bir oyda har biri ' + b + ' g ga yetdi. Ekologik piramida qoidasiga ko‘ra qaldirg‘och bolalarini qancha gramm hasharot bilan boqqan? ' + RULE(lang),
+      'Самка ласточки весит ' + mom + ' г. Каждый из ' + nb + ' птенцов весил ' + a + ' г и за месяц достиг ' + b + ' г. Сколько граммов насекомых скормила ласточка? ' + RULE(lang),
+      'A female swallow weighs ' + mom + ' g. Each of her ' + nb + ' chicks grew from ' + a + ' g to ' + b + ' g in a month. How many grams of insects did she feed them? ' + RULE(lang)),
+      nf(ans), uniq([nb * b * 10, (b - a) * 10, (gain + mom) * 10, gain * 100, nb * b * 10 + mom * 10].map(nf), nf(ans)), L(lang, 'Faqat ortgan massa hisobga olinadi', 'Учитывается только прирост', 'Only the gain counts'), '',
+      L(lang, 'Bolalar massasining ortishi: ' + nb + ' × (' + b + ' − ' + a + ') = ' + gain + ' g; Hasharot: ' + gain + ' × 10 = ' + nf(ans) + ' g', 'Прирост: ' + nb + ' × (' + b + ' − ' + a + ') = ' + gain + ' г; × 10 = ' + nf(ans) + ' г', 'Gain: ' + nb + ' × (' + b + ' − ' + a + ') = ' + gain + ' g; × 10 = ' + nf(ans) + ' g')), { type: 'chicks', nb, a, b, ans });
+  }
+  function m416(lang) { // quyonlar → tulki
+    const n = pick([10, 12, 15, 20, 24, 30]); const each = pick([2, 2.4, 2.6, 3, 3.5, 4]); const W = Math.round(n * each * 10) / 10; const fr = pick([[1, 3], [1, 2], [1, 4], [2, 5], [1, 5]]); const eatK = pick([3, 4, 5, 6]);
+    const eaten = W * fr[0] / fr[1]; const ans = Math.round(eaten / 10 * 1000) / 1000;
+    return withMeta(Q(L(lang, 'Bir xil og‘irlikdagi ' + n + ' ta quyonning umumiy og‘irligi ' + fd(W, 1) + ' kg. Bir oyda har bir quyon o‘z massasidan ' + eatK + ' baravar ko‘p o‘t yedi. Quyonlarning ' + fr[0] + '/' + fr[1] + ' qismini yegan tulkining og‘irligi qanchaga (kg) ortadi? ' + RULE(lang),
+      n + ' одинаковых зайцев весят ' + fd(W, 1) + ' кг. За месяц каждый съел травы в ' + eatK + ' раз больше своей массы. На сколько кг поправится лиса, съевшая ' + fr[0] + '/' + fr[1] + ' зайцев? ' + RULE(lang),
+      n + ' identical hares weigh ' + fd(W, 1) + ' kg. Each ate ' + eatK + ' times its mass of grass in a month. How many kg will a fox gain after eating ' + fr[0] + '/' + fr[1] + ' of the hares? ' + RULE(lang)),
+      fd(ans, 3), uniq([W / 10, eaten, W * eatK / 10, eaten / 100, W * eatK * fr[0] / fr[1] / 100].map((x) => fd(x, 3)), fd(ans, 3)), L(lang, 'O‘t miqdori ortiqcha ma’lumot', 'Количество травы — лишнее данное', 'The grass amount is extra data'), '',
+      L(lang, 'Tulki yegan quyonlar: ' + fd(W, 1) + ' × ' + fr[0] + '/' + fr[1] + ' = ' + fd(eaten, 3) + ' kg; Tulkiga o‘tadi 10%: ' + fd(eaten, 3) + ' × 0,1 = ' + fd(ans, 3) + ' kg', 'Съедено ' + fd(eaten, 3) + ' кг; × 0,1 = ' + fd(ans, 3) + ' кг', 'Eaten ' + fd(eaten, 3) + ' kg; × 0.1 = ' + fd(ans, 3) + ' kg')), { type: 'fox', W, fr, ans });
+  }
+  function m417(lang) { // tyulen va dengiz mushugi
+    const seal = pick([120, 140, 150, 160, 180]); const d = pick([20, 30, 40]); const cat = seal + d; const S = seal + cat; const target = seal + pick([10, 15, 18, 20, 25]);
+    const ans = (target - seal) * 10;
+    return withMeta(Q(L(lang, 'Tyulen va dengiz mushugining birgalikdagi og‘irligi ' + S + ' kg, dengiz mushugi tyulendan ' + d + ' kg og‘ir. Quloq suprasi bo‘lmaydigan sutemizuvchining massasi ' + target + ' kg ga yetishi uchun u yana qancha kg baliq yeyishi kerak? ' + RULE(lang),
+      'Тюлень и морской котик вместе весят ' + S + ' кг; котик на ' + d + ' кг тяжелее. Сколько кг рыбы нужно съесть млекопитающему без ушных раковин, чтобы его масса достигла ' + target + ' кг? ' + RULE(lang),
+      'A seal and a fur seal weigh ' + S + ' kg together; the fur seal is ' + d + ' kg heavier. How many kg of fish must the mammal without ear flaps eat to reach ' + target + ' kg? ' + RULE(lang)),
+      nf(ans), uniq([(target - cat) * 10 > 0 ? (target - cat) * 10 : ans + 100, (target - seal), (target - seal) * 100, target * 10, (S - target) * 10].map(nf), nf(ans)), L(lang, 'Quloq suprasi yo‘q — tyulen', 'Без ушных раковин — тюлень', 'No ear flaps — the true seal'), '',
+      L(lang, 'Tyulen: (' + S + ' − ' + d + ') / 2 = ' + seal + ' kg (quloq suprasi yo‘q — tyulen); Kerakli o‘sish: ' + target + ' − ' + seal + ' = ' + (target - seal) + ' kg; Baliq: ' + (target - seal) + ' × 10 = ' + nf(ans) + ' kg',
+        'Тюлень: (' + S + ' − ' + d + ') / 2 = ' + seal + ' кг; прирост ' + (target - seal) + ' кг; рыба ' + nf(ans) + ' кг', 'Seal: (' + S + ' − ' + d + ') / 2 = ' + seal + ' kg; gain ' + (target - seal) + ' kg; fish ' + nf(ans) + ' kg')), { type: 'seal', S, d, target, ans });
+  }
+
   const T = TT;
   const CHAPTERS = [
     CHP(1, T('1-bob. Oziq zanjiri va 10% qoidasi', 'Глава 1. Пищевая цепь и правило 10%', 'Chapter 1. Food chain and the 10% rule'), T('Trofik daraja, energiya va biomassa o‘tishi', 'Трофические уровни, перенос энергии и биомассы', 'Trophic levels, energy and biomass transfer'), [
@@ -144,6 +220,17 @@
       LV(2, T('Murakkab hollar', 'Сложные случаи', 'Complex cases'), T('Boshqa samaradorlik va populyatsiya + yirtqich', 'Другая эффективность и популяция + хищник', 'Other efficiency and population + predator'), [
         M('3.2.1', T('Samaradorligi o‘zgaruvchan zanjir', 'Цепь с другой эффективностью', 'Chain with other efficiency'), 'E · p^(k−1)', o321),
         M('3.2.2', T('Ko‘payish va yirtqich', 'Рост и хищники', 'Growth and predation'), 'N₀·2^g − yeb ketilgan', o322)])
+    ]),
+    CHP(4, T('4-bob. Oziq zanjiri: milliy sertifikat uslubi', 'Глава 4. Пищевая цепь: стиль нацсертификата', 'Chapter 4. Food chain: national certificate style'), T('Konsument tartiblari, yeyilmagan qism, ozuqa energiyasi, o‘sish va qo‘shimcha shartlar', 'Порядки консументов, несъеденная часть, энергия пищи', 'Consumer orders, uneaten part, food energy'), [
+      LV(1, T('Zanjir va biomassa', 'Цепь и биомасса', 'Chain and biomass'), T('Konsument tartiblari, yeyilmagan produsent, geterotroflar', 'Порядки консументов, несъеденный продуцент, гетеротрофы', 'Consumer orders, uneaten producer, heterotrophs'), [
+        M('4.1.1', T('Konsument tartibi bo‘yicha biomassa', 'Биомасса по порядку консумента', 'Biomass by consumer order'), 'k-bo‘g‘in = P / 10^(k−1)', m412),
+        M('4.1.2', T('Produsentning bir qismi yeyilmadi', 'Часть продуцента не съедена', 'Part of the producer uneaten'), 'dastlabki = yeyilgan / (1 − ulush)', m411),
+        M('4.1.3', T('Geterotroflar umumiy massasi', 'Общая масса гетеротрофов', 'Total heterotroph mass'), 'x + 10x + 100x = 111x', m413)]),
+      LV(2, T('Ozuqa va o‘sish', 'Пища и прирост', 'Food and growth'), T('Modda energiyasi, bolalarni boqish, ortiqcha ma’lumot', 'Энергия вещества, выкармливание, лишние данные', 'Nutrient energy, feeding, extra data'), [
+        M('4.2.1', T('Ozuqa tarkibidagi modda energiyasi', 'Энергия вещества в пище', 'Energy of a nutrient in food'), 'm = E / (kJ/g) → ozuqa → produsent', m414),
+        M('4.2.2', T('Bolalarini boqish (faqat o‘sish)', 'Выкармливание птенцов', 'Feeding the young'), 'o‘sish × 10', m415),
+        M('4.2.3', T('Quyonlar va tulki', 'Зайцы и лиса', 'Hares and a fox'), 'yeyilgan × 0,1', m416),
+        M('4.2.4', T('Tyulen va dengiz mushugi', 'Тюлень и морской котик', 'Seal and fur seal'), '(o‘sish) × 10', m417)])
     ])
   ];
 
