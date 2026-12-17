@@ -1,0 +1,134 @@
+name: Build BioHelix v10.2 Android (APK & Signed AAB, API 36)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+env:
+  VERSION_CODE: "102"
+  VERSION_NAME: "10.2.0"
+  # Google Play "DEX code optimization" talabi uchun (R8). Kerak bo'lsa "true" qiling va APK ni sinab ko'ring.
+  ENABLE_R8: "false"
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Install npm dependencies (Capacitor 8 + Three.js)
+        run: npm install --no-audit --no-fund
+
+      - name: Build web bundle
+        run: npm run build:web
+
+      - name: Verify web bundle contains every file listed in sw.js
+        run: |
+          MISSING=0
+          for f in $(grep -oE "'\./[^']+\.(js|css|html|json|png)'" sw.js | tr -d "'" | sed 's#^\./##'); do
+            if [ ! -f "www/$f" ]; then echo "MISSING in www: $f"; MISSING=1; fi
+          done
+          if [ "$MISSING" -ne 0 ]; then echo "ERROR: package.json build:web ro'yxatiga yetishmayotgan fayllarni qo'shing"; exit 1; fi
+          echo "Web bundle OK"
+
+      - name: Create Capacitor Android project and sync
+        run: |
+          if [ ! -f android/app/src/main/AndroidManifest.xml ]; then rm -rf android; npx cap add android; fi
+          npx cap sync android
+          RES=android/app/src/main/res
+          rm -rf $RES/mipmap-anydpi-v26
+          find $RES -name splash.png -exec cp splash.png {} \;
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            mkdir -p $RES/mipmap-${d%:*}
+            for n in ic_launcher ic_launcher_round; do
+              convert icon-512.png -resize ${d#*:}x${d#*:} $RES/mipmap-${d%:*}/$n.png
+            done
+          done
+
+      - name: Check @capacitor/app plugin is installed (Orqaga tugmasi uchun)
+        run: |
+          ls node_modules/@capacitor/app >/dev/null 2>&1 && echo "@capacitor/app OK" || { echo "ERROR: @capacitor/app topilmadi (package.json ni tekshiring)"; exit 1; }
+          grep -rl "capacitor-app\|CapacitorApp\|@capacitor/app" android/capacitor.settings.gradle android/app/capacitor.build.gradle 2>/dev/null | head -n 2 || true
+
+      - name: Check target SDK is 36 or higher
+        run: |
+          grep -n "SdkVersion" android/variables.gradle || true
+          T=$(grep -E "targetSdkVersion" android/variables.gradle | grep -oE "[0-9]+" | head -1)
+          echo "targetSdkVersion = $T"
+          if [ -z "$T" ] || [ "$T" -lt 36 ]; then echo "ERROR: targetSdkVersion must be 36 or higher"; exit 1; fi
+
+      - name: Update Android versionCode and versionName
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          sed -i -E "s/versionCode[ =]+[0-9]+/versionCode ${{ env.VERSION_CODE }}/" "$GRADLE_FILE"
+          sed -i -E "s/versionName[ =]+\"[^\"]*\"/versionName \"${{ env.VERSION_NAME }}\"/" "$GRADLE_FILE"
+          grep -n "versionCode\|versionName" "$GRADLE_FILE"
+
+      - name: Enable R8 code shrinking (optional)
+        if: env.ENABLE_R8 == 'true'
+        run: |
+          GRADLE_FILE="android/app/build.gradle"
+          sed -i 's/minifyEnabled false/minifyEnabled true\n            shrinkResources true/' "$GRADLE_FILE"
+          grep -n "minifyEnabled\|shrinkResources" "$GRADLE_FILE"
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+
+      - name: Build Release AAB
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Sign Release AAB with upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p dist-artifacts
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+            cp "$AAB" "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab"
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.keystore -storepass:env KS_PASS -keypass:env KEY_PASS "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab" "$KEY_ALIAS"
+            jarsigner -verify "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-SIGNED.aab" | tail -n 3
+            rm -f release.keystore
+          else
+            echo "Keystore secrets not configured; copying unsigned AAB."
+            cp "$AAB" "dist-artifacts/BioHelix-v${{ env.VERSION_NAME }}-UNSIGNED.aab"
+          fi
+
+      - name: Prepare debug APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk dist-artifacts/BioHelix-debug.apk
+
+      - name: Upload APK and AAB artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BioHelix-v${{ env.VERSION_NAME }}-Android-Builds
+          path: dist-artifacts/*
+          if-no-files-found: warn
