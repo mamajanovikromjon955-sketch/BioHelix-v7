@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<script>/* BioHelix ilovasi ichida: tilni ilovadan olish, orqaga tugmasi uchun joy */(function(){try{var q=new URLSearchParams(location.search),l=q.get("lang");if(l&&/^(uz|ru|en)$/.test(l))["bh_lang","bh_eye_lang","bh_brain2d_lang","bh_heart2d_lang","bh_skel_lang","bh_dig_lang","bh_bact_lang","bh_t4_clean_lang"].forEach(function(k){localStorage.setItem(k,l)});if(q.get("app"))document.documentElement.classList.add("inapp");}catch(e){}})();</script>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/Inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/Inter-700.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/Inter-800.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/Inter-900.woff) format("woff")}html.inapp #top{padding-left:64px!important}html.inapp #brand h1{font-size:clamp(15px,4.4vw,24px)!important}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07101c">
+<title>BioHelix · Buyrak tuzilishi</title>
+<meta name="claude:search" content="An interactive 3D model of the human kidneys: one kidney seen from outside and one cut open to show the capsule, cortex, medullary pyramids, renal columns, calyces, pelvis, sinus, renal artery and vein, and ureter, plus a magnified nephron with glomerulus, Bowman capsule, tubules, loop of Henle and collecting duct. It tilts about 26 degrees, has tap-to-explain labels and an animated urine-formation mode. In Uzbek, Russian and English.">
+<style>
+:root{--ink:#eef4fb;--mute:#9fb0c6;--acc:#ff7a59;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#07101c;color:var(--ink);overflow:hidden;font-family:"Inter","Roboto","Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1s}
+#gl.on{opacity:1}
+.gl{background:rgba(12,22,40,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 26px rgba(0,0,0,.35)}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--sat)) 16px 0;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;z-index:2}
+#brand .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:800}
+#brand h1{margin:4px 0 0;font-size:26px;line-height:1.05;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
+#langs{display:flex;gap:4px;padding:4px;border-radius:999px;pointer-events:auto}
+#langs button{border:0;background:transparent;color:var(--mute);font:700 12px/1 inherit;padding:7px 10px;border-radius:999px;cursor:pointer}
+#langs button.on{background:var(--ink);color:#0a1424}
+#tools{position:fixed;right:12px;top:calc(74px + var(--sat));display:flex;flex-direction:column;gap:8px;z-index:3}
+#tools button{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--mute);cursor:pointer;padding:0}
+#tools button.on{color:var(--ink);border-color:var(--acc)}
+#tools svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools .hd{font:800 11px/1 inherit}
+#lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#lines line{stroke:rgba(235,245,255,.75);stroke-width:1.1}
+#lines circle{fill:#fff}
+#lines .cn{stroke:rgba(150,205,255,.55);stroke-width:1.2;stroke-dasharray:4 4;fill:none}
+#lines .cr{fill:none;stroke:#9fd2ff;stroke-width:1.6}
+#lines text{font:800 12px Inter,Arial,sans-serif;paint-order:stroke;stroke:rgba(5,10,20,.85);stroke-width:3px}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tg{position:absolute;left:0;top:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;font:700 10.5px/1.1 inherit;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);white-space:nowrap;transition:opacity .3s}
+.tg span{display:inline-block;padding:3px 6px;border-radius:6px;background:rgba(6,12,24,.75)}
+.tg.nar{width:104px;white-space:normal;font-size:9.5px;line-height:1.15}.tg.nar span{padding:2px 4px}
+.tg.act span{background:var(--acc);color:#fff}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+#phase{white-space:nowrap;position:fixed;left:50%;top:calc(66px + var(--sat));transform:translateX(-50%);padding:8px 14px;border-radius:999px;font:800 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .4s;z-index:3;display:flex;gap:8px;align-items:center}
+#phase.on{opacity:1}
+#phase i{width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;display:block}
+#phase i b{display:block;height:100%;background:var(--acc);width:0}
+#card{position:fixed;left:12px;right:12px;bottom:calc(74px + var(--sab));border-radius:20px;padding:15px 44px 15px 16px;transform:translateY(16px);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1);max-width:520px;margin:0 auto;z-index:4}
+#card.on{transform:none;opacity:1;pointer-events:auto}
+#card .chip{font:800 10.5px/1 inherit;letter-spacing:.12em;text-transform:uppercase;color:#ff9a7a}
+#card h3{margin:7px 0 6px;font-size:19px}
+#card p{margin:0;font-size:14px;line-height:1.5;color:#dbe6f2}
+#card .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+#chips{position:fixed;left:0;right:0;bottom:calc(12px + var(--sab));display:flex;gap:8px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;z-index:3}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;border-radius:999px;padding:12px 14px;color:var(--ink);font:700 13px/1 inherit;cursor:pointer;white-space:nowrap}
+#chips button.on{background:var(--ink);color:#0a1424;border-color:transparent}
+#chips button.ray{background:var(--acc);color:#2a0b02;border-color:transparent}
+#chips button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+#err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px}
+@media (max-width:619px){#lines line{stroke:rgba(235,245,255,.42)}}
+@media (min-width:900px){#card{left:20px;right:auto;width:400px}}
+#chips>:first-child{margin-left:auto}#chips>:last-child{margin-right:auto}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<svg id="lines"></svg>
+<div id="tags"></div>
+<div id="load" data-t="loading">Tayyorlanmoqda…</div>
+<div id="top">
+ <div id="brand"><div class="k">BioHelix</div><h1 data-t="title">Buyrak tuzilishi</h1></div>
+ <div id="langs" class="gl"><button data-l="uz" class="on">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+</div>
+<div id="phase" class="gl"><span id="phT"></span><i><b id="phB"></b></i></div>
+<div id="tools">
+ <button id="bTags" class="gl on" aria-label="labels"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></button>
+ <button id="bReset" class="gl" aria-label="reset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+ <button id="bHD" class="gl on" aria-label="quality"><span class="hd">HD</span></button>
+</div>
+<div id="card" class="gl"><span class="chip" id="cChip"></span><h3 id="cTitle"></h3><p id="cText"></p><button class="x" id="cClose" aria-label="close">×</button></div>
+<div id="chips"></div>
+<div id="err"></div>
+<script>
+"use strict";
+{
+/* ================= texts ================= */
+const I18N={
+ uz:{title:"Buyrak tuzilishi",loading:"Tayyorlanmoqda…",part:"Ayiruv tizimi",br:"Siydik hosil bo‘lishi",brT:["Siydik qanday hosil bo‘ladi","1) Filtratsiya: kapillyar koptokchada qon plazmasi kapsulaga sizib o‘tadi — birlamchi siydik hosil bo‘ladi (sutkasiga 150–180 l). 2) Qayta so‘rilish: kanalchalar va Genle qovuzlog‘ida suv, glyukoza, aminokislotalar va tuzlar qonga qaytadi. 3) Ikkilamchi siydik (sutkasiga ~1,5 l) yig‘uvchi naychadan kosacha va jomga, so‘ng siydik yo‘li orqali qovuqqa oqadi."],f:["Filtratsiya","Qayta so‘rilish","Siydik chiqishi"],inh:"",exh:"",mag:"Nefron · kattalashtirilgan",noGL:"Bu qurilmada WebGL2 ishlamayapti."},
+ ru:{title:"Строение почки",loading:"Подготовка…",part:"Выделительная система",br:"Образование мочи",brT:["Как образуется моча","1) Фильтрация: в капиллярном клубочке плазма крови просачивается в капсулу — образуется первичная моча (150–180 л в сутки). 2) Обратное всасывание: в канальцах и петле Генле вода, глюкоза, аминокислоты и соли возвращаются в кровь. 3) Вторичная моча (~1,5 л в сутки) по собирательной трубке идёт в чашечки и лоханку, а затем по мочеточнику — в мочевой пузырь."],f:["Фильтрация","Обратное всасывание","Отток мочи"],inh:"",exh:"",mag:"Нефрон · увеличено",noGL:"На этом устройстве WebGL2 недоступен."},
+ en:{title:"The kidney",loading:"Preparing…",part:"Excretory system",br:"Urine formation",brT:["How urine is made","1) Filtration: in the glomerulus, blood plasma seeps into the capsule, making primary urine (150–180 L a day). 2) Reabsorption: in the tubules and the loop of Henle, water, glucose, amino acids and salts return to the blood. 3) The final urine (about 1.5 L a day) runs through the collecting duct into the calyces and pelvis, then down the ureter to the bladder."],f:["Filtration","Reabsorption","Urine out"],inh:"",exh:"",mag:"Nephron · magnified",noGL:"WebGL2 is not available on this device."}};
+const P={
+ 0:{uz:["Buyrak","Loviya shaklidagi juft a’zo: uzunligi 10–12 sm, og‘irligi 150 g atrofida. Bel sohasida, umurtqa pog‘onasining ikki yonida joylashadi. Rasmda tashqi ko‘rinishi berilgan."],ru:["Почка","Парный бобовидный орган длиной 10–12 см и массой около 150 г. Лежит в поясничной области по обе стороны позвоночника. Здесь показан её внешний вид."],en:["Kidney","A paired, bean-shaped organ about 10–12 cm long and 150 g in weight. It lies in the lower back on either side of the spine. Its outside is shown here."]},
+ 1:{uz:["Po‘stloq qavat","Buyrakning tashqi to‘q qizil qavati. Unda nefronlarning kapsulalari va kapillyar koptokchalari joylashgan — qon aynan shu yerda filtrlanadi."],ru:["Корковое вещество","Наружный тёмно-красный слой почки. В нём лежат капсулы нефронов и капиллярные клубочки — здесь фильтруется кровь."],en:["Cortex","The dark red outer layer. It holds the capsules and glomeruli of the nephrons, where the blood is filtered."]},
+ 2:{uz:["Mag‘iz qavat (piramidalar)","Ichki qavat 10–15 ta buyrak piramidasidan iborat. Ularda Genle qovuzloqlari va yig‘uvchi naychalar bor; piramida uchi — so‘rg‘ich kosachaga ochiladi."],ru:["Мозговое вещество (пирамиды)","Внутренний слой из 10–15 почечных пирамид. В них проходят петли Генле и собирательные трубки; вершина пирамиды — сосочек — открывается в чашечку."],en:["Medulla (pyramids)","The inner layer, made of 10–15 renal pyramids. They contain loops of Henle and collecting ducts; each tip, the papilla, opens into a calyx."]},
+ 3:{uz:["Buyrak kosachalari","Piramida so‘rg‘ichlarini o‘rab turgan voronkasimon bo‘shliqlar. Tayyor siydik avval shu yerga tushadi."],ru:["Почечные чашечки","Воронковидные полости вокруг сосочков пирамид. Готовая моча сначала попадает сюда."],en:["Calyces","Funnel-shaped cups around the tips of the pyramids. Finished urine collects here first."]},
+ 4:{uz:["Buyrak jomi","Kosachalar qo‘shilishidan hosil bo‘lgan bo‘shliq. Siydik jomda yig‘ilib, siydik yo‘liga o‘tadi."],ru:["Почечная лоханка","Полость, образованная слиянием чашечек. Моча собирается в ней и переходит в мочеточник."],en:["Renal pelvis","The space where the calyces join. Urine gathers here and flows into the ureter."]},
+ 5:{uz:["Siydik yo‘li","Uzunligi 25–30 sm bo‘lgan muskulli nay. Devorining to‘lqinsimon qisqarishi siydikni qovuqqa haydaydi."],ru:["Мочеточник","Мышечная трубка длиной 25–30 см. Волнообразные сокращения стенки проталкивают мочу в мочевой пузырь."],en:["Ureter","A muscular tube 25–30 cm long. Wave-like squeezes of its wall push urine down to the bladder."]},
+ 6:{uz:["Buyrak arteriyasi","Aortadan chiqib, buyrakka qon olib keladi. Ikkala buyrakdan bir daqiqada 1–1,2 litrga yaqin qon o‘tadi."],ru:["Почечная артерия","Отходит от аорты и приносит кровь к почке. Через обе почки за минуту проходит около 1–1,2 л крови."],en:["Renal artery","It branches off the aorta and brings blood to the kidney. About 1–1.2 litres of blood pass through the two kidneys every minute."]},
+ 7:{uz:["Buyrak venasi","Tozalangan qonni buyrakdan pastki kovak venaga olib ketadi."],ru:["Почечная вена","Уносит очищенную кровь от почки в нижнюю полую вену."],en:["Renal vein","It carries cleaned blood away from the kidney to the inferior vena cava."]},
+ 8:{uz:["Buyrak ustunlari","Piramidalar orasiga kirib turgan po‘stloq qavat qismlari. Ular orqali qon tomirlar o‘tadi."],ru:["Почечные столбы","Участки коркового вещества между пирамидами. По ним проходят сосуды."],en:["Renal columns","Strips of cortex that reach down between the pyramids. Blood vessels run through them."]},
+ 9:{uz:["Fibroz kapsula","Buyrakni o‘rab turgan yupqa, zich parda. U buyrak to‘qimasini himoya qiladi."],ru:["Фиброзная капсула","Тонкая плотная оболочка вокруг почки. Защищает её ткань."],en:["Fibrous capsule","A thin, tough coat around the kidney that protects its tissue."]},
+ 10:{uz:["Nefron","Buyrakning tuzilish va funksional birligi. Har bir buyrakda 1 mln ga yaqin nefron bor. U kapsula, kapillyar koptokcha va kanalchalardan iborat."],ru:["Нефрон","Структурная и функциональная единица почки. В каждой почке около 1 млн нефронов. Нефрон состоит из капсулы, капиллярного клубочка и канальцев."],en:["Nephron","The working unit of the kidney. Each kidney has about a million of them, each made of a capsule, a glomerulus and tubules."]},
+ 11:{uz:["Kapillyar koptokcha va kapsula","Shumlyanskiy–Boumen kapsulasi ichidagi kapillyarlar chigali. Qon bosimi ostida plazma kapsulaga sizib o‘tadi va birlamchi siydik hosil bo‘ladi."],ru:["Клубочек и капсула","Сплетение капилляров внутри капсулы Шумлянского–Боумена. Под давлением плазма просачивается в капсулу — образуется первичная моча."],en:["Glomerulus and capsule","A knot of capillaries inside Bowman's capsule. Blood pressure pushes plasma into the capsule, forming primary urine."]},
+ 12:{uz:["Nefron kanalchalari","Egri-bugri kanalchalar va Genle qovuzlog‘i. Ularda birlamchi siydikdagi suv, glyukoza va kerakli moddalar qonga qayta so‘riladi."],ru:["Канальцы нефрона","Извитые канальцы и петля Генле. Здесь вода, глюкоза и нужные вещества из первичной мочи всасываются обратно в кровь."],en:["Tubules","The coiled tubules and the loop of Henle. Here water, glucose and other useful substances are taken back into the blood."]},
+ 13:{uz:["Yig‘uvchi naycha","Bir nechta nefron kanalchalari ochiladigan naycha. Ikkilamchi siydikni piramida so‘rg‘ichi orqali kosachaga olib boradi."],ru:["Собирательная трубка","Трубка, в которую открываются канальцы нескольких нефронов. Несёт вторичную мочу через сосочек в чашечку."],en:["Collecting duct","A tube that several nephrons drain into. It carries the final urine through the papilla into a calyx."]},
+ 14:{uz:["Buyrak bo‘shlig‘i (sinus)","Buyrak darvozasidan ichkariga kirib turgan bo‘shliq. Unda jom, kosachalar, qon tomirlar va yog‘ to‘qimasi joylashgan."],ru:["Почечная пазуха","Полость, уходящая внутрь от ворот почки. В ней лежат лоханка, чашечки, сосуды и жировая ткань."],en:["Renal sinus","The hollow that opens inward from the kidney's notch. It holds the pelvis, calyces, vessels and fat."]}
+};
+const COL={0:[0.7,0.16,0.13],1:[0.82,0.26,0.2],2:[0.62,0.13,0.12],3:[0.95,0.84,0.68],4:[0.93,0.8,0.62],5:[0.9,0.78,0.6],6:[0.88,0.14,0.14],7:[0.22,0.36,0.85],8:[0.82,0.3,0.24],9:[0.9,0.46,0.4],10:[0.96,0.8,0.5],11:[0.82,0.14,0.16],12:[0.98,0.84,0.55],13:[0.85,0.7,0.42],14:[0.98,0.9,0.62]};
+const XC=800,IC=[800,172],IR=128;
+let TAGS=[ // id, anchor x,y, side
+ [12,806,124,"l"],[11,745,140,"l"],[0,400,420,"l"],[6,680,429,"l"],[7,680,482,"l"],[5,606,760,"l"],
+ [10,872,230,"r"],[13,905,200,"r"],[9,1300,560,"r"],[1,1290,470,"r"],[2,1230,480,"r"],[8,1200,560,"r"],[3,1140,480,"r"],[4,1090,480,"r"],[14,1070,430,"r"]];
+const SHORT={2:{uz:"Piramidalar",ru:"Пирамиды",en:"Pyramids"},3:{uz:"Kosachalar",ru:"Чашечки",en:"Calyces"},6:{uz:"Arteriya",ru:"Артерия",en:"Artery"},7:{uz:"Vena",ru:"Вена",en:"Vein"},8:{uz:"Ustunlar",ru:"Столбы",en:"Columns"},
+ 9:{uz:"Kapsula",ru:"Капсула",en:"Capsule"},11:{uz:"Koptokcha",ru:"Клубочек",en:"Glomerulus"},12:{uz:"Kanalchalar",ru:"Канальцы",en:"Tubules"},13:{uz:"Yig‘uvchi naycha",ru:"Собир. трубка",en:"Collecting duct"},14:{uz:"Sinus",ru:"Пазуха",en:"Sinus"}};
+const CHIPS=[0,1,2,8,3,4,14,5,6,7,9,10,11,12,13];
+let LANG="uz";try{const s=localStorage.getItem("bh_lang");if(s&&I18N[s])LANG=s;}catch(e){}
+/* ================= bake ================= */
+const DW=1600,DH=1000;
+let Q=1,TW=0,TH=0,N=0,mc,mx;
+function mask(fn){mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,TW,TH);mx.setTransform(Q,0,0,Q,0,0);mx.fillStyle=mx.strokeStyle="#fff";mx.lineCap=mx.lineJoin="round";mx.save();fn(mx);mx.restore();
+ const d=mx.getImageData(0,0,TW,TH).data,f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=d[i*4+3]/255;return f;}
+function boxes(s){const w=Math.floor(Math.sqrt(4*s*s+1)),wl=w%2===0?w-1:w,wu=wl+2,m=Math.round((12*s*s-3*wl*wl-12*wl-9)/(-4*wl-4));const b=[];for(let i=0;i<3;i++)b.push(((i<m?wl:wu)-1)>>1);return b;}
+function bH(s,t,r){const k=1/(2*r+1);for(let y=0;y<TH;y++){const o=y*TW;let a=0;for(let x=0;x<=r&&x<TW;x++)a+=s[o+x];for(let x=0;x<TW;x++){t[o+x]=a*k;const xa=x+r+1,xs=x-r;if(xa<TW)a+=s[o+xa];if(xs>=0)a-=s[o+xs];}}}
+function bV(s,t,r){const k=1/(2*r+1);for(let x=0;x<TW;x++){let a=0;for(let y=0;y<=r&&y<TH;y++)a+=s[y*TW+x];for(let y=0;y<TH;y++){t[y*TW+x]=a*k;const ya=y+r+1,ys=y-r;if(ya<TH)a+=s[ya*TW+x];if(ys>=0)a-=s[ys*TW+x];}}}
+function blur(src,sig){sig*=Q;if(sig<0.6)return src;const a=Float32Array.from(src),b=new Float32Array(N);for(const r of boxes(sig)){if(r<1)continue;bH(a,b,r);bV(b,a,r);}return a;}
+const sst=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+const rnd=x=>{x=Math.min(1,Math.max(0,x*1.12));return Math.sqrt(1-(1-x)*(1-x));};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// value noise for textures
+function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const h=(a,b)=>{let n=Math.imul(a,374761393)^Math.imul(b,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};
+ const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return (h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v;}
+const fbm=(x,y)=>vnoise(x,y)*0.55+vnoise(x*2.1,y*2.1)*0.28+vnoise(x*4.3,y*4.3)*0.17;
+const hh=(a,b)=>{let n=Math.imul(a,374761393)^Math.imul(b,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;};
+const fract=v=>v-Math.floor(v);
+let SRC=[1230,300],LWa=null,DWa=null,FLOW=null;
+const KL=[470,480],KR=[1130,480],S0=[1088,480];
+// bean outline; f=1 notch on the right, f=-1 notch on the left
+const kid=(cx,cy,f)=>{const P=new Path2D(),X=x=>cx+f*x,Y=y=>cy+y;
+ P.moveTo(X(20),Y(-300));P.bezierCurveTo(X(-120),Y(-305),X(-195),Y(-200),X(-195),Y(-20));P.bezierCurveTo(X(-195),Y(170),X(-120),Y(300),X(10),Y(300));
+ P.bezierCurveTo(X(110),Y(300),X(165),Y(230),X(160),Y(140));P.bezierCurveTo(X(156),Y(90),X(120),Y(70),X(100),Y(40));P.bezierCurveTo(X(86),Y(20),X(86),Y(-20),X(100),Y(-45));
+ P.bezierCurveTo(X(125),Y(-80),X(165),Y(-110),X(160),Y(-180));P.bezierCurveTo(X(155),Y(-260),X(110),Y(-300),X(20),Y(-300));P.closePath();return P;};
+function bake(q){
+ Q=q;TW=Math.round(DW*q);TH=Math.round(DH*q);N=TW*TH;
+ mc=document.createElement("canvas");mc.width=TW;mc.height=TH;mx=mc.getContext("2d",{willReadFrequently:true});
+ const R=rng(5),tc=document.createElement("canvas").getContext("2d");
+ const LKp=kid(KL[0],KL[1],1),RKp=kid(KR[0],KR[1],-1);
+ const mLK=mask(x=>x.fill(LKp)),mRK=mask(x=>x.fill(RKp));
+ // distance inside the cut kidney (design units), for capsule / cortex bands
+ const D=new Float32Array(N);{const S2=Math.SQRT2;for(let i=0;i<N;i++)D[i]=mRK[i]>0.5?1e9:0;
+  for(let y=1;y<TH-1;y++)for(let x=1;x<TW-1;x++){const i=y*TW+x;if(!D[i])continue;D[i]=Math.min(D[i],D[i-1]+1,D[i-TW]+1,D[i-TW-1]+S2,D[i-TW+1]+S2);}
+  for(let y=TH-2;y>0;y--)for(let x=TW-2;x>0;x--){const i=y*TW+x;if(!D[i])continue;D[i]=Math.min(D[i],D[i+1]+1,D[i+TW]+1,D[i+TW+1]+S2,D[i+TW-1]+S2);}
+  for(let i=0;i<N;i++)D[i]=D[i]/Q;}
+ // ray length from the sinus centre to the outline
+ const Rr=a=>{let r=20;while(r<420&&tc.isPointInPath(RKp,S0[0]+Math.cos(a)*r,S0[1]+Math.sin(a)*r))r+=2;return r;};
+ const CTX=62,RA=60,HW=0.27,PY=[-132,-88,-44,0,44,88,132].map(d=>d*Math.PI/180);
+ const U=a=>[Math.cos(a),Math.sin(a)],at=(a,r)=>[S0[0]+Math.cos(a)*r,S0[1]+Math.sin(a)*r];
+ // pyramids: apex (papilla) toward the sinus, broad base under the cortex
+ const PYR=PY.filter(a=>Math.min(Rr(a-HW),Rr(a),Rr(a+HW))-CTX-4>RA+45).map(a=>{const pts=[];pts.push(at(a-0.09,RA+16));for(let k=0;k<=10;k++){const b=a-HW+2*HW*k/10;pts.push(at(b,Rr(b)-CTX-4));}pts.push(at(a+0.09,RA+16));return{a,pts,tip:at(a,RA)};});
+ const mPyr=mask(x=>{for(const p of PYR){x.beginPath();x.moveTo(...p.pts[0]);for(let k=1;k<p.pts.length;k++)x.lineTo(...p.pts[k]);x.quadraticCurveTo(...at(p.a,RA-6),...p.pts[0]);x.closePath();x.fill();}});
+ // sinus (fat), calyces and pelvis
+ const HIL=[[1046,440],[1040,520]];
+ const mSin=mask(x=>{x.save();x.clip(RKp);x.beginPath();x.arc(S0[0],S0[1],82,0,7);x.fill();x.beginPath();x.moveTo(1095,420);x.lineTo(1020,400);x.lineTo(1020,560);x.lineTo(1095,540);x.closePath();x.fill();x.restore();});
+ const mCal=mask(x=>{x.save();x.clip(RKp);x.lineCap="round";for(const p of PYR){const c=at(p.a,RA-2);x.beginPath();x.arc(c[0],c[1],23,0,7);x.fill();x.lineWidth=26;x.beginPath();x.moveTo(...c);x.lineTo(...at(p.a,24));x.stroke();}x.restore();});
+ const mPel=mask(x=>{x.save();x.clip(RKp);x.beginPath();x.ellipse(S0[0]-8,S0[1]+8,40,50,0,0,7);x.fill();x.beginPath();x.moveTo(1080,470);x.quadraticCurveTo(1050,486,1020,498);x.lineTo(1020,534);x.quadraticCurveTo(1060,536,1088,520);x.closePath();x.fill();x.restore();});
+ // vessels: renal artery / vein stubs (cut ends in the middle) and their branches in the cut kidney
+ const ART=[[[548,436],[624,431],[700,428]],[[900,428],[976,431],[1046,440]]],VEN=[[[552,480],[626,481],[700,482]],[[900,482],[974,481],[1044,480]]];
+ const quad=(x,p)=>{x.beginPath();x.moveTo(...p[0]);x.quadraticCurveTo(...p[1],...p[2]);x.stroke();};
+ const branches=(x,off,col)=>{x.save();x.clip(RKp);x.lineCap="round";x.lineJoin="round";
+  x.lineWidth=9;x.beginPath();x.moveTo(...(col?HIL[0]:[1044,482]));x.quadraticCurveTo(S0[0]-24,S0[1]+(col?-24:4),S0[0],S0[1]+(col?-10:6));x.stroke();
+  for(let k=0;k<PY.length-1;k++){const m=(PY[k]+PY[k+1])/2+off,rb=Rr(m)-CTX;
+   x.lineWidth=5.5;x.beginPath();x.moveTo(...at(m,22));x.lineTo(...at(m,rb-2));x.stroke();
+   x.lineWidth=3.6;x.beginPath();for(let j=0;j<=12;j++){const b=m-0.36+0.72*j/12,p=at(b,Rr(b)-CTX-1);j?x.lineTo(...p):x.moveTo(...p);}x.stroke();
+   x.lineWidth=1.8;for(let j=0;j<4;j++){const b=m-0.3+0.6*j/3+(col?0:0.05),r0=Rr(b)-CTX-1;x.beginPath();x.moveTo(...at(b,r0));x.lineTo(...at(b+0.01,r0+CTX*0.75));x.stroke();}}
+  x.restore();};
+ const mArt=mask(x=>{x.lineCap="round";x.lineWidth=20;for(const p of ART)quad(x,p);branches(x,-0.035,1);});
+ const mVen=mask(x=>{x.lineCap="round";x.lineWidth=26;for(const p of VEN)quad(x,p);branches(x,0.035,0);});
+ const mArtS=mask(x=>{x.lineCap="round";x.lineWidth=20;for(const p of ART)quad(x,p);}),mVenS=mask(x=>{x.lineCap="round";x.lineWidth=26;for(const p of VEN)quad(x,p);});
+ const URE=[[[556,512],[600,548],[604,640],[612,1000]],[[1036,512],[1000,548],[996,640],[988,1000]]];
+ const mUre=mask(x=>{x.lineCap="round";for(const u of URE){x.lineWidth=24;x.beginPath();x.moveTo(...u[0]);x.bezierCurveTo(...u[1],...u[2],...u[3]);x.stroke();}});
+ // glomeruli dots in the cortex
+ const GL=[];for(let k=0;k<1400;k++){const x0=935+R()*400,y0=170+R()*620;if(!tc.isPointInPath(RKp,x0,y0))continue;GL.push([x0,y0,1.6+R()*1.2]);}
+ const mGlo=mask(x=>{for(const g of GL){x.beginPath();x.arc(g[0],g[1],g[2],0,7);x.fill();}});
+ /* ---------- nephron (magnified) ---------- */
+ const G=[745,140];
+ const clipI=x=>{x.beginPath();x.arc(IC[0],IC[1],IR-6,0,7);x.clip();};
+ const PCT=[[773,126],[788,110],[805,118],[801,138],[816,152],[832,140],[826,120],[840,106],[854,118],[852,140],[852,160]],LOOPD=[[852,160],[852,262]],LOOPA=[[872,262],[872,180]],
+  DCT=[[872,180],[884,166],[878,150],[890,138],[905,146]],CD=[[905,40],[905,300]];
+ const poly=(x,P)=>{x.beginPath();x.moveTo(...P[0]);for(let k=1;k<P.length-1;k++){const m=[(P[k][0]+P[k+1][0])/2,(P[k][1]+P[k+1][1])/2];x.quadraticCurveTo(...P[k],...m);}x.lineTo(...P[P.length-1]);x.stroke();};
+ const mTub=mask(x=>{clipI(x);x.lineCap="round";x.lineJoin="round";x.lineWidth=13;poly(x,PCT);x.lineWidth=8;poly(x,LOOPD);x.lineWidth=10;x.beginPath();x.moveTo(852,258);x.quadraticCurveTo(862,282,872,258);x.stroke();poly(x,LOOPA);x.lineWidth=11;poly(x,DCT);});
+ const mCD=mask(x=>{clipI(x);x.lineCap="round";x.lineWidth=16;poly(x,CD);});
+ const mCap=mask(x=>{clipI(x);x.lineWidth=7;x.beginPath();x.arc(G[0],G[1],33,(135+40)*Math.PI/180,(135-40+360)*Math.PI/180);x.stroke();});
+ const GT=[[-8,-8,10],[8,-10,9],[12,6,10],[-2,10,9],[-12,4,9],[2,-1,8],[-6,15,7],[14,-2,7]];
+ const mGlm=mask(x=>{clipI(x);for(const g of GT){x.beginPath();x.arc(G[0]+g[0],G[1]+g[1],g[2],0,7);x.fill();}});
+ const mGd=mask(x=>{clipI(x);for(const g of GT){const cx=G[0]+g[0],cy=G[1]+g[1],gr=x.createRadialGradient(cx-g[2]*0.3,cy-g[2]*0.3,0,cx,cy,g[2]);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(0.7,"rgba(255,255,255,.6)");gr.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=gr;x.beginPath();x.arc(cx,cy,g[2],0,7);x.fill();}});
+ const mAff=mask(x=>{clipI(x);x.lineCap="round";x.lineWidth=10;x.beginPath();x.moveTo(684,236);x.quadraticCurveTo(706,196,728,162);x.stroke();});
+ const mEff=mask(x=>{clipI(x);x.lineCap="round";x.lineWidth=8;x.beginPath();x.moveTo(722,152);x.quadraticCurveTo(700,166,680,188);x.stroke();});
+ const mIns=mask(x=>{x.beginPath();x.arc(IC[0],IC[1],IR,0,7);x.fill();});
+ // anchors from the geometry
+ {const T=id=>TAGS.find(t=>t[0]===id);const set=(id,p)=>{const t=T(id);t[1]=p[0];t[2]=p[1];};
+  set(2,at(PY[3],(RA+Rr(PY[3])-CTX)/2+10));set(3,at(PY[4],RA-2));set(4,[S0[0]-14,S0[1]+14]);const mc_=(PY[3]+PY[4])/2;set(8,at(mc_,Rr(mc_)-CTX-30));
+  set(1,at(-0.12,Rr(-0.12)-30));set(9,at(0.5,Rr(0.5)-2));set(14,at(PY[2]-0.36,48));SRC=at(-0.62,Rr(-0.62)-28);}
+ FLOW={blood:[[[900,428],[976,431],[1046,440],[1074,452]],[[684,236],[706,196],[728,162]]],
+  filt:[PCT.concat([[852,262],[862,276],[872,262],[872,180]],DCT.slice(1),[[905,150],[905,245]])],
+  urine:[[[S0[0]-6,S0[1]+10],[1060,510],[1036,514],[1012,540],[1000,600],[996,660],[992,900]]]};
+ /* ---------- blurs ---------- */
+ const bLK=blur(mLK,34),bLK2=blur(mLK,95),bRK=blur(mRK,40),bArt=blur(mArtS,8),bVen=blur(mVenS,10),bUre=blur(mUre,9),bCal=blur(mCal,6),bPel=blur(mPel,10),bPyr=blur(mPyr,3),bSin=blur(mSin,4),
+  bTub=blur(mTub,3.5),bCD=blur(mCD,4.5),bAff=blur(mAff,3),bEff=blur(mEff,3);
+ /* ---------- paint ---------- */
+ const H=new Float32Array(N),A=new Float32Array(N),C=new Float32Array(N*3),ID=new Uint8Array(N).fill(255),G_=new Float32Array(N),M=new Uint8Array(N),UA=new Float32Array(N);
+ const paint=(i,m,h,col,id,gl_,mat=0)=>{if(m<=0)return;H[i]+=(h-H[i])*m;for(let k=0;k<3;k++)C[i*3+k]+=(col[k]-C[i*3+k])*m;if(m>0.5){ID[i]=id;M[i]=mat;}G_[i]+=(gl_-G_[i])*m;};
+ const mix3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ const pr=b=>rnd(Math.min(1,Math.max(0,(b-0.5)*2)));
+ for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const i=y*TW+x,dx=x/Q,dy=y/Q;
+  // tubes outside the kidneys: ureters (fade out downward), vessel stubs with cut ends
+  if(mUre[i]>0){UA[i]=mUre[i]*(1-sst(880,985,dy));const p=pr(bUre[i]);const c=mix3([0.72,0.55,0.38],[0.97,0.88,0.72],p*0.8);paint(i,UA[i],0.08+0.5*p,c,5,0.7);}
+  for(const[m,b,col,id,cut]of[[mVenS,bVen,[0.2,0.33,0.82],7,13],[mArtS,bArt,[0.86,0.13,0.13],6,10]])if(m[i]>0){const p=pr(b[i]);let c=mix3(col.map(v=>v*0.55),col.map(v=>Math.min(1,v*1.25+0.1)),p);
+   let h=0.1+0.55*p;const e1=Math.abs(dx-700),e2=Math.abs(dx-900);if(Math.min(e1,e2)<4){const lum=pr(b[i])>0.45?1:0;c=lum?col.map(v=>v*0.3):col.map(v=>v*0.75);h-=0.12*lum;}
+   paint(i,m[i],h,c,id,0.8);}
+  // outer kidney: smooth glossy capsule
+  if(mLK[i]>0){const p=pr(bLK[i]),p2=Math.pow(sst(0.5,0.97,bLK2[i]),0.75),f=fbm(dx*0.008,dy*0.008),g=fbm(dx*0.04+3,dy*0.04);let c=mix3([0.46,0.06,0.06],[0.8,0.2,0.16],0.25+0.3*p+0.3*p2+0.15*f);c=c.map(v=>v*(0.94+0.1*g));
+   paint(i,mLK[i],0.06+0.42*p+0.46*p2+0.006*g,c,0,0.9);}
+  // cut kidney
+  if(mRK[i]>0){const d=D[i],th=Math.atan2(dy-S0[1],dx-S0[0]);const ray=Math.pow(0.5+0.5*Math.sin(th*170+fbm(dx*0.03,dy*0.03)*4),5);
+   let c,id,h=0.55,gs=0.45;
+   if(d<5){c=mix3([0.78,0.3,0.26],[0.95,0.55,0.48],d/5);id=9;h=0.57;gs=0.8;}
+   else{c=mix3([0.78,0.22,0.18],[0.9,0.4,0.3],ray*0.5+0.12*fbm(dx*0.05,dy*0.05));id=d<CTX?1:8;}
+   paint(i,mRK[i],h,c,id,gs);
+   if(mGlo[i]>0&&d>8&&d<CTX-4){const w=mGlo[i];for(let k=0;k<3;k++)C[i*3+k]+=([0.45,0.06,0.07][k]-C[i*3+k])*w*0.85;H[i]+=0.006*w;}
+   if(mSin[i]>0){const f=fbm(dx*0.06,dy*0.06);paint(i,mSin[i],0.5+0.02*f,mix3([0.96,0.86,0.55],[0.99,0.93,0.7],f),14,0.55);}
+   if(mCal[i]>0){const p=Math.min(1,bCal[i]*1.6);paint(i,mCal[i],0.47-0.03*p,mix3([0.82,0.66,0.5],[0.97,0.87,0.72],p),3,0.7);}
+   if(mPel[i]>0){const p=Math.min(1,bPel[i]*1.5);paint(i,mPel[i],0.45-0.04*p,mix3([0.8,0.64,0.48],[0.98,0.89,0.75],p),4,0.75);}
+   if(mPyr[i]>0){const sp=Math.pow(0.5+0.5*Math.sin(th*230+fbm(dx*0.02,dy*0.02)*3),3);const r=Math.hypot(dx-S0[0],dy-S0[1]);const tip=1-sst(RA,RA+40,r);
+    const c2=mix3(mix3([0.55,0.1,0.1],[0.72,0.2,0.18],sp*0.6),[0.86,0.42,0.36],tip*0.6);paint(i,mPyr[i],0.565+0.004*sp,c2,2,0.5);}
+   const va=mArt[i]*(1-mArtS[i]),vv=mVen[i]*(1-mVenS[i]);
+   if(vv>0)paint(i,vv,0.6,[0.24,0.36,0.86],7,0.85);if(va>0)paint(i,va,0.61,[0.9,0.16,0.15],6,0.85);}
+  // magnified nephron
+  if(mIns[i]>0){const m=mIns[i],ir=Math.hypot(dx-IC[0],dy-IC[1]);
+   let h=0.22+0.04*fbm(dx*0.05,dy*0.05),c=mix3([0.18,0.06,0.09],[0.3,0.1,0.14],fbm(dx*0.03,dy*0.03)),id=10,gs=0.4,mt=0;
+   const tube=(mm,bb,col,idd,hh0)=>{const w=mm[i];if(w<=0)return;const p=pr(bb[i]);h+=(hh0+0.25*p-h)*w;c=mix3(c,mix3(col.map(v=>v*0.6),col.map(v=>Math.min(1,v*1.15)),p),w);if(w>0.5)id=idd;gs=0.75;};
+   tube(mCD,bCD,[0.86,0.7,0.42],13,0.46);tube(mTub,bTub,[0.98,0.82,0.52],12,0.5);tube(mEff,bEff,[0.62,0.12,0.32],11,0.52);tube(mAff,bAff,[0.9,0.14,0.15],11,0.52);
+   if(mGlm[i]>0){const w=mGlm[i],dm=mGd[i];h+=(0.5+0.3*dm-h)*w;c=mix3(c,mix3([0.55,0.05,0.08],[0.98,0.4,0.38],dm*0.8),w);if(w>0.5)id=11;gs=0.85;}
+   if(mCap[i]>0){const w=mCap[i];h+=(0.74-h)*w;c=mix3(c,[0.8,0.88,0.97],w);if(w>0.5){id=11;mt=1;}gs=1;}
+   if(ir>IR-11){const t=(ir-(IR-5.5))/5.5;h=0.84+0.12*Math.sqrt(Math.max(0,1-t*t));c=[0.74,0.86,0.98];id=10;mt=1;gs=1;}
+   paint(i,m,h,c,id,gs,mt);}
+  A[i]=Math.max(UA[i],mArtS[i],mVenS[i],mLK[i],mRK[i],mIns[i]);
+ }
+ // soft outlines where structure changes
+ const Eg=new Float32Array(N),r=Math.max(1,Math.round(1.1*Q));
+ for(let y=r;y<TH-r;y++)for(let x=r;x<TW-r;x++){const i=y*TW+x,a=ID[i];if(A[i]<0.2)continue;
+  for(const j of[i-r,i+r,i-r*TW,i+r*TW])if(ID[j]!==a&&!((a===1&&ID[j]===8)||(a===8&&ID[j]===1))){Eg[i]=1;break;}}
+ const bE=blur(Eg,0.7);
+ for(let i=0;i<N;i++){const e=Math.min(1,bE[i]*1.4);const kk=M[i]===1?0.12:0.3;if(e>0)for(let k=0;k<3;k++)C[i*3+k]*=1-kk*e;}
+ const Hb=blur(H,22),bA=blur(A,36);
+ const t1=new Float32Array(N*4),t2=new Uint8Array(N*4),t3=new Uint8Array(N*4);
+ for(let i=0;i<N;i++){t1[i*4]=H[i];t1[i*4+1]=Math.max(0.2,Math.min(1,1-Math.max(0,Hb[i]-H[i])*2.4));t1[i*4+2]=G_[i];t1[i*4+3]=A[i];
+  for(let k=0;k<3;k++)t2[i*4+k]=Math.min(255,Math.max(0,C[i*3+k])*255);t2[i*4+3]=bA[i]*255;t3[i*4]=ID[i];t3[i*4+1]=M[i];t3[i*4+3]=255;}
+ /* ---------- hidden back half ---------- */
+ const BW=400,BH=250,NB=BW*BH,tb=new Float32Array(NB*4);
+ const lo=m=>{const o=new Uint8Array(NB);for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const ix=Math.min(TW-1,Math.round((x*4+2)*Q)),iy=Math.min(TH-1,Math.round((y*4+2)*Q));o[y*BW+x]=m[iy*TW+ix]>0.5?1:0;}return o;};
+ const infl=(m,r)=>{const d=new Float32Array(NB),S2=Math.SQRT2;for(let i=0;i<NB;i++)d[i]=m[i]?1e9:0;const g=(x,y)=>(x<0||y<0||x>=BW||y>=BH)?0:d[y*BW+x];
+  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const i=y*BW+x;if(!d[i])continue;d[i]=Math.min(d[i],g(x-1,y)+1,g(x,y-1)+1,g(x-1,y-1)+S2,g(x+1,y-1)+S2);}
+  for(let y=BH-1;y>=0;y--)for(let x=BW-1;x>=0;x--){const i=y*BW+x;if(!d[i])continue;d[i]=Math.min(d[i],g(x+1,y)+1,g(x,y+1)+1,g(x+1,y+1)+S2,g(x-1,y+1)+S2);}
+  const m1=new Float32Array(NB),m2=new Float32Array(NB);
+  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){let v=0;for(let k=Math.max(0,x-r);k<=Math.min(BW-1,x+r);k++)v=Math.max(v,d[y*BW+k]);m1[y*BW+x]=v;}
+  for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){let v=0;for(let k=Math.max(0,y-r);k<=Math.min(BH-1,y+r);k++)v=Math.max(v,m1[k*BW+x]);m2[y*BW+x]=v;}
+  const o=new Float32Array(NB);for(let i=0;i<NB;i++){if(!d[i])continue;const Rw=Math.max(4,(m2[i]-0.5)*4),dd=Math.min(Rw,(d[i]-0.5)*4);o[i]=Math.sqrt(Math.max(0,2*Rw*dd-dd*dd));}return o;};
+ const iLK=infl(lo(mLK),60),iRK=infl(lo(mRK),60),iU=infl(lo(UA),6),iV=infl(lo(mVenS),6),iAr=infl(lo(mArtS),6);
+ for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const k=y*BW+x,X=x*4+2,Y=y*4+2;let b=0,id=255;
+  const ri=Math.hypot(X-IC[0],Y-IC[1]);if(ri<IR){b=0.3*Math.sqrt(IR*IR-ri*ri);id=10;}
+  if(iU[k]>b){b=iU[k];id=5;}if(iV[k]>b){b=iV[k];id=7;}if(iAr[k]>b){b=iAr[k];id=6;}
+  const kl=iLK[k]*0.55,kr=iRK[k]*0.55;if(kl>b){b=kl;id=0;}if(kr>b){b=kr;id=9;}
+  tb[k*4]=b;tb[k*4+1]=id;}
+ LWa=new Float32Array(NB);DWa=new Float32Array(NB);
+ const OW=800,OH=500,to=new Float32Array(OW*OH*2);
+ mc.width=mc.height=1;return{t1,t2,t3,tb,BW,BH,A,H,to,OW,OH,SB:()=>0};
+}
+/* ================= WebGL: real 3D relief ================= */
+const canvas=document.getElementById("gl");
+const gl=canvas.getContext("webgl2",{antialias:true,alpha:false});
+if(!gl){const e=document.getElementById("err");e.style.display="grid";e.textContent=I18N[LANG].noGL;throw new Error("no webgl2");}
+const DEP=70,FCAM=2600,YAW=0.46,PIT=0.24; // relief depth, camera distance, max yaw ~26°, max pitch ~14°
+const COMMON=`precision highp float;precision highp int;const vec2 DS=vec2(1600.0,1000.0);
+uniform sampler2D uT1,uT2,uTB,uTBo;uniform highp usampler2D uT3;uniform float uBr;
+uniform mat3 uR;uniform vec2 uP0,uC,uVP;uniform float uS,uF,uDep,uTime,uStep;uniform int uSel,uBack,uPick,uNX;
+vec4 proj(vec3 q,out vec3 p){p=uR*q;float w=uF/(uF-p.z);vec2 sp=uC+uS*p.xy*w;return vec4(sp.x/uVP.x*2.0-1.0,1.0-sp.y/uVP.y*2.0,-p.z/2600.0,1.0);}`;
+const MVS=`#version 300 es
+${COMMON}
+out vec2 vD;out vec3 vN;out vec3 vP;
+vec2 h1(vec2 d){vec4 t=texture(uT1,d/DS);return vec2(t.r,t.a);}
+float hF(vec2 d){vec2 e=vec2(3.0,0.0);vec2 s=2.0*h1(d)+h1(d+e)+h1(d-e)+h1(d+e.yx)+h1(d-e.yx);
+ if(s.y<5.9){for(int k=0;k<12;k++){float t=float(k)*0.5236;s+=h1(d+vec2(cos(t),sin(t))*8.0);}} // near the outline: carry the height outward so the edge stays crisp
+ return s.x/max(s.y,0.3)*uDep;}
+float zS(vec2 d){if(uBack==0)return hF(d);float b=texture(uTB,d/DS).r;return hF(d)*exp(-b/16.0)-b;}
+float al(vec2 d){return texture(uT1,d/DS).a;}
+// back mesh: vertices just outside the outline are moved onto it, so the rounded back meets the cut face along a clean edge
+vec2 snapE(vec2 d,out vec2 dir){dir=vec2(0.0);if(al(d)>=0.5)return d;float e=6.0;
+ vec2 g=vec2(texture(uT2,(d+vec2(e,0.0))/DS).a-texture(uT2,(d-vec2(e,0.0))/DS).a,texture(uT2,(d+vec2(0.0,e))/DS).a-texture(uT2,(d-vec2(0.0,e))/DS).a);
+ if(dot(g,g)<1e-10)return d;vec2 u=normalize(g);float lo=0.0,hi=-1.0;
+ for(int k=1;k<=14;k++){float t=float(k);if(al(d+u*t)>=0.5){hi=t;break;}lo=t;}
+ if(hi<0.0)return d;for(int k=0;k<6;k++){float m=(lo+hi)*0.5;if(al(d+u*m)>=0.5)hi=m;else lo=m;}
+ dir=u;return d+u*hi;}
+void main(){int i=gl_VertexID;vec2 d=vec2(float(i%uNX),float(i/uNX))*uStep;vec2 sd=vec2(0.0);
+ if(uBack==1)d=snapE(d,sd);
+ float z=zS(d);float e=uStep*0.75;float zx=zS(d+vec2(e,0.0))-zS(d-vec2(e,0.0)),zy=zS(d+vec2(0.0,e))-zS(d-vec2(0.0,e));
+ vec3 n=normalize(vec3(-zx,-zy,2.0*e));if(uBack==1)n=-n;
+ if(dot(sd,sd)>0.5){z=hF(d);n=normalize(vec3(-sd,-0.15));}
+ vec4 t=texture(uTB,d/DS);float cx=d.x<860.0?660.0:1060.0;float w=max(t.b,t.a);
+ vec2 dd=d+uBr*vec2(t.b*(d.x-cx)*0.05,w*(d.y-300.0)*0.07);z*=1.0+0.1*uBr*t.b;
+ vec3 p;gl_Position=proj(vec3(dd-uP0,z),p);vD=d;vN=uR*n;vP=p;}`;
+const MFS=`#version 300 es
+${COMMON}
+in vec2 vD;in vec3 vN;in vec3 vP;out vec4 o;
+float h3(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
+float Hh(vec2 d){return texture(uT1,d/DS).r;}
+float D_GGX(float NoH,float a){float a2=a*a;float d=NoH*NoH*(a2-1.0)+1.0;return a2/(3.14159*d*d);}
+void main(){
+ vec2 p=vD;vec4 a=texture(uT1,p/DS);
+ if(a.a<(uBack==1?0.04:0.34))discard;
+ uint id,mat;
+ if(uBack==0){uvec4 t=texelFetch(uT3,ivec2(p/DS*vec2(textureSize(uT3,0))),0);id=t.r;mat=t.g;}
+ else{id=uint(texelFetch(uTB,ivec2(p/DS*vec2(textureSize(uTB,0))),0).g+0.5);mat=0u;}
+ if(uPick==1){if(a.a<0.5)discard;o=vec4(float(id+1u)/255.0,0.0,0.0,1.0);return;}
+ vec3 N,alb;float ao,gls;
+ if(uBack==0){float e=0.9;float hx=Hh(p+vec2(e,0.0))-Hh(p-vec2(e,0.0)),hy=Hh(p+vec2(0.0,e))-Hh(p-vec2(0.0,e));
+  N=normalize(uR*normalize(vec3(-hx*80.0/(2.0*e),-hy*80.0/(2.0*e),1.0)));
+  alb=pow(texture(uT2,p/DS).rgb,vec3(2.2));ao=a.g;gls=a.b;}
+ else{N=normalize(vN);float f=vn(p*0.05);vec3 c=vec3(0.94,0.6,0.55);
+  if(id==0u||id==9u)c=vec3(0.66,0.14,0.12)*(0.9+0.15*f);else if(id==5u)c=vec3(0.9,0.78,0.6);else if(id==6u)c=vec3(0.86,0.13,0.13);
+  else if(id==7u)c=vec3(0.2,0.33,0.82);else if(id==10u)c=vec3(0.74,0.86,0.98);
+  mat=id==10u?1u:0u;
+  alb=pow(c,vec3(2.2));ao=1.0;gls=0.75;}
+ alb*=0.95+0.08*vn(p*0.08);
+ vec3 V=normalize(vec3(0.0,0.0,uF)-vP);
+ vec3 L1=normalize(vec3(-0.45,-0.62,0.66)),L2=normalize(vec3(0.75,0.25,0.6)),L3=normalize(vec3(0.1,0.9,0.4));
+ float n1=dot(N,L1),n2=max(dot(N,L2),0.0),n3=max(dot(N,L3),0.0);
+ vec3 col=alb*(1.2*max((n1+0.4)/1.4,0.0)+0.32*n2+0.18*n3+0.3*(0.6+0.4*max(N.z,0.0)))*mix(0.5,1.0,ao);
+ vec3 H1=normalize(L1+V),H2=normalize(L2+V);
+ float nh1=max(dot(N,H1),0.0),nh2=max(dot(N,H2),0.0);
+ float F=0.04+0.96*pow(1.0-max(dot(N,V),0.0),4.0);
+ col+=vec3(1.0)*(D_GGX(nh1,0.1)*0.05+D_GGX(nh1,0.28)*0.05)*gls*max(n1,0.0);
+ col+=vec3(0.9,0.95,1.0)*D_GGX(nh2,0.2)*0.025*gls*n2;
+ if(mat==1u){col=mix(col,vec3(0.55,0.85,1.0)*0.9,0.18);col+=vec3(0.75,0.9,1.0)*(D_GGX(nh1,0.045)*0.09+D_GGX(nh2,0.06)*0.05)+vec3(0.45,0.75,1.0)*F*0.9;}
+ if(mat==2u){col+=vec3(1.0)*D_GGX(nh1,0.06)*0.08+vec3(0.85,0.9,1.0)*F*0.35;}
+ if(mat==3u){col+=vec3(0.7,0.85,1.0)*D_GGX(nh1,0.05)*0.04;}
+ if(mat==4u){col+=vec3(1.0,0.5,0.32)*F*0.6+vec3(1.0,0.95,0.9)*D_GGX(nh1,0.07)*0.05;}
+ if(id==7u||id==11u)col+=vec3(1.0)*D_GGX(nh1,0.05)*0.05*gls;
+ if(uBack==1)col+=alb*0.2;
+ float sel=(uSel>=0&&int(id)==uSel)?1.0:0.0;
+ col=mix(col,col*0.65+vec3(1.0,0.55,0.25)*0.6,sel*(0.5+0.25*sin(uTime*4.0)));
+ col=col/(1.0+col*0.22);
+ o=vec4(pow(col,vec3(1.0/2.2)),smoothstep(0.34,0.62,a.a));}`;
+const GVS=`#version 300 es
+${COMMON}
+out vec2 vD;out vec3 vP;
+float zb(vec2 d){vec2 t=texture(uTBo,d/DS).rg;float ch=smoothstep(240.0,420.0,d.y)*(1.0-smoothstep(860.0,1000.0,d.y));return t.r+uBr*16.0*ch*smoothstep(72.0,170.0,t.r);}
+void main(){int i=gl_VertexID;vec2 d=vec2(float(i%uNX),float(i/uNX))*uStep;vec3 p;gl_Position=proj(vec3(d-uP0,zb(d)),p);vD=d;vP=p;}`;
+const GFS=`#version 300 es
+${COMMON}
+in vec2 vD;in vec3 vP;out vec4 o;
+float zb(vec2 d){vec2 t=texture(uTBo,d/DS).rg;float ch=smoothstep(240.0,420.0,d.y)*(1.0-smoothstep(860.0,1000.0,d.y));return t.r+uBr*16.0*ch*smoothstep(72.0,170.0,t.r);}
+float D_GGX(float NoH,float a){float a2=a*a;float d=NoH*NoH*(a2-1.0)+1.0;return a2/(3.14159*d*d);}
+void main(){float m=texture(uTBo,vD/DS).g;float a=smoothstep(0.3,0.7,m)*smoothstep(0.0,110.0,vD.y)*smoothstep(1000.0,930.0,vD.y);if(a<0.01)discard;
+ float e=2.5;float zx=zb(vD+vec2(e,0.0))-zb(vD-vec2(e,0.0)),zy=zb(vD+vec2(0.0,e))-zb(vD-vec2(0.0,e));
+ vec3 N=normalize(uR*normalize(vec3(-zx,-zy,2.0*e)));vec3 V=normalize(vec3(0.0,0.0,uF)-vP);
+ float nv=max(dot(N,V),0.0),fr=pow(1.0-nv,2.3);
+ vec3 L1=normalize(vec3(-0.45,-0.62,0.66)),L2=normalize(vec3(0.75,0.25,0.6));
+ float sp=D_GGX(max(dot(N,normalize(L1+V)),0.0),0.16)*0.05+D_GGX(max(dot(N,normalize(L2+V)),0.0),0.24)*0.025;
+ vec3 col=mix(vec3(0.32,0.58,1.0),vec3(0.74,0.9,1.0),fr);float al=(0.07+0.6*fr)*a;
+ o=vec4(col*al+vec3(0.85,0.93,1.0)*sp*a,min(1.0,al+sp*0.4*a));}`;
+const BVS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0.0,1.0);}`;
+const BFS=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 uRes;
+void main(){vec2 sq=gl_FragCoord.xy/uRes;sq.y=1.0-sq.y;float vg=length((sq-vec2(0.5,0.48))*vec2(uRes.x/uRes.y,1.0));
+ o=vec4(mix(vec3(0.07,0.1,0.17),vec3(0.015,0.025,0.05),smoothstep(0.0,1.1,vg)),1.0);}`;
+const SVS=`#version 300 es
+${COMMON}
+out vec2 vD;
+void main(){vec2 c[6]=vec2[6](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1));vec2 d=c[gl_VertexID]*(DS+vec2(200.0))-vec2(100.0);vec3 p;gl_Position=proj(vec3(d-uP0,-140.0),p);gl_Position.z=0.99;vD=d;}`;
+const SFS=`#version 300 es
+${COMMON}
+in vec2 vD;out vec4 o;void main(){vec2 s=(vD-vec2(10.0,22.0))/DS;float a=texture(uT2,clamp(s,0.0,1.0)).a*smoothstep(0.0,0.04,s.x)*smoothstep(0.0,0.06,s.y)*smoothstep(1.0,0.96,s.x)*smoothstep(1.0,0.94,s.y);o=vec4(0.0,0.0,0.0,0.45*a);}`;
+function prog(vs,fs){const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;};
+ const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+ const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return{p,u};}
+const PM=prog(MVS,MFS),PB=prog(BVS,BFS),PS=prog(SVS,SFS),PG=prog(GVS,GFS);const vao=gl.createVertexArray();
+let T1,T2,T3,TB,TBo,MF,MB,MG,HL=null,HLN=0;
+function upload(b){const mk=f=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ T1=mk(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,TW,TH,0,gl.RGBA,gl.FLOAT,b.t1);
+ T2=mk(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,TW,TH,0,gl.RGBA,gl.UNSIGNED_BYTE,b.t2);
+ T3=mk(gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8UI,TW,TH,0,gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,b.t3);
+ TB=mk(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,b.BW,b.BH,0,gl.RGBA,gl.FLOAT,b.tb);
+ TBo=mk(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG16F,b.OW,b.OH,0,gl.RG,gl.FLOAT,b.to);
+ // meshes: only cells near the drawing are kept
+ const SA=(x,y)=>b.A[Math.min(TH-1,Math.round(y*Q))*TW+Math.min(TW-1,Math.round(x*Q))];
+ const grid=(step,SA)=>{const nx=Math.round(DW/step)+1,ny=Math.round(DH/step)+1,on=new Uint8Array(nx*ny);
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)on[y*nx+x]=SA(x*step,y*step)>0.01?1:0;
+  const idx=[];for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){let k=0;for(let dy=-1;dy<=2&&!k;dy++)for(let dx=-1;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<nx&&yy<ny&&on[yy*nx+xx]){k=1;break;}}
+   if(k){const i=y*nx+x;idx.push(i,i+1,i+nx,i+1,i+nx+1,i+nx);}}
+  const v=gl.createVertexArray();gl.bindVertexArray(v);const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(idx),gl.STATIC_DRAW);gl.bindVertexArray(null);
+  return{vao:v,n:idx.length,nx,step};};
+ MF=grid(4,SA);MB=grid(4,SA);MG=grid(4,b.SB);
+ // CPU copy of the front surface height (same filter as the vertex shader) for labels and rays
+ HLN=DW/4+1;const hn=DH/4+1;HL=new Float32Array(HLN*hn);const SH=(x,y)=>{x=Math.max(0,Math.min(DW,x));y=Math.max(0,Math.min(DH,y));const i=Math.min(TH-1,Math.round(y*Q))*TW+Math.min(TW-1,Math.round(x*Q));return[b.H[i],b.A[i]];};
+ for(let y=0;y<hn;y++)for(let x=0;x<HLN;x++){const X=x*4,Y=y*4;let sh=0,sa=0;for(const[t,w]of[[SH(X,Y),2],[SH(X+3,Y),1],[SH(X-3,Y),1],[SH(X,Y+3),1],[SH(X,Y-3),1]]){sh+=t[0]*w;sa+=t[1]*w;}HL[y*HLN+x]=sh/Math.max(sa,0.3)*DEP;}}
+function surfZ(x,y){if(!HL)return 0;const gx=Math.max(0,Math.min(HLN-1.001,x/4)),gy=Math.max(0,Math.min(DH/4-0.001,y/4));const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*HLN+ix;
+ return(HL[i]*(1-fx)+HL[i+1]*fx)*(1-fy)+(HL[i+HLN]*(1-fx)+HL[i+HLN+1]*fx)*fy;}
+let W=1,Hh=1,HQ=true;
+function resize(){const dpr=Math.min(devicePixelRatio||1,HQ?2:1.25);let w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);const cap=HQ?3.4e6:1.3e6;if(w*h>cap){const k=Math.sqrt(cap/(w*h));w=Math.round(w*k);h=Math.round(h*k);}
+ W=w;Hh=h;canvas.width=W;canvas.height=Hh;layout();}
+
+/* ================= view ================= */
+const st={br:0,bcard:false,tilt:[0,0],tiltT:[0,0],drag:null,lastInput:-1e9,time:0,sel:-1,labels:true,zoom:1,pan:[0,0],rays:false,base:0,yaw:0,pit:0,R:[[1,0,0],[0,1,0],[0,0,1]],
+ v:{s:1,cx:0,cy:0,px:800,py:498},vt:{s:1,cx:0,cy:0,px:800,py:498}};
+const BB=[255,36,1345,960];
+function layout(){
+ const portrait=innerHeight>innerWidth*1.15;st.base=0;
+ const cardOn=st.sel>=0||st.bcard;const narrow=innerWidth<620&&st.labels;
+ const T=portrait?(narrow?112:96):84,B=innerHeight-(cardOn?document.getElementById("card").getBoundingClientRect().height+92:72)-(narrow&&!cardOn?Math.ceil(TAGS.length/2)*25+14:0);
+ const L=0,R=innerWidth;const aw=R-L,ah=Math.max(120,B-T);
+ let bw=BB[2]-BB[0],bh=BB[3]-BB[1];
+ const s0=Math.min(aw/(bw+60),ah/(bh+40));
+ const v=st.vt;v.s=s0*st.zoom;v.cx=(L+R)/2;v.cy=(T+B)/2;v.px=(BB[0]+BB[2])/2+st.pan[0];v.py=(BB[1]+BB[3])/2+st.pan[1];}
+const rot2=(x,y,a)=>[Math.cos(a)*x-Math.sin(a)*y,Math.sin(a)*x+Math.cos(a)*y];
+const mul3=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+function updR(){const cb=Math.cos(st.base),sb=Math.sin(st.base),cy=Math.cos(st.yaw),sy=Math.sin(st.yaw),cp=Math.cos(st.pit),sp=Math.sin(st.pit);
+ st.R=mul3([[1,0,0],[0,cp,sp],[0,-sp,cp]],mul3([[cy,0,sy],[0,1,0],[-sy,0,cy]],[[cb,-sb,0],[sb,cb,0],[0,0,1]]));}
+function brAt(x,y){if(!LWa)return[0,0,1];const ix=Math.max(0,Math.min(399,Math.floor(x/4))),iy=Math.max(0,Math.min(249,Math.floor(y/4))),k=iy*400+ix;const l=LWa[k],w=Math.max(l,DWa[k]),cx=x<860?660:1060;
+ return[st.br*l*(x-cx)*0.05,st.br*w*(y-300)*0.07,1+0.1*st.br*l];}
+function toScreen(x,y,dz){const R=st.R,v=st.v,b=brAt(x,y);const q=[x+b[0]-v.px,y+b[1]-v.py,surfZ(x,y)*b[2]+(dz||0)];
+ const p0=R[0][0]*q[0]+R[0][1]*q[1]+R[0][2]*q[2],p1=R[1][0]*q[0]+R[1][1]*q[1]+R[1][2]*q[2],p2=R[2][0]*q[0]+R[2][1]*q[1]+R[2][2]*q[2];
+ const w=FCAM/(FCAM-p2);return[v.cx+v.s*p0*w,v.cy+v.s*p1*w];}
+function toDesign(sx,sy){const R=st.R,v=st.v,f=FCAM,z0=DEP*0.5;const u=(sx-v.cx)/v.s,w=(sy-v.cy)/v.s;
+ const Z=(z0-R[0][2]*u-R[1][2]*w)/(R[2][2]-(R[0][2]*u+R[1][2]*w)/f);const p0=u*(f-Z)/f,p1=w*(f-Z)/f;
+ return[v.px+R[0][0]*p0+R[1][0]*p1+R[2][0]*Z,v.py+R[0][1]*p0+R[1][1]*p1+R[2][1]*Z];}
+function setCommon(u){const S=(f,n,...a)=>{if(u[n]!=null)gl[f](u[n],...a);};
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T2);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,T3);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,TB);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,TBo);S("uniform1i","uTBo",4);S("uniform1f","uBr",st.br);
+ S("uniform1i","uT1",0);S("uniform1i","uT2",1);S("uniform1i","uT3",2);S("uniform1i","uTB",3);
+ const R=st.R;S("uniformMatrix3fv","uR",false,[R[0][0],R[1][0],R[2][0],R[0][1],R[1][1],R[2][1],R[0][2],R[1][2],R[2][2]]);
+ S("uniform2f","uP0",st.v.px,st.v.py);S("uniform2f","uC",st.v.cx,st.v.cy);S("uniform2f","uVP",innerWidth,innerHeight);S("uniform1f","uS",st.v.s);S("uniform1f","uF",FCAM);S("uniform1f","uDep",DEP);
+ S("uniform1f","uTime",st.time);S("uniform1i","uSel",st.sel);}
+function drawMeshes(pk){gl.useProgram(PM.p);const u=PM.u;setCommon(u);gl.uniform1i(u.uPick,pk?1:0);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);if(!pk)gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+ gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
+ gl.uniform1i(u.uBack,1);gl.uniform1i(u.uNX,MB.nx);gl.uniform1f(u.uStep,MB.step);gl.bindVertexArray(MB.vao);gl.drawElements(gl.TRIANGLES,MB.n,gl.UNSIGNED_INT,0);
+ gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.uniform1i(u.uBack,0);gl.uniform1i(u.uNX,MF.nx);gl.uniform1f(u.uStep,MF.step);gl.bindVertexArray(MF.vao);gl.drawElements(gl.TRIANGLES,MF.n,gl.UNSIGNED_INT,0);
+ gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);}
+let PF=null;
+function pick(sx,sy){if(!MF)return -1;if(!PF||PF.w!==W||PF.h!==Hh){if(PF){gl.deleteFramebuffer(PF.fb);gl.deleteRenderbuffer(PF.c);gl.deleteRenderbuffer(PF.d);}
+  const fb=gl.createFramebuffer(),c=gl.createRenderbuffer(),d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,c);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,W,Hh);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,d);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,W,Hh);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,c);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,d);PF={fb,c,d,w:W,h:Hh};}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,PF.fb);gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);drawMeshes(true);
+ const px=new Uint8Array(4);gl.readPixels(Math.round(sx*W/innerWidth),Math.round(Hh-sy*Hh/innerHeight),1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return px[0]-1;}
+function render(){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,Hh);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.useProgram(PB.p);gl.uniform2f(PB.u.uRes,W,Hh);gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.useProgram(PS.p);setCommon(PS.u);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.TRIANGLES,0,6);gl.disable(gl.BLEND);
+ drawMeshes(false);
+ gl.useProgram(PG.p);setCommon(PG.u);gl.uniform1i(PG.u.uNX,MG.nx);gl.uniform1f(PG.u.uStep,MG.step);gl.enable(gl.DEPTH_TEST);gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ gl.bindVertexArray(MG.vao);gl.drawElements(gl.TRIANGLES,MG.n,gl.UNSIGNED_INT,0);gl.bindVertexArray(null);gl.disable(gl.BLEND);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);}
+
+/* ================= labels ================= */
+const tagsEl=document.getElementById("tags"),svg=document.getElementById("lines");
+let TG=[];
+function buildTags(){tagsEl.innerHTML="";TG=[];
+ for(const[id,x,y,side]of TAGS){const b=document.createElement("button");b.className="tg";b.innerHTML="<span></span>";b.querySelector("span").textContent=(innerWidth<620&&SHORT[id]?SHORT[id][LANG]:P[id][LANG][0]);b.onclick=e=>{e.stopPropagation();select(id);};tagsEl.appendChild(b);TG.push({id,x,y,side,el:b});}}
+function updateTags(){
+ let lines=overlay();const show=st.labels&&!st.bcard;const narrow=innerWidth<620;const portrait=st.base!==0;
+ const groups={l:[],r:[]};
+ for(const t of TG){const[ax,ay]=toScreen(t.x,t.y,2);t.ax=ax;t.ay=ay;const side=narrow?"l":(portrait?(ax<st.v.cx?"l":"r"):t.side);groups[side].push(t);}
+ const xs=[];for(const p of[[BB[0]+40,BB[1]+60],[BB[2]-60,BB[3]-60],[BB[0]+40,BB[3]-60],[BB[2]-60,BB[1]+60]])xs.push(toScreen(p[0],p[1],1));
+ const ix0=Math.min(...xs.map(p=>p[0])),ix1=Math.max(...xs.map(p=>p[0])),yTop=Math.min(...xs.map(p=>p[1])),yBot=Math.max(...xs.map(p=>p[1]));
+ if(narrow){ // phones: labels in two columns under the model, lines up to their parts
+  const all=[...TG].sort((a,b)=>a.ax-b.ax),h=Math.ceil(all.length/2),cols=[all.slice(0,h).sort((a,b)=>a.ay-b.ay),all.slice(h).sort((a,b)=>a.ay-b.ay)];const cw=innerWidth/2;
+  const hide=st.bcard;
+  cols.forEach((g,ci)=>g.forEach((t,ri)=>{t.el.classList.remove("nar");const y=yBot+30+ri*25,x=ci?cw+4:8;const vis=show&&!hide&&(st.sel<0||st.sel===t.id);
+   t.el.style.transform=`translate(${x.toFixed(1)}px,${(y-8).toFixed(1)}px)`;t.el.style.opacity=vis?1:0;t.el.style.pointerEvents=vis?"auto":"none";t.el.classList.toggle("act",st.sel===t.id);
+   if(vis){const w=t.el.offsetWidth||80,lx=x+Math.min(w,cw-12)/2;lines+=`<line x1="${lx.toFixed(1)}" y1="${(y-9).toFixed(1)}" x2="${t.ax.toFixed(1)}" y2="${t.ay.toFixed(1)}"/><circle cx="${t.ax.toFixed(1)}" cy="${t.ay.toFixed(1)}" r="2.2"/>`;}}));
+  svg.innerHTML=lines;return;}
+ for(const k of["l","r"]){const g=groups[k].sort((a,b)=>a.ay-b.ay);let last=-1e9,gi=0;
+  for(const t of g){t.el.classList.toggle("nar",narrow);const w=narrow?104:(t.w||(t.w=t.el.offsetWidth||90));
+   const nT=118,nB=innerHeight-100;let y=narrow?nT+(nB-nT)*gi/Math.max(1,g.length-1):Math.max(t.ay,last+21);gi++;last=y;
+   let x=narrow?4:(k==="l"?Math.max(4,Math.min(ix0-14-w,t.ax-50-w)):Math.min(innerWidth-w-4,Math.max(ix1+14,t.ax+50)));
+   const vis=show&&(st.sel<0||st.sel===t.id);
+   t.el.style.transform=`translate(${x.toFixed(1)}px,${(y-8).toFixed(1)}px)`;t.el.style.opacity=vis?1:0;t.el.style.pointerEvents=vis?"auto":"none";t.el.classList.toggle("act",st.sel===t.id);
+   if(vis){const lx=k==="l"?x+w:x;lines+=`<line x1="${lx.toFixed(1)}" y1="${y.toFixed(1)}" x2="${t.ax.toFixed(1)}" y2="${t.ay.toFixed(1)}"/><circle cx="${t.ax.toFixed(1)}" cy="${t.ay.toFixed(1)}" r="2.2"/>`;}}}
+ svg.innerHTML=lines;}
+/* magnifier connector, urine-formation flow */
+function pathD(P){return P.map((p,k)=>{const q=toScreen(p[0],p[1],4);return(k?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join("");}
+function sub(P,n){const o=[];for(let j=0;j<P.length-1;j++)for(let k=0;k<n;k++){const t=k/n;o.push([P[j][0]+(P[j+1][0]-P[j][0])*t,P[j][1]+(P[j+1][1]-P[j][1])*t]);}o.push(P[P.length-1]);return o;}
+function overlay(){const v=st.v;let o="";
+ if(st.labels||st.bcard){const S=toScreen(SRC[0],SRC[1],3),C=toScreen(IC[0],IC[1],0);const r=IR*v.s;
+  const dx=C[0]-S[0],dy=C[1]-S[1],L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;const rs=12*v.s;
+  o+=`<circle class="cr" cx="${S[0].toFixed(1)}" cy="${S[1].toFixed(1)}" r="${rs.toFixed(1)}"/>`;
+  for(const k of[1,-1])o+=`<line class="cn" x1="${(S[0]+px*rs*k).toFixed(1)}" y1="${(S[1]+py*rs*k).toFixed(1)}" x2="${(C[0]+px*r*k).toFixed(1)}" y2="${(C[1]+py*r*k).toFixed(1)}"/>`;
+  const t3=toScreen(IC[0],IC[1]-IR-12,0);o+=`<text x="${t3[0].toFixed(1)}" y="${t3[1].toFixed(1)}" fill="#9fb0c6" font-size="${Math.max(8,Math.min(13,15*v.s)).toFixed(1)}" text-anchor="middle" style="letter-spacing:.08em">${I18N[LANG].mag.toUpperCase()}</text>`;}
+ if(st.bcard&&FLOW){const off=(-st.time*40).toFixed(1),sw=Math.max(4,Math.min(8,9*v.s));const dot=(P,c,n)=>{const d=pathD(sub(P,n));return`<path d="${d}" fill="none" stroke="rgba(10,4,4,.55)" stroke-width="${sw+3}" stroke-linecap="round" stroke-dasharray="0.1 14" stroke-dashoffset="${off}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="0.1 14" stroke-dashoffset="${off}"/>`;};
+  for(const P of FLOW.blood)o+=dot(P,"#ff7a7a",6);
+  for(const P of FLOW.filt.concat(FLOW.urine))o+=dot(P,"#ffe066",4);
+  const F=I18N[LANG].f,fs=Math.max(10,Math.min(14,17*v.s)),pts=[[700,98],[884,290],[1004,760]];
+  F.forEach((t,k)=>{const p=toScreen(pts[k][0],pts[k][1],6);o+=`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" fill="#ffe8a0" font-size="${fs}" text-anchor="${k===2?"start":"middle"}">${k+1}. ${t}</text>`;});}
+ return o;}
+
+/* ================= UI ================= */
+const card=document.getElementById("card"),phEl=document.getElementById("phase"),phT=document.getElementById("phT"),phB=document.getElementById("phB");
+function showCard(chip,t,x){document.getElementById("cChip").textContent=chip;document.getElementById("cTitle").textContent=t;document.getElementById("cText").textContent=x;card.classList.add("on");}
+function select(id){st.bcard=false;st.sel=id;const T=P[id][LANG];showCard(I18N[LANG].part,T[0],T[1]);
+ document.querySelectorAll("#chips button[data-id]").forEach(b=>b.classList.toggle("on",+b.dataset.id===id));requestAnimationFrame(layout);}
+function closeCard(){st.sel=-1;st.bcard=false;card.classList.remove("on");document.querySelectorAll("#chips button").forEach(b=>b.classList.remove("on"));layout();}
+document.getElementById("cClose").onclick=closeCard;
+function toggleBreath(){if(st.bcard){closeCard();return;}st.sel=-1;st.bcard=true;const T=I18N[LANG].brT;showCard(I18N[LANG].br,T[0],T[1]);
+ document.querySelectorAll("#chips button[data-id]").forEach(b=>b.classList.remove("on"));requestAnimationFrame(layout);}
+function buildChips(){const c=document.getElementById("chips");c.innerHTML="";
+ const rb=document.createElement("button");rb.className="gl ray";rb.textContent="✦ "+I18N[LANG].br;rb.onclick=toggleBreath;c.appendChild(rb);
+ for(const id of CHIPS){const b=document.createElement("button");b.className="gl"+(st.sel===id?" on":"");b.dataset.id=id;const col=COL[id].map(v=>Math.round(v*255));b.innerHTML=`<i style="background:rgb(${col})"></i>`;b.append(P[id][LANG][0]);b.onclick=()=>{st.sel===id?closeCard():select(id);};c.appendChild(b);}}
+function setTexts(){const T=I18N[LANG];document.documentElement.lang=LANG;document.querySelectorAll("[data-t]").forEach(e=>{if(T[e.dataset.t])e.textContent=T[e.dataset.t];});
+ document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===LANG));buildChips();buildTags();if(st.sel>=0)select(st.sel);else if(st.bcard){st.bcard=false;toggleBreath();}}
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem("bh_lang",LANG);}catch(e){}setTexts();});
+const bTags=document.getElementById("bTags"),bHD=document.getElementById("bHD");
+bTags.onclick=()=>{st.labels=!st.labels;bTags.classList.toggle("on",st.labels);layout();};
+document.getElementById("bReset").onclick=()=>{st.zoom=1;st.pan=[0,0];closeCard();layout();};
+bHD.onclick=()=>{HQ=!HQ;bHD.classList.toggle("on",HQ);resize();};
+window.addEventListener("resize",resize);
+const ptrs=new Map();let pinch=null,tap=null;
+canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});st.lastInput=performance.now();tap={x:e.clientX,y:e.clientY,t:performance.now()};
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:st.zoom,m:[(a.x+b.x)/2,(a.y+b.y)/2],dm:toDesign((a.x+b.x)/2,(a.y+b.y)/2)};st.drag=null;tap=null;}else st.drag={x:e.clientX,y:e.clientY,t0:[...st.tiltT]};});
+canvas.addEventListener("pointermove",e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;st.lastInput=performance.now();
+ if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];st.zoom=Math.min(5,Math.max(1,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));layout();Object.assign(st.v,{s:st.vt.s});
+  const m=[(a.x+b.x)/2,(a.y+b.y)/2];const now=toDesign(m[0],m[1]);st.pan=[st.pan[0]+pinch.dm[0]-now[0],st.pan[1]+pinch.dm[1]-now[1]];
+  const lim=520*(st.zoom-1)/st.zoom;st.pan=st.pan.map(v=>Math.max(-lim,Math.min(lim,v)));if(st.zoom<=1.01)st.pan=[0,0];layout();Object.assign(st.v,st.vt);}
+ else if(st.drag){const k=Math.min(innerWidth,innerHeight)*0.45;st.tiltT=[Math.max(-1,Math.min(1,st.drag.t0[0]+(e.clientX-st.drag.x)/k)),Math.max(-1,Math.min(1,st.drag.t0[1]+(e.clientY-st.drag.y)/k))];}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)st.drag=null;
+ if(tap&&performance.now()-tap.t<260&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7){const id=pick(e.clientX,e.clientY);if(id>=0&&id<15)select(id);else closeCard();}tap=null;};
+canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
+canvas.addEventListener("wheel",e=>{e.preventDefault();const dm=toDesign(e.clientX,e.clientY);st.zoom=Math.min(5,Math.max(1,st.zoom*Math.exp(-e.deltaY*0.0015)));layout();Object.assign(st.v,{s:st.vt.s});
+ const now=toDesign(e.clientX,e.clientY);st.pan=[st.pan[0]+dm[0]-now[0],st.pan[1]+dm[1]-now[1]];if(st.zoom<=1.01)st.pan=[0,0];layout();Object.assign(st.v,st.vt);},{passive:false});
+let g0=null;window.addEventListener("deviceorientation",e=>{if(e.beta==null)return;if(!g0)g0=[e.gamma,e.beta];g0[0]+=(e.gamma-g0[0])*0.004;g0[1]+=(e.beta-g0[1])*0.004;st.gyro=[Math.max(-1,Math.min(1,(e.gamma-g0[0])/18)),Math.max(-1,Math.min(1,(e.beta-g0[1])/18))];});
+
+/* ================= loop ================= */
+let last=performance.now(),fpsN=0,fpsAcc=0,fpsDone=false,started=false;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;st.time+=dt;
+ if(!fpsDone&&st.time>1.5){fpsAcc+=dt;if(++fpsN>=60){fpsDone=true;if(fpsAcc/fpsN>1/30&&HQ){HQ=false;bHD.classList.remove("on");resize();}}}
+ if(!st.drag){if(st.gyro)st.tiltT=[st.gyro[0]*0.9,st.gyro[1]*0.9];else if(now-st.lastInput>2500){st.tiltT=[Math.sin(st.time*0.35)*0.62,Math.sin(st.time*0.27+1)*0.4];}}
+ const k=Math.min(1,dt*(st.drag?14:2.5));st.tilt[0]+=(st.tiltT[0]-st.tilt[0])*k;st.tilt[1]+=(st.tiltT[1]-st.tilt[1])*k;st.yaw=st.tilt[0]*YAW;st.pit=st.tilt[1]*PIT;
+ st.br=0;
+ 
+ const kv=Math.min(1,dt*6);for(const q of["s","cx","cy","px","py"])st.v[q]+=(st.vt[q]-st.v[q])*kv;
+ updR();render();
+ updateTags();
+ if(!started){started=true;canvas.classList.add("on");document.getElementById("load").classList.add("off");}}
+setTexts();
+setTimeout(()=>{const t0=performance.now();const small=Math.min(screen.width,screen.height)*(devicePixelRatio||1)<900;upload(bake(small?1.0:1.3));window.__bakeMs=performance.now()-t0;resize();Object.assign(st.v,st.vt);updR();requestAnimationFrame(frame);window.__b={st,select,toggleRays:toggleBreath,toScreen,pick};},30);
+}
+</script>
+</body>
+</html>

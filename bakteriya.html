@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<script>/* BioHelix ilovasi ichida: tilni ilovadan olish, orqaga tugmasi uchun joy */(function(){try{var q=new URLSearchParams(location.search),l=q.get("lang");if(l&&/^(uz|ru|en)$/.test(l))["bh_lang","bh_eye_lang","bh_brain2d_lang","bh_heart2d_lang","bh_skel_lang","bh_dig_lang","bh_bact_lang","bh_t4_clean_lang"].forEach(function(k){localStorage.setItem(k,l)});if(q.get("app"))document.documentElement.classList.add("inapp");}catch(e){}})();</script>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/Inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/Inter-700.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/Inter-800.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/Inter-900.woff) format("woff")}html.inapp #top{padding-left:64px!important}html.inapp #brand h1{font-size:clamp(15px,4.4vw,24px)!important}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0c1615">
+<title>BioHelix · 3D Bakteriya (Basilla)</title>
+<style>
+  :root {
+    --bg: #0c1615;
+    --ink: #eef6f4;
+    --mute: #9eb7b2;
+    --acc: #e5b85c;
+    --cyan: #1ed4c8;
+    --glass: rgba(11, 24, 22, 0.74);
+    --border: rgba(143, 232, 221, 0.16);
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+  }
+  body.studio {
+    --bg: #d4e0de;
+    --ink: #122421;
+    --mute: #3f5854;
+    --glass: rgba(240, 246, 245, 0.78);
+    --border: rgba(18, 36, 33, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0c1615;
+    color: var(--ink);
+    font-family: "Inter", "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #stage:active { cursor: grabbing; }
+
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  }
+
+  /* Top header */
+  #top {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    padding: calc(12px + var(--sat)) 14px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+  }
+  #brand .k {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--acc);
+    font-weight: 800;
+  }
+  #brand h1 {
+    margin: 3px 0 0;
+    font-size: clamp(19px, 4.5vw, 25px);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
+  }
+  #langs {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    pointer-events: auto;
+  }
+  #langs button {
+    border: 0;
+    background: transparent;
+    color: var(--mute);
+    font: 700 11px/1 inherit;
+    padding: 7px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  #langs button.on {
+    background: var(--ink);
+    color: #0c1615;
+  }
+  body.studio #langs button.on { color: #eef6f4; }
+
+  /* Mobile-safe hint pill cleanly below header and left of right rail */
+  #tapHint {
+    position: fixed;
+    left: 14px;
+    right: 66px;
+    max-width: calc(100vw - 82px);
+    width: fit-content;
+    top: calc(68px + var(--sat));
+    padding: 7px 13px;
+    border-radius: 999px;
+    font: 600 11.5px/1.25 inherit;
+    color: var(--ink);
+    pointer-events: none;
+    z-index: 9;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    opacity: 0.92;
+  }
+  #tapHint.hide {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  /* Right vertical glass toolbar */
+  #tools {
+    position: fixed;
+    right: 12px;
+    top: calc(74px + var(--sat));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 10;
+  }
+  #tools button {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    color: var(--mute);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s;
+  }
+  #tools button.on {
+    color: #0c1615;
+    background: var(--acc);
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+  #tools svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Single SVG leader-line overlay */
+  #lines {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  #lines line {
+    stroke: rgba(238, 246, 244, 0.88);
+    stroke-width: 1.35;
+  }
+  #lines circle {
+    fill: #ffdf73;
+    stroke: #0c1615;
+    stroke-width: 1.2;
+  }
+  body.studio #lines line { stroke: rgba(18, 36, 33, 0.78); }
+  #tags {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+  .tg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    font: 800 11px/1.15 inherit;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    color: #0c1615;
+    white-space: nowrap;
+  }
+  .tg span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: rgba(229, 184, 92, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+  .tg i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Compact info card */
+  #card {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(62px + var(--sab));
+    max-width: 440px;
+    margin: 0 auto;
+    border-radius: 18px;
+    padding: 13px 42px 13px 15px;
+    transform: translateY(14px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 12;
+  }
+  #card.on {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #card .chip {
+    font: 800 9.5px/1 inherit;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--acc);
+  }
+  #card h3 {
+    margin: 5px 0 4px;
+    font-size: 16.5px;
+    line-height: 1.2;
+  }
+  #card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink);
+    opacity: 0.92;
+  }
+  #card .x {
+    position: absolute;
+    right: 9px;
+    top: 9px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(128, 128, 128, 0.24);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  /* Bottom scale bar + zoom readout */
+  #bottom {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(18px + var(--sab));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .scale-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font: 700 11px/1 inherit;
+    color: var(--ink);
+    opacity: 0.88;
+  }
+  .scale-bar {
+    width: 56px;
+    height: 6px;
+    border-left: 1.6px solid currentColor;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+  }
+  #zoomPill {
+    padding: 4px 8px;
+    border-radius: 999px;
+    font: 700 10.5px/1 inherit;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  #credit {
+    font: 600 11px/1 inherit;
+    color: var(--mute);
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 900px) {
+    #card {
+      left: 20px;
+      right: auto;
+      width: 390px;
+    }
+    #tapHint {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      max-width: none;
+    }
+    #tapHint.hide {
+      transform: translateX(-50%) translateY(-6px);
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<svg id="lines"></svg>
+<div id="tags"></div>
+
+<div id="top">
+  <div id="brand">
+    <div class="k">BioHelix · 3D</div>
+    <h1 data-t="title">Bakteriya</h1>
+  </div>
+  <div id="langs" class="glass">
+    <button data-l="uz" class="on">UZ</button>
+    <button data-l="ru">RU</button>
+    <button data-l="en">EN</button>
+  </div>
+</div>
+
+<div id="tapHint" class="glass" data-t="tapHint">Nomini ko‘rish uchun bakteriya qismiga teging</div>
+
+<div id="tools">
+  <button id="bPlay" class="glass on" aria-label="Play / Pause" title="Play / Pause">
+    <svg id="icoPlay" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+  </button>
+  <button id="bCut" class="glass on" aria-label="Cutaway" title="Kesim">
+    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9h9V3z"/><path d="M12 3a9 9 0 1 1-9 9" stroke-dasharray="3 2.5"/></svg>
+  </button>
+  <button id="bZoomIn" class="glass" aria-label="Zoom In" title="Zoom +">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+  </button>
+  <button id="bZoomOut" class="glass" aria-label="Zoom Out" title="Zoom -">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M8 11h6"/></svg>
+  </button>
+  <button id="bTheme" class="glass" aria-label="Theme" title="Mavzu">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+  </button>
+  <button id="bReset" class="glass" aria-label="Reset" title="Qayta tiklash">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+  </button>
+</div>
+
+<div id="card" class="glass">
+  <span class="chip" id="cChip"></span>
+  <h3 id="cTitle"></h3>
+  <p id="cText"></p>
+  <button class="x" id="cClose" aria-label="Close">×</button>
+</div>
+
+<div id="bottom">
+  <div class="scale-wrap">
+    <span class="scale-bar"></span>
+    <span>~2.5 µm</span>
+    <span id="zoomPill" class="glass">1.0×</span>
+  </div>
+  <div id="credit">BioHelix Original 3D</div>
+</div>
+
+<script>
+(function() {
+"use strict";
+
+/* ===================== 1. LOCALIZATION (UZ / RU / EN) ===================== */
+const I18N = {
+  uz: {
+    title: "Bakteriya",
+    part: "Bakteriya qismi",
+    tapHint: "Nomini ko‘rish uchun bakteriya qismiga teging"
+  },
+  ru: {
+    title: "Бактерия",
+    part: "Часть бактерии",
+    tapHint: "Нажмите на часть бактерии"
+  },
+  en: {
+    title: "Bacterium",
+    part: "Bacterium part",
+    tapHint: "Tap a bacterium part"
+  }
+};
+
+const PARTS = [
+  { id: 0, key: "capsule", color: "#14423b", side: "l",
+    uz: ["Kapsula", "Polisaxaridlardan tuzilgan zich tashqi himoya qavati. Bakteriyani qurib qolishdan va immun hujayralar yutishidan (fagotsitozdan) himoya qiladi."],
+    ru: ["Капсула", "Плотный внешний полисахаридный слой, защищающий бактерию от высыхания и фагоцитоза иммунными клетками."],
+    en: ["Capsule", "Deep obsidian-emerald outer polysaccharide layer protecting the bacterium from desiccation and immune phagocytosis."] },
+  { id: 1, key: "wall", color: "#cfd49f", side: "r",
+    uz: ["Hujayra devori", "Peptidoglikan (murein) dan tuzilgan mustahkam qavat. Bakteriyaga tayoqchasimon shakl beradi va osmotik bosimdan saqlaydi."],
+    ru: ["Клеточная стенка", "Прочный слой из пептидогликана (муреина), придающий бактерии форму и защищающий от осмотического давления."],
+    en: ["Cell wall", "Stepped ivory-sage peptidoglycan wall providing structural rigidity and resistance against osmotic pressure."] },
+  { id: 2, key: "membrane", color: "#df9d60", side: "r",
+    uz: ["Plazmatik membrana", "Fosfolipid qo‘sh qavatidan tuzilgan ichki parda. Moddalarning tanlab o‘tishini va energiya almashinuvini boshqaradi."],
+    ru: ["Плазматическая мембрана", "Внутренний фосфолипидный бислой, регулирующий транспорт веществ и участвующий в обмене энергии."],
+    en: ["Plasma membrane", "Inner coral-gold phospholipid bilayer controlling selective transport and cellular respiration."] },
+  { id: 3, key: "cytoplasm", color: "#3d7a6c", side: "r",
+    uz: ["Sitoplazma", "Hujayraning ichki yarim suyuq muhiti. Unda nukleoid, plazmidlar va ribosomalar joylashgan bo‘lib, barcha biokimyoviy reaksiyalar shu yerda kechadi."],
+    ru: ["Цитоплазма", "Внутренняя полужидкая среда клетки, содержащая нуклеоид, плазмиды и рибосомы, где идут биохимические реакции."],
+    en: ["Cytoplasm", "Opaque colloidal jade-green interior matrix suspending the nucleoid DNA, plasmids, and ribosomes."] },
+  { id: 4, key: "nucleoid", color: "#e0606b", side: "r",
+    uz: ["Nukleoid (DNK)", "Yadro pardasi bo‘lmagan halqasimon zich o‘ralgan DNK tolasi. Bakteriyaning barcha irsiy axborotini saqlaydi."],
+    ru: ["Нуклеоид (ДНК)", "Сверхспирализованная кольцевая нить ДНК без ядерной оболочки, хранящая наследственную информацию бактерии."],
+    en: ["Nucleoid (DNA)", "Supercoiled coral-crimson double-stranded DNA concentrated in the open cytoplasm without a nuclear membrane."] },
+  { id: 5, key: "plasmid", color: "#1ed4c8", side: "r",
+    uz: ["Plazmid", "Asosiy DNKdan mustaqil kichik halqasimon DNK molekulalari. Ko‘pincha antibiotiklarga chidamlilik genlarini tashiydi."],
+    ru: ["Плазмида", "Небольшие автономные кольцевые молекулы ДНК, часто несущие гены устойчивости к антибиотикам."],
+    en: ["Plasmid", "Small autonomous luminous turquoise circular DNA rings carrying accessory genes such as antibiotic resistance."] },
+  { id: 6, key: "ribosome", color: "#f2b857", side: "r",
+    uz: ["Ribosomalar (70S)", "Katta (50S) va kichik (30S) subbirliklardan tuzilgan oqsil sintezlovchi mayda organoidlar."],
+    ru: ["Рибосомы (70S)", "Мельчайшие комплексы из большой (50S) и малой (30S) субъединиц, синтезирующие клеточные белки."],
+    en: ["Ribosomes (70S)", "Paired large (50S) and small (30S) amber-gold subunits distributed across the cytoplasm for protein synthesis."] },
+  { id: 7, key: "pili", color: "#184740", side: "l",
+    uz: ["Pili (fimbriyalar)", "Hujayra yuzasidagi ingichka oqsil tolachalari. Yuzalarga yopishish va konyugatsiya jarayonida qatnashadi."],
+    ru: ["Пили (фимбрии)", "Тонкие белковые выросты на поверхности для прикрепления к субстрату и конъюгации."],
+    en: ["Pili (fimbriae)", "Curved tapered protein filaments rooted in the dark capsule for surface adhesion and conjugation."] },
+  { id: 8, key: "flagella", color: "#1d5048", side: "l",
+    uz: ["Xivchin", "Bazal tana orqali parrak kabi aylanuvchi uzun spiral oqsil ip; bakteriyani suyuq muhitda harakatlantiradi."],
+    ru: ["Жгутик", "Длинная спиральная белковая нить, вращающаяся у основания для движения бактерии в жидкости."],
+    en: ["Flagellum", "Slender helical protein whip anchored by a basal collar ring, propelling the bacterium via traveling waves."] }
+];
+
+let LANG = "uz";
+try {
+  const s = localStorage.getItem("bh_bact_lang");
+  if (s && I18N[s]) LANG = s;
+} catch (e) {}
+
+/* ===================== 2. MATH & VECTOR HELPERS ===================== */
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scl = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+function mat4Persp(fov, asp, n, f) {
+  const t = 1 / Math.tan(fov * 0.5), nf = 1 / (n - f);
+  return new Float32Array([t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]);
+}
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    }
+  }
+  return o;
+}
+function mat4Tr(x, y, z) {
+  return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+}
+function mat4ScaleTr(sx, sy, sz, x, y, z) {
+  return new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]);
+}
+function mat4RotYXZ(yaw, pitch, roll) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  return new Float32Array([
+    cy * cr + sy * sp * sr, cp * sr, -sy * cr + cy * sp * sr, 0,
+    -cy * sr + sy * sp * cr, cp * cr, sy * sr + cy * sp * cr, 0,
+    sy * cp, -sp, cy * cp, 0,
+    0, 0, 0, 1
+  ]);
+}
+const I4 = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ===================== 3. GEOMETRY SPECS ===================== */
+const HALF_L = 1.05;
+const R_CAP_OUT = 0.62, R_CAP_IN = 0.54;
+const R_WALL_OUT = 0.54, R_WALL_IN = 0.47;
+const R_MEM_OUT = 0.47, R_MEM_IN = 0.42;
+
+const CUT_CAP = { x0: -0.92, x1: 0.92, yCut: 0.06, zCut: -0.02 };
+const CUT_WALL = { x0: -0.78, x1: 0.78, yCut: 0.11, zCut: 0.02 };
+const CUT_MEM = { x0: -0.68, x1: 0.68, yCut: 0.14, zCut: 0.06 };
+
+const R = rng(4049);
+
+// Supercoiled nucleoid DNA spline inside open cavity
+const NUCLEOID_PTS = [];
+for (let i = 0; i <= 150; i++) {
+  const u = i / 150, a = u * Math.PI * 12.0;
+  const x = (u - 0.5) * 1.18 + 0.14 * Math.sin(u * 17.0);
+  const y = 0.16 + 0.14 * Math.sin(a) + 0.07 * Math.cos(u * 19.0);
+  const z = 0.04 + 0.18 * Math.cos(a * 0.85) + 0.06 * Math.sin(u * 13.0);
+  NUCLEOID_PTS.push([x, y, z]);
+}
+
+// 4 luminous turquoise circular plasmid rings
+const PLASMID_SPECS = [
+  { c: [0.44, 0.20, 0.22], r: 0.09, spd: 0.65, ph: 0.2 },
+  { c: [-0.46, 0.18, 0.24], r: 0.08, spd: -0.52, ph: 1.5 },
+  { c: [0.16, 0.28, 0.26], r: 0.07, spd: 0.78, ph: 2.9 },
+  { c: [-0.18, 0.15, 0.30], r: 0.065, spd: -0.64, ph: 4.1 }
+];
+
+// ~64 paired 70S ribosomes (50S + 30S)
+const RIBO_LIST = [];
+for (let i = 0; i < 64; i++) {
+  const x = (R() - 0.5) * 1.24;
+  const z = 0.02 + (R() - 0.25) * 0.34;
+  const y = 0.11 + R() * 0.18;
+  RIBO_LIST.push({
+    p: [x, y, z],
+    r: 0.026 + R() * 0.008,
+    ang: R() * Math.PI * 2,
+    ph: R() * Math.PI * 2,
+    gold: R() > 0.38
+  });
+}
+
+// ~40 curved tapered pili rooted around outer capsule (avoiding open front-upper cutaway)
+const PILI_SPECS = [];
+for (let i = 0; i < 40; i++) {
+  const ax = (R() - 0.5) * (HALF_L * 2 + 0.75);
+  let rx, ny, nz;
+  if (Math.abs(ax) > HALF_L) {
+    const capX = Math.sign(ax) * HALF_L;
+    const dx = clamp(ax - capX, -R_CAP_OUT * 0.92, R_CAP_OUT * 0.92);
+    const ring = Math.sqrt(Math.max(0.02, R_CAP_OUT * R_CAP_OUT - dx * dx));
+    const ang = R() * Math.PI * 2;
+    rx = capX + dx;
+    ny = Math.sin(ang) * ring;
+    nz = Math.cos(ang) * ring;
+  } else {
+    const ang = R() * Math.PI * 2;
+    rx = ax;
+    ny = Math.sin(ang) * R_CAP_OUT;
+    nz = Math.cos(ang) * R_CAP_OUT;
+  }
+  // Keep pili out of the open front-upper cutaway mouth
+  if (rx > -0.88 && rx < 0.88 && ny > 0.02 && nz > -0.05) continue;
+  const base = [rx, ny, nz];
+  const dir = nrm([rx - (Math.abs(ax) > HALF_L ? Math.sign(ax) * HALF_L : rx), ny, nz]);
+  const length = 0.28 + R() * 0.28;
+  const bend = [(R() - 0.5) * 0.22, (R() - 0.5) * 0.22, (R() - 0.5) * 0.22];
+  PILI_SPECS.push({ base, dir, len: length, bend, ph: R() * Math.PI * 2 });
+}
+
+// 3 slender helical flagella emerging from left pole
+const FLAGELLA_SPECS = [
+  { base: [-(HALF_L + R_CAP_OUT * 0.96), 0.05, 0.02], len: 2.25, amp: 0.26, dy: 0.14, ph: 0.0 },
+  { base: [-(HALF_L + R_CAP_OUT * 0.90), -0.14, 0.14], len: 2.05, amp: 0.24, dy: -0.22, ph: 2.1 },
+  { base: [-(HALF_L + R_CAP_OUT * 0.90), 0.16, -0.12], len: 1.95, amp: 0.22, dy: 0.28, ph: 4.2 }
+];
+
+/* ===================== 4. PROCEDURAL PBR TEXTURES (256x256 POT) ===================== */
+function makePBRTexture(gl, kind) {
+  const size = 256;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = size;
+  const c = cv.getContext("2d");
+  const img = c.createImageData(size, size);
+  const nImg = c.createImageData(size, size);
+  const hMap = new Float32Array(size * size);
+
+  const hash = (x, y) => {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const vnoise = (x, y, per) => {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const x0 = ((ix % per) + per) % per, x1 = (x0 + 1) % per;
+    const y0 = ((iy % per) + per) % per, y1 = (y0 + 1) % per;
+    return lerp(lerp(hash(x0, y0), hash(x1, y0), ux), lerp(hash(x0, y1), hash(x1, y1), ux), uy);
+  };
+  const fbm = (u, v, per) => vnoise(u * per, v * per, per) * 0.55 + vnoise(u * per * 2, v * per * 2, per * 2) * 0.3 + vnoise(u * per * 4, v * per * 4, per * 4) * 0.15;
+
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size, v = y / size;
+      const idx = y * size + x, p = idx * 4;
+      let h = 0.5, r = 128, g = 128, b = 128;
+      if (kind === "capsule") {
+        // Deep obsidian-emerald / dark abyssal forest-teal (#061715 pores → #0d2a26 base → #1b4942 ridges)
+        h = fbm(u, v, 10) * 0.72 + vnoise(u * 28, v * 28, 28) * 0.28;
+        r = 6 + h * 21; g = 23 + h * 50; b = 21 + h * 45;
+      } else if (kind === "wall") {
+        h = fbm(u, v, 12) * 0.65 + (0.5 + 0.5 * Math.sin(v * Math.PI * 24 + u * Math.PI * 4)) * 0.35;
+        r = 165 + h * 50; g = 170 + h * 52; b = 122 + h * 42;
+      } else if (kind === "cyto") {
+        h = fbm(u, v, 8);
+        r = 38 + h * 28; g = 92 + h * 46; b = 78 + h * 36;
+      } else if (kind === "dna") {
+        const g1 = 0.5 + 0.5 * Math.sin((u * 2.0 + v * 10.0) * Math.PI * 2);
+        const g2 = 0.5 + 0.5 * Math.sin((u * 2.0 + v * 10.0 + 0.38) * Math.PI * 2);
+        h = g1 * 0.65 + g2 * 0.35;
+        r = 196 + h * 48; g = 66 + h * 74; b = 82 + h * 48;
+      } else {
+        // Striated dark fibrous protein for pili & flagella (#11332e → #1d5048)
+        h = 0.5 + 0.38 * Math.sin((u * 12.0 + v * 6.0) * Math.PI * 2) + 0.12 * fbm(u, v, 8);
+        r = 17 + h * 24; g = 51 + h * 42; b = 46 + h * 36;
+      }
+      hMap[idx] = h;
+      img.data[p] = clamp(r, 0, 255);
+      img.data[p + 1] = clamp(g, 0, 255);
+      img.data[p + 2] = clamp(b, 0, 255);
+      img.data[p + 3] = 255;
+    }
+  }
+  const str = kind === "capsule" ? 2.4 : 1.5;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const xm = (x - 1 + size) % size, xp = (x + 1) % size;
+      const ym = (y - 1 + size) % size, yp = (y + 1) % size;
+      const dx = (hMap[y * size + xp] - hMap[y * size + xm]) * str;
+      const dy = (hMap[yp * size + x] - hMap[ym * size + x]) * str;
+      const n = nrm([-dx, -dy, 1.0]);
+      const p = (y * size + x) * 4;
+      nImg.data[p] = clamp((n[0] * 0.5 + 0.5) * 255, 0, 255);
+      nImg.data[p + 1] = clamp((n[1] * 0.5 + 0.5) * 255, 0, 255);
+      nImg.data[p + 2] = clamp((n[2] * 0.5 + 0.5) * 255, 0, 255);
+      nImg.data[p + 3] = 255;
+    }
+  }
+  const upload = idata => {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, idata.data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return tex;
+  };
+  return { alb: upload(img), norm: upload(nImg) };
+}
+
+/* ===================== 5. WEBGL 1.0 MESH BUILDERS (Uint16Array) ===================== */
+function makeMesh(gl, pos, nrmArr, tanArr, uv, ao, idx) {
+  const mk = (arr, target) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(target, b);
+    gl.bufferData(target, target === gl.ELEMENT_ARRAY_BUFFER ? new Uint16Array(arr) : new Float32Array(arr), gl.STATIC_DRAW);
+    return b;
+  };
+  return {
+    pos: mk(pos, gl.ARRAY_BUFFER),
+    nrm: mk(nrmArr, gl.ARRAY_BUFFER),
+    tan: mk(tanArr, gl.ARRAY_BUFFER),
+    uv: mk(uv, gl.ARRAY_BUFFER),
+    ao: mk(ao, gl.ARRAY_BUFFER),
+    idx: mk(idx, gl.ELEMENT_ARRAY_BUFFER),
+    count: idx.length
+  };
+}
+
+function buildSteppedShell(gl, rOut, rIn, cut) {
+  const pos = [], nrmArr = [], tanArr = [], uv = [], ao = [], idx = [];
+  const sX = 40, sTh = 36;
+  const inCut = (x, y, z) => cut && x > cut.x0 && x < cut.x1 && y > cut.yCut && z > cut.zCut;
+
+  const pushCapVert = (rad, u, v) => {
+    const ang = v * Math.PI * 2;
+    const xTotal = (u * 2 - 1) * (HALF_L + rad);
+    let cx, rr, nx, ny, nz;
+    if (Math.abs(xTotal) > HALF_L) {
+      const s = Math.sign(xTotal);
+      const dx = xTotal - s * HALF_L;
+      rr = Math.sqrt(Math.max(0.0, rad * rad - dx * dx));
+      cx = xTotal;
+      nx = dx / rad;
+      ny = (Math.sin(ang) * rr) / rad;
+      nz = (Math.cos(ang) * rr) / rad;
+    } else {
+      cx = xTotal; rr = rad;
+      nx = 0; ny = Math.sin(ang); nz = Math.cos(ang);
+    }
+    const y = Math.sin(ang) * rr, z = Math.cos(ang) * rr;
+    pos.push(cx, y, z);
+    nrmArr.push(nx, ny, nz);
+    tanArr.push(1, 0, 0);
+    uv.push(u * 2.5, v * 2.0);
+    ao.push(0.75 + 0.25 * clamp(ny * 0.6 + nz * 0.4 + 0.5, 0, 1));
+    return [cx, y, z];
+  };
+
+  for (let ix = 0; ix <= sX; ix++) {
+    const u = ix / sX;
+    for (let it = 0; it <= sTh; it++) {
+      pushCapVert(rOut, u, it / sTh);
+    }
+  }
+  const row = sTh + 1;
+  for (let ix = 0; ix < sX; ix++) {
+    for (let it = 0; it < sTh; it++) {
+      const a = ix * row + it, b = a + 1, c = a + row, d = c + 1;
+      const mx = (pos[a * 3] + pos[d * 3]) * 0.5;
+      const my = (pos[a * 3 + 1] + pos[d * 3 + 1]) * 0.5;
+      const mz = (pos[a * 3 + 2] + pos[d * 3 + 2]) * 0.5;
+      if (!inCut(mx, my, mz)) {
+        idx.push(a, b, d, a, d, c);
+      }
+    }
+  }
+
+  // Thick solid beveled cutaway wall thickness (rOut -> rIn) along the open lip
+  if (cut && rIn > 0) {
+    const lipBase = pos.length / 3;
+    const lipSeg = 32;
+    const addLipEdge = (ptsA, ptsB) => {
+      const base = pos.length / 3;
+      for (let i = 0; i < ptsA.length; i++) {
+        const a = ptsA[i], b = ptsB[i];
+        pos.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+        nrmArr.push(0, 1, 0, 0, 1, 0);
+        tanArr.push(1, 0, 0, 1, 0, 0);
+        uv.push(i / ptsA.length, 0, i / ptsA.length, 1);
+        ao.push(0.95, 0.78);
+      }
+      for (let i = 0; i < ptsA.length - 1; i++) {
+        const k = base + i * 2;
+        idx.push(k, k + 1, k + 3, k, k + 3, k + 2);
+      }
+    };
+    const ptsFrontO = [], ptsFrontI = [];
+    for (let i = 0; i <= lipSeg; i++) {
+      const x = lerp(cut.x0, cut.x1, i / lipSeg);
+      const y = cut.yCut;
+      ptsFrontO.push([x, y, Math.sqrt(Math.max(0.01, rOut * rOut - y * y))]);
+      ptsFrontI.push([x, y, Math.sqrt(Math.max(0.01, rIn * rIn - y * y))]);
+    }
+    addLipEdge(ptsFrontO, ptsFrontI);
+    const ptsBackO = [], ptsBackI = [];
+    for (let i = 0; i <= lipSeg; i++) {
+      const x = lerp(cut.x0, cut.x1, i / lipSeg);
+      const z = cut.zCut;
+      ptsBackO.push([x, Math.sqrt(Math.max(0.01, rOut * rOut - z * z)), z]);
+      ptsBackI.push([x, Math.sqrt(Math.max(0.01, rIn * rIn - z * z)), z]);
+    }
+    addLipEdge(ptsBackO, ptsBackI);
+  }
+  return makeMesh(gl, pos, nrmArr, tanArr, uv, ao, idx);
+}
+
+function buildCytoFloor(gl) {
+  const pos = [], nrmArr = [], tanArr = [], uv = [], ao = [], idx = [];
+  const sX = 24, sZ = 14;
+  for (let ix = 0; ix <= sX; ix++) {
+    const u = ix / sX, x = lerp(-0.82, 0.82, u);
+    for (let iz = 0; iz <= sZ; iz++) {
+      const v = iz / sZ, z = lerp(-0.04, 0.42, v);
+      const dDNA = Math.abs(Math.sin(u * 6.0)) * 0.15;
+      const y = 0.08 + 0.015 * Math.sin(u * 12 + v * 8);
+      pos.push(x, y, z);
+      nrmArr.push(0, 1, 0);
+      tanArr.push(1, 0, 0);
+      uv.push(u * 2.0, v);
+      ao.push(0.55 + 0.35 * (1 - dDNA) * (1 - Math.abs(v - 0.5) * 0.6));
+    }
+  }
+  const row = sZ + 1;
+  for (let ix = 0; ix < sX; ix++) {
+    for (let iz = 0; iz < sZ; iz++) {
+      const a = ix * row + iz, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c);
+    }
+  }
+  return makeMesh(gl, pos, nrmArr, tanArr, uv, ao, idx);
+}
+
+function buildTube(gl, pts, r0, r1, seg) {
+  const pos = [], nrmArr = [], tanArr = [], uv = [], ao = [], idx = [];
+  for (let i = 0; i < pts.length; i++) {
+    const v = i / (pts.length - 1);
+    const p = pts[i], pP = pts[Math.max(0, i - 1)], pN = pts[Math.min(pts.length - 1, i + 1)];
+    const T = nrm(sub(pN, pP));
+    const up = Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const N = nrm(crs(up, T)), B = crs(T, N);
+    const rad = lerp(r0, r1, v);
+    for (let j = 0; j <= seg; j++) {
+      const u = j / seg, a = u * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const vn = [N[0] * ca + B[0] * sa, N[1] * ca + B[1] * sa, N[2] * ca + B[2] * sa];
+      pos.push(p[0] + vn[0] * rad, p[1] + vn[1] * rad, p[2] + vn[2] * rad);
+      nrmArr.push(vn[0], vn[1], vn[2]);
+      tanArr.push(T[0], T[1], T[2]);
+      uv.push(u, v * 3.0);
+      ao.push(0.7 + 0.3 * clamp(vn[1] * 0.5 + 0.5, 0, 1));
+    }
+  }
+  const row = seg + 1;
+  for (let i = 0; i < pts.length - 1; i++) {
+    for (let j = 0; j < seg; j++) {
+      const a = i * row + j, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c);
+    }
+  }
+  return makeMesh(gl, pos, nrmArr, tanArr, uv, ao, idx);
+}
+
+function buildTorus(gl, Rmaj, rmin, sMaj, sMin) {
+  const pos = [], nrmArr = [], tanArr = [], uv = [], ao = [], idx = [];
+  for (let i = 0; i <= sMaj; i++) {
+    const u = i / sMaj, a = u * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+    for (let j = 0; j <= sMin; j++) {
+      const v = j / sMin, b = v * Math.PI * 2, cb = Math.cos(b), sb = Math.sin(b);
+      const rr = Rmaj + cb * rmin;
+      pos.push(ca * rr, sb * rmin, sa * rr);
+      nrmArr.push(ca * cb, sb, sa * cb);
+      tanArr.push(-sa, 0, ca);
+      uv.push(u * 2.0, v);
+      ao.push(0.75 + 0.25 * (sb * 0.5 + 0.5));
+    }
+  }
+  const row = sMin + 1;
+  for (let i = 0; i < sMaj; i++) {
+    for (let j = 0; j < sMin; j++) {
+      const a = i * row + j, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c);
+    }
+  }
+  return makeMesh(gl, pos, nrmArr, tanArr, uv, ao, idx);
+}
+
+function buildSphere(gl, sLat, sLon) {
+  const pos = [], nrmArr = [], tanArr = [], uv = [], ao = [], idx = [];
+  for (let i = 0; i <= sLat; i++) {
+    const v = i / sLat, phi = v * Math.PI, sp = Math.sin(phi), cp = Math.cos(phi);
+    for (let j = 0; j <= sLon; j++) {
+      const u = j / sLon, th = u * Math.PI * 2, ct = Math.cos(th), st = Math.sin(th);
+      pos.push(sp * ct, cp, sp * st);
+      nrmArr.push(sp * ct, cp, sp * st);
+      tanArr.push(-st, 0, ct);
+      uv.push(u, v);
+      ao.push(0.7 + 0.3 * (cp * 0.5 + 0.5));
+    }
+  }
+  const row = sLon + 1;
+  for (let i = 0; i < sLat; i++) {
+    for (let j = 0; j < sLon; j++) {
+      const a = i * row + j, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c);
+    }
+  }
+  return makeMesh(gl, pos, nrmArr, tanArr, uv, ao, idx);
+}
+
+/* ===================== 6. STATE & UI REFERENCES ===================== */
+const st = {
+  playing: true,
+  cutaway: true,
+  studio: false,
+  checkedGL: false,
+  sel: -1,
+  hintDismissed: false,
+  yaw: 0.24, yawT: 0.24,
+  pitch: 0.34, pitchT: 0.34,
+  zoom: 1.0, zoomT: 1.0,
+  panX: 0, panY: 0, panXT: 0, panYT: 0,
+  time: 0,
+  drag: null,
+  lastMVP: new Float32Array(16)
+};
+
+const canvas = document.getElementById("stage");
+const bPlay = document.getElementById("bPlay");
+const icoPlay = document.getElementById("icoPlay");
+const bCut = document.getElementById("bCut");
+const bTheme = document.getElementById("bTheme");
+const tapHint = document.getElementById("tapHint");
+const zoomPill = document.getElementById("zoomPill");
+const card = document.getElementById("card");
+const tagsEl = document.getElementById("tags");
+const linesSvg = document.getElementById("lines");
+
+/* ===================== 7. WEBGL 1.0 SHADERS & INIT ===================== */
+let gl = null, pBg = null, pMain = null, meshes = null, texs = null, bgBuf = null;
+let useFallback = false, fallbackCtx = null;
+
+function initWebGL1() {
+  try {
+    gl = canvas.getContext("webgl", { antialias: true, alpha: false }) ||
+         canvas.getContext("experimental-webgl");
+    if (!gl) { useFallback = true; return; }
+
+    const mkP = (vs, fs) => {
+      const comp = (t, s) => {
+        const sh = gl.createShader(t);
+        gl.shaderSource(sh, s);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        return sh;
+      };
+      const p = gl.createProgram();
+      gl.attachShader(p, comp(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, comp(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    };
+
+    const BVS = `
+      precision mediump float;
+      attribute vec2 aP;
+      varying vec2 vUv;
+      void main(){ vUv = aP * 0.5 + 0.5; gl_Position = vec4(aP, 0.999, 1.0); }`;
+    const BFS = `
+      precision mediump float;
+      varying vec2 vUv;
+      uniform float uStudio;
+      void main(){
+        float r = length((vUv - vec2(0.5, 0.48)) * vec2(1.3, 1.0));
+        vec3 darkC = mix(vec3(0.133, 0.220, 0.208), vec3(0.047, 0.086, 0.082), smoothstep(0.0, 1.0, r));
+        vec3 studC = mix(vec3(0.886, 0.918, 0.910), vec3(0.624, 0.694, 0.682), smoothstep(0.0, 1.05, r));
+        gl_FragColor = vec4(mix(darkC, studC, uStudio), 1.0);
+      }`;
+
+    const MVS = `
+      precision mediump float;
+      attribute vec3 aPos;
+      attribute vec3 aNrm;
+      attribute vec3 aTan;
+      attribute vec2 aUv;
+      attribute float aAO;
+      uniform mat4 uMVP;
+      uniform mat4 uModel;
+      uniform float uWave;
+      uniform float uTime;
+      varying vec3 vNrm;
+      varying vec3 vTan;
+      varying vec3 vWPos;
+      varying vec2 vUv;
+      varying float vAO;
+      void main(){
+        vec3 p = aPos;
+        if (uWave > 0.5) {
+          float distL = max(0.0, -(p.x + 1.55));
+          p.y += sin(distL * 4.5 - uTime * 5.2) * 0.14 * distL;
+          p.z += cos(distL * 4.1 - uTime * 4.8) * 0.11 * distL;
+        }
+        vec4 wp = uModel * vec4(p, 1.0);
+        vWPos = wp.xyz;
+        vNrm = mat3(uModel) * aNrm;
+        vTan = mat3(uModel) * aTan;
+        vUv = aUv;
+        vAO = aAO;
+        gl_Position = uMVP * wp;
+      }`;
+
+    const MFS = `
+      precision mediump float;
+      varying vec3 vNrm;
+      varying vec3 vTan;
+      varying vec3 vWPos;
+      varying vec2 vUv;
+      varying float vAO;
+      uniform sampler2D uAlb;
+      uniform sampler2D uNorm;
+      uniform vec3 uTint;
+      uniform float uRough;
+      uniform float uHi;
+      uniform float uTime;
+      void main(){
+        vec3 N = normalize(vNrm);
+        if (!gl_FrontFacing) N = -N;
+        vec3 T = normalize(vTan - N * dot(N, vTan));
+        vec3 B = cross(N, T);
+        vec3 tn = texture2D(uNorm, vUv).xyz * 2.0 - 1.0;
+        N = normalize(T * tn.x * 0.45 + B * tn.y * 0.45 + N * tn.z);
+
+        vec3 V = normalize(vec3(0.0, 0.4, 5.2) - vWPos);
+        vec3 L1 = normalize(vec3(-0.55, 0.82, 0.65));
+        vec3 L2 = normalize(vec3(0.75, 0.25, -0.55));
+        float ndl1 = max(dot(N, L1), 0.0);
+        float wrap1 = max((dot(N, L1) + 0.35) / 1.35, 0.0);
+        float ndl2 = max(dot(N, L2), 0.0);
+        vec3 H = normalize(L1 + V);
+        float ndh = max(dot(N, H), 0.0);
+        float ndv = max(dot(N, V), 0.0);
+
+        vec3 base = texture2D(uAlb, vUv).rgb * uTint;
+        float a2 = max(uRough * uRough, 0.008);
+        float denom = (ndh * ndh * (a2 - 1.0) + 1.0);
+        float spec = (a2 / max(3.14159 * denom * denom, 0.001)) * ndl1 * 0.28;
+        float fres = pow(max(1.0 - ndv, 0.0001), 2.8);
+        vec3 rimCol = vec3(0.561, 0.910, 0.867);
+
+        vec3 col = base * (0.28 + 0.82 * wrap1 + 0.24 * ndl2) * vAO
+                 + vec3(0.98, 0.99, 0.96) * spec
+                 + rimCol * fres * 0.36;
+
+        if (uHi > 0.5) {
+          float pulse = 0.72 + 0.28 * sin(uTime * 4.5);
+          col += vec3(0.95, 0.78, 0.34) * (0.18 + 0.52 * fres) * pulse;
+        }
+        col = col / (col + vec3(0.32)) * 1.24;
+        col = pow(clamp(col, 0.0, 1.0), vec3(0.92));
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+
+    pBg = mkP(BVS, BFS);
+    pMain = mkP(MVS, MFS);
+
+    bgBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bgBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+    texs = {
+      cap: makePBRTexture(gl, "capsule"),
+      wall: makePBRTexture(gl, "wall"),
+      cyto: makePBRTexture(gl, "cyto"),
+      dna: makePBRTexture(gl, "dna"),
+      str: makePBRTexture(gl, "striated")
+    };
+
+    const piliMeshes = PILI_SPECS.map(sp => {
+      const pts = [];
+      for (let i = 0; i <= 6; i++) {
+        const u = i / 6;
+        pts.push([
+          sp.base[0] + sp.dir[0] * sp.len * u + sp.bend[0] * u * u,
+          sp.base[1] + sp.dir[1] * sp.len * u + sp.bend[1] * u * u,
+          sp.base[2] + sp.dir[2] * sp.len * u + sp.bend[2] * u * u
+        ]);
+      }
+      return buildTube(gl, pts, 0.017, 0.004, 5);
+    });
+
+    const flagMeshes = FLAGELLA_SPECS.map(sp => {
+      const pts = [];
+      for (let i = 0; i <= 26; i++) {
+        const u = i / 26;
+        pts.push([
+          sp.base[0] - u * sp.len,
+          sp.base[1] + sp.dy * u + Math.sin(u * 10.5 + sp.ph) * sp.amp * u,
+          sp.base[2] + Math.cos(u * 10.5 + sp.ph) * sp.amp * 0.7 * u
+        ]);
+      }
+      return buildTube(gl, pts, 0.036, 0.008, 7);
+    });
+
+    meshes = {
+      capsule: buildSteppedShell(gl, R_CAP_OUT, R_CAP_IN, CUT_CAP),
+      capsuleFull: buildSteppedShell(gl, R_CAP_OUT, 0, null),
+      wall: buildSteppedShell(gl, R_WALL_OUT, R_WALL_IN, CUT_WALL),
+      membrane: buildSteppedShell(gl, R_MEM_OUT, R_MEM_IN, CUT_MEM),
+      cytoFloor: buildCytoFloor(gl),
+      dna: buildTube(gl, NUCLEOID_PTS, 0.036, 0.036, 7),
+      plasmids: PLASMID_SPECS.map(sp => buildTorus(gl, sp.r, 0.013, 20, 7)),
+      sphere: buildSphere(gl, 8, 10),
+      collar: buildTorus(gl, 0.06, 0.018, 14, 6),
+      pili: piliMeshes,
+      flagella: flagMeshes
+    };
+
+    canvas.addEventListener("webglcontextlost", e => {
+      e.preventDefault();
+      useFallback = true;
+    }, false);
+  } catch (e) {
+    useFallback = true;
+  }
+}
+
+function drawGLMesh(mesh, model, texPair, tint, rough, wave, partId) {
+  const bind = (name, buf, size) => {
+    const loc = gl.getAttribLocation(pMain, name);
+    if (loc < 0) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  bind("aPos", mesh.pos, 3);
+  bind("aNrm", mesh.nrm, 3);
+  bind("aTan", mesh.tan, 3);
+  bind("aUv", mesh.uv, 2);
+  bind("aAO", mesh.ao, 1);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idx);
+
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texPair.alb);
+  gl.uniform1i(gl.getUniformLocation(pMain, "uAlb"), 0);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, texPair.norm);
+  gl.uniform1i(gl.getUniformLocation(pMain, "uNorm"), 1);
+
+  gl.uniformMatrix4fv(gl.getUniformLocation(pMain, "uModel"), false, model);
+  gl.uniform3f(gl.getUniformLocation(pMain, "uTint"), tint[0], tint[1], tint[2]);
+  gl.uniform1f(gl.getUniformLocation(pMain, "uRough"), rough);
+  gl.uniform1f(gl.getUniformLocation(pMain, "uWave"), wave);
+  gl.uniform1f(gl.getUniformLocation(pMain, "uHi"), (partId >= 0 && st.sel === partId) ? 1.0 : 0.0);
+
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+}
+
+function renderWebGL1(W, H) {
+  gl.viewport(0, 0, W, H);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // 1. Backdrop radial gradient pass
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.useProgram(pBg);
+  gl.uniform1f(gl.getUniformLocation(pBg, "uStudio"), st.studio ? 1.0 : 0.0);
+  const aP = gl.getAttribLocation(pBg, "aP");
+  gl.bindBuffer(gl.ARRAY_BUFFER, bgBuf);
+  gl.enableVertexAttribArray(aP);
+  gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.depthMask(true);
+  gl.enable(gl.DEPTH_TEST);
+  gl.disable(gl.CULL_FACE);
+
+  const asp = W / H;
+  const dist = (asp < 0.78 ? 6.4 : 4.75) / st.zoom;
+  const P = mat4Persp(0.60, asp, 0.2, 26.0);
+  const V = mat4Mul(mat4Tr(st.panX, st.panY - 0.05, -dist), mat4RotYXZ(st.yaw, st.pitch, -0.28));
+  const MVP = mat4Mul(P, V);
+  st.lastMVP = MVP;
+
+  gl.useProgram(pMain);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pMain, "uMVP"), false, MVP);
+  gl.uniform1f(gl.getUniformLocation(pMain, "uTime"), st.time);
+
+  if (st.cutaway) {
+    drawGLMesh(meshes.capsule, I4, texs.cap, [1.0, 1.0, 1.0], 0.36, 0.0, 0);
+    drawGLMesh(meshes.wall, I4, texs.wall, [1.0, 1.0, 1.0], 0.62, 0.0, 1);
+    drawGLMesh(meshes.membrane, I4, texs.wall, [0.95, 0.68, 0.40], 0.36, 0.0, 2);
+    drawGLMesh(meshes.cytoFloor, I4, texs.cyto, [1.0, 1.0, 1.0], 0.52, 0.0, 3);
+    drawGLMesh(meshes.dna, I4, texs.dna, [1.05, 0.92, 0.92], 0.28, 0.0, 4);
+
+    PLASMID_SPECS.forEach((sp, i) => {
+      const m = mat4Mul(mat4Tr(sp.c[0], sp.c[1] + Math.sin(st.time * 1.4 + sp.ph) * 0.025, sp.c[2]), mat4RotYXZ(st.time * sp.spd, sp.ph, 0.2));
+      drawGLMesh(meshes.plasmids[i], m, texs.dna, [0.22, 0.95, 0.92], 0.25, 0.0, 5);
+    });
+
+    for (let i = 0; i < RIBO_LIST.length; i++) {
+      const rb = RIBO_LIST[i];
+      const dy = Math.sin(st.time * 1.2 + rb.ph) * 0.014;
+      const tint = rb.gold ? [0.96, 0.72, 0.34] : [0.96, 0.56, 0.36];
+      drawGLMesh(meshes.sphere, mat4ScaleTr(rb.r, rb.r, rb.r, rb.p[0], rb.p[1] + dy, rb.p[2]), texs.wall, tint, 0.42, 0.0, 6);
+      const ox = Math.cos(rb.ang) * rb.r * 0.92, oz = Math.sin(rb.ang) * rb.r * 0.92;
+      drawGLMesh(meshes.sphere, mat4ScaleTr(rb.r * 0.68, rb.r * 0.68, rb.r * 0.68, rb.p[0] + ox, rb.p[1] + dy + rb.r * 0.22, rb.p[2] + oz), texs.wall, tint, 0.42, 0.0, 6);
+    }
+  } else {
+    drawGLMesh(meshes.capsuleFull, I4, texs.cap, [1.0, 1.0, 1.0], 0.36, 0.0, 0);
+  }
+
+  for (let i = 0; i < meshes.pili.length; i++) {
+    drawGLMesh(meshes.pili[i], I4, texs.str, [0.85, 0.96, 0.94], 0.44, 0.0, 7);
+  }
+  FLAGELLA_SPECS.forEach((sp, i) => {
+    drawGLMesh(meshes.collar, mat4Mul(mat4Tr(sp.base[0], sp.base[1], sp.base[2]), mat4RotYXZ(0, Math.PI * 0.5, 0)), texs.wall, [0.80, 0.74, 0.48], 0.42, 0.0, 8);
+    drawGLMesh(meshes.flagella[i], I4, texs.str, [0.88, 0.98, 0.95], 0.32, 1.0, 8);
+  });
+
+  if (!st.checkedGL) {
+    st.checkedGL = true;
+    try {
+      const px = new Uint8Array(16 * 16 * 4);
+      gl.readPixels(Math.floor(W * 0.5) - 8, Math.floor(H * 0.5) - 8, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
+      if (sum < 40) useFallback = true;
+    } catch (e) {}
+  }
+}
+
+/* ===================== 8. CANVAS 2D 3D-PROJECTED FALLBACK ===================== */
+function renderFallback2D(W, H) {
+  if (!fallbackCtx) fallbackCtx = canvas.getContext("2d");
+  const c = fallbackCtx;
+  if (!c) return;
+
+  const g = c.createRadialGradient(W * 0.5, H * 0.46, 10, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+  if (st.studio) { g.addColorStop(0, "#e2eae8"); g.addColorStop(1, "#9fb1ae"); }
+  else { g.addColorStop(0, "#223835"); g.addColorStop(1, "#0c1615"); }
+  c.fillStyle = g;
+  c.fillRect(0, 0, W, H);
+
+  const asp = W / H;
+  const dist = (asp < 0.78 ? 6.4 : 4.75) / st.zoom;
+  const P = mat4Persp(0.60, asp, 0.2, 26.0);
+  const V = mat4Mul(mat4Tr(st.panX, st.panY - 0.05, -dist), mat4RotYXZ(st.yaw, st.pitch, -0.28));
+  st.lastMVP = mat4Mul(P, V);
+
+  const proj = p => {
+    const m = st.lastMVP;
+    const x = p[0] * m[0] + p[1] * m[4] + p[2] * m[8] + m[12];
+    const y = p[0] * m[1] + p[1] * m[5] + p[2] * m[9] + m[13];
+    const w = p[0] * m[3] + p[1] * m[7] + p[2] * m[11] + m[15];
+    if (w <= 0.001) return null;
+    return { x: (x / w * 0.5 + 0.5) * W, y: (-y / w * 0.5 + 0.5) * H, s: Math.min(W, H) / w };
+  };
+
+  c.lineCap = "round";
+  // Flagella
+  FLAGELLA_SPECS.forEach(sp => {
+    c.strokeStyle = st.sel === 8 ? "#e5b85c" : "#1d5048";
+    c.lineWidth = 5 * st.zoom;
+    c.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 24;
+      const pp = proj([sp.base[0] - u * sp.len, sp.base[1] + sp.dy * u + Math.sin(u * 10.5 - st.time * 5 + sp.ph) * sp.amp * u, sp.base[2]]);
+      if (!pp) continue;
+      if (i === 0) c.moveTo(pp.x, pp.y); else c.lineTo(pp.x, pp.y);
+    }
+    c.stroke();
+  });
+
+  // Pili
+  PILI_SPECS.forEach(sp => {
+    const p0 = proj(sp.base);
+    const p1 = proj([sp.base[0] + sp.dir[0] * sp.len, sp.base[1] + sp.dir[1] * sp.len, sp.base[2] + sp.dir[2] * sp.len]);
+    if (p0 && p1) {
+      c.strokeStyle = st.sel === 7 ? "#e5b85c" : "#184740";
+      c.lineWidth = 2.2 * st.zoom;
+      c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
+    }
+  });
+
+  // Dark obsidian-emerald capsule body
+  const pL = proj([-HALF_L, 0, 0]), pR = proj([HALF_L, 0, 0]);
+  if (pL && pR) {
+    const rr = pL.s * 0.56;
+    c.strokeStyle = st.sel === 0 ? "#e5b85c" : "#0d2a26";
+    c.lineWidth = rr * 2;
+    c.beginPath(); c.moveTo(pL.x, pL.y); c.lineTo(pR.x, pR.y); c.stroke();
+
+    if (st.cutaway) {
+      c.strokeStyle = st.sel === 1 ? "#e5b85c" : "#cfd49f";
+      c.lineWidth = rr * 1.66;
+      c.beginPath(); c.moveTo(pL.x, pL.y); c.lineTo(pR.x, pR.y); c.stroke();
+
+      c.strokeStyle = st.sel === 2 ? "#e5b85c" : "#df9d60";
+      c.lineWidth = rr * 1.48;
+      c.beginPath(); c.moveTo(pL.x, pL.y); c.lineTo(pR.x, pR.y); c.stroke();
+
+      c.strokeStyle = st.sel === 3 ? "#e5b85c" : "#22594d";
+      c.lineWidth = rr * 1.32;
+      c.beginPath(); c.moveTo(pL.x, pL.y); c.lineTo(pR.x, pR.y); c.stroke();
+
+      // Supercoiled nucleoid DNA
+      c.strokeStyle = st.sel === 4 ? "#ffdf73" : "#e0606b";
+      c.lineWidth = 5.5 * st.zoom;
+      c.beginPath();
+      for (let i = 0; i < NUCLEOID_PTS.length; i += 3) {
+        const pp = proj(NUCLEOID_PTS[i]);
+        if (!pp) continue;
+        if (i === 0) c.moveTo(pp.x, pp.y); else c.lineTo(pp.x, pp.y);
+      }
+      c.stroke();
+
+      // Plasmids
+      c.strokeStyle = "#1ed4c8";
+      c.lineWidth = 3 * st.zoom;
+      PLASMID_SPECS.forEach(sp => {
+        const pp = proj(sp.c);
+        if (pp) {
+          c.beginPath(); c.arc(pp.x, pp.y, pp.s * sp.r * 0.72, 0, Math.PI * 2); c.stroke();
+        }
+      });
+
+      // Ribosomes
+      RIBO_LIST.slice(0, 32).forEach(rb => {
+        const pp = proj(rb.p);
+        if (pp) {
+          c.fillStyle = rb.gold ? "#f2b857" : "#f2926b";
+          c.beginPath(); c.arc(pp.x, pp.y, 3.2 * st.zoom, 0, Math.PI * 2); c.fill();
+        }
+      });
+    }
+  }
+}
+
+/* ===================== 9. TAP-ONLY HIT-TESTING & UI ===================== */
+const ANCHORS = {
+  0: [-0.88, -0.45, 0.35],
+  1: [0.68, 0.42, 0.25],
+  2: [0.32, 0.28, 0.38],
+  3: [0.42, 0.12, 0.24],
+  4: [0.02, 0.20, 0.18],
+  5: [0.44, 0.20, 0.22],
+  6: [-0.36, 0.16, 0.28],
+  7: [-0.62, 0.62, -0.22],
+  8: [-2.15, 0.08, 0.06]
+};
+
+function projectAnchor(pt) {
+  const m = st.lastMVP;
+  const x = pt[0] * m[0] + pt[1] * m[4] + pt[2] * m[8] + m[12];
+  const y = pt[0] * m[1] + pt[1] * m[5] + pt[2] * m[9] + m[13];
+  const w = pt[0] * m[3] + pt[1] * m[7] + pt[2] * m[11] + m[15];
+  if (w <= 0.001) return null;
+  return [(x / w * 0.5 + 0.5) * innerWidth, (-y / w * 0.5 + 0.5) * innerHeight];
+}
+
+function hitTest(sx, sy) {
+  let bestId = -1, bestD = 54;
+  for (const p of PARTS) {
+    if (!st.cutaway && p.id >= 1 && p.id <= 6) continue;
+    const sp = projectAnchor(ANCHORS[p.id]);
+    if (!sp) continue;
+    const d = Math.hypot(sx - sp[0], sy - sp[1]);
+    if (d < bestD) { bestD = d; bestId = p.id; }
+  }
+  return bestId;
+}
+
+let activeTagEl = null;
+function buildSingleTag() {
+  tagsEl.innerHTML = "";
+  activeTagEl = null;
+  if (st.sel < 0 || !PARTS[st.sel]) return;
+  const p = PARTS[st.sel];
+  const b = document.createElement("button");
+  b.className = "tg";
+  b.innerHTML = `<span><i style="background:${p.color}"></i>${p[LANG][0]}</span>`;
+  b.onclick = e => { e.stopPropagation(); closeCard(); };
+  tagsEl.appendChild(b);
+  activeTagEl = b;
+}
+
+function updateTags() {
+  if (st.sel < 0 || !activeTagEl) { linesSvg.innerHTML = ""; return; }
+  const p = PARTS[st.sel];
+  const sp = projectAnchor(ANCHORS[p.id]);
+  if (!sp) { linesSvg.innerHTML = ""; activeTagEl.style.opacity = "0"; return; }
+  activeTagEl.style.opacity = "1";
+  const w = activeTagEl.offsetWidth || 120;
+  const h = activeTagEl.offsetHeight || 28;
+  const y = clamp(sp[1] - 32, 86, innerHeight - 175);
+  const x = p.side === "l" ? clamp(sp[0] - 26 - w, 10, innerWidth - w - 10) : clamp(sp[0] + 26, 10, innerWidth - w - 10);
+  activeTagEl.style.transform = `translate(${x.toFixed(1)}px,${(y - h * 0.5).toFixed(1)}px)`;
+  const lx = p.side === "l" ? x + w : x;
+  linesSvg.innerHTML = `<line x1="${lx.toFixed(1)}" y1="${y.toFixed(1)}" x2="${sp[0].toFixed(1)}" y2="${sp[1].toFixed(1)}"/><circle cx="${sp[0].toFixed(1)}" cy="${sp[1].toFixed(1)}" r="4"/>`;
+}
+
+function selectPart(id) {
+  st.sel = id;
+  if (!st.hintDismissed) {
+    st.hintDismissed = true;
+    tapHint.classList.add("hide");
+  }
+  const p = PARTS[id];
+  if (!p) return;
+  document.getElementById("cChip").textContent = I18N[LANG].part;
+  document.getElementById("cTitle").textContent = p[LANG][0];
+  document.getElementById("cText").textContent = p[LANG][1];
+  card.classList.add("on");
+  buildSingleTag();
+}
+
+function closeCard() {
+  st.sel = -1;
+  card.classList.remove("on");
+  buildSingleTag();
+  linesSvg.innerHTML = "";
+}
+
+function applyLang(l) {
+  LANG = l;
+  try { localStorage.setItem("bh_bact_lang", l); } catch (e) {}
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-t]").forEach(el => {
+    if (I18N[l][el.dataset.t]) el.textContent = I18N[l][el.dataset.t];
+  });
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  if (st.sel >= 0) selectPart(st.sel);
+}
+
+/* ===================== 10. CONTROLS, ZOOM, PAN & EVENTS ===================== */
+document.getElementById("cClose").onclick = closeCard;
+document.querySelectorAll("#langs button").forEach(b => { b.onclick = () => applyLang(b.dataset.l); });
+
+bPlay.onclick = () => {
+  st.playing = !st.playing;
+  bPlay.classList.toggle("on", st.playing);
+  icoPlay.innerHTML = st.playing
+    ? '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>'
+    : '<polygon points="7,4 20,12 7,20"/>';
+};
+bCut.onclick = () => {
+  st.cutaway = !st.cutaway;
+  bCut.classList.toggle("on", st.cutaway);
+  if (!st.cutaway && st.sel >= 1 && st.sel <= 6) closeCard();
+};
+document.getElementById("bZoomIn").onclick = () => { st.zoomT = clamp(st.zoomT * 1.28, 0.65, 4.0); };
+document.getElementById("bZoomOut").onclick = () => { st.zoomT = clamp(st.zoomT / 1.28, 0.65, 4.0); };
+bTheme.onclick = () => {
+  st.studio = !st.studio;
+  document.body.classList.toggle("studio", st.studio);
+  bTheme.classList.toggle("on", st.studio);
+};
+document.getElementById("bReset").onclick = () => {
+  st.yawT = 0.24; st.pitchT = 0.34; st.zoomT = 1.0; st.panXT = 0; st.panYT = 0;
+  closeCard();
+};
+
+const ptrs = new Map();
+let pinch = null, tap = null, lastTapTime = 0;
+canvas.addEventListener("pointerdown", e => {
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    pinch = {
+      d: Math.hypot(a.x - b.x, a.y - b.y),
+      z: st.zoomT,
+      mx: (a.x + b.x) * 0.5,
+      my: (a.y + b.y) * 0.5,
+      px: st.panXT,
+      py: st.panYT
+    };
+    st.drag = null;
+    tap = null;
+  } else {
+    st.drag = { x: e.clientX, y: e.clientY, y0: st.yawT, p0: st.pitchT, px0: st.panXT, py0: st.panYT, pan: e.shiftKey };
+    tap = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+  }
+});
+canvas.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) return;
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 2 && pinch) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    st.zoomT = clamp(pinch.z * (d / pinch.d), 0.65, 4.0);
+    const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+    st.panXT = clamp(pinch.px + (mx - pinch.mx) * 0.004, -1.6, 1.6);
+    st.panYT = clamp(pinch.py - (my - pinch.my) * 0.004, -1.2, 1.2);
+  } else if (st.drag) {
+    if (st.drag.pan) {
+      st.panXT = clamp(st.drag.px0 + (e.clientX - st.drag.x) * 0.004, -1.6, 1.6);
+      st.panYT = clamp(st.drag.py0 - (e.clientY - st.drag.y) * 0.004, -1.2, 1.2);
+    } else {
+      st.yawT = st.drag.y0 + (e.clientX - st.drag.x) / 180;
+      st.pitchT = clamp(st.drag.p0 + (e.clientY - st.drag.y) / 210, -0.85, 1.15);
+    }
+  }
+});
+const onUp = e => {
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (!ptrs.size) st.drag = null;
+  if (tap && tap.id === e.pointerId &&
+      performance.now() - tap.t < 350 &&
+      Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10) {
+    const now = performance.now();
+    if (now - lastTapTime < 280) {
+      st.zoomT = st.zoomT > 1.5 ? 1.0 : 2.2;
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
+      const id = hitTest(e.clientX, e.clientY);
+      if (id >= 0) selectPart(id);
+      else closeCard();
+    }
+  }
+  tap = null;
+};
+canvas.addEventListener("pointerup", onUp);
+canvas.addEventListener("pointercancel", e => {
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (!ptrs.size) st.drag = null;
+  tap = null;
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  st.zoomT = clamp(st.zoomT * Math.exp(-e.deltaY * 0.0014), 0.65, 4.0);
+}, { passive: false });
+
+/* ===================== 11. RESIZE & MAIN LOOP ===================== */
+let W = 1, H = 1;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  W = Math.round(window.innerWidth * dpr);
+  H = Math.round(window.innerHeight * dpr);
+  canvas.width = W;
+  canvas.height = H;
+}
+
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (st.playing) st.time += dt;
+
+  const k = Math.min(1, dt * 10);
+  st.yaw += (st.yawT - st.yaw) * k;
+  st.pitch += (st.pitchT - st.pitch) * k;
+  st.zoom += (st.zoomT - st.zoom) * k;
+  st.panX += (st.panXT - st.panX) * k;
+  st.panY += (st.panYT - st.panY) * k;
+
+  zoomPill.textContent = st.zoom.toFixed(1) + "×";
+
+  if (!useFallback && gl && pBg && pMain && meshes) renderWebGL1(W, H);
+  else renderFallback2D(W, H);
+
+  updateTags();
+}
+
+initWebGL1();
+applyLang(LANG);
+resize();
+window.addEventListener("resize", resize);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<script>/* BioHelix ilovasi ichida: tilni ilovadan olish, orqaga tugmasi uchun joy */(function(){try{var q=new URLSearchParams(location.search),l=q.get("lang");if(l&&/^(uz|ru|en)$/.test(l))["bh_lang","bh_eye_lang","bh_brain2d_lang","bh_heart2d_lang","bh_skel_lang","bh_dig_lang","bh_bact_lang","bh_t4_clean_lang"].forEach(function(k){localStorage.setItem(k,l)});if(q.get("app"))document.documentElement.classList.add("inapp");}catch(e){}})();</script>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/Inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/Inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/Inter-700.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(../fonts/Inter-800.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:900;font-display:swap;src:url(../fonts/Inter-900.woff) format("woff")}html.inapp #top{padding-left:64px!important}html.inapp #brand h1{font-size:clamp(15px,4.4vw,24px)!important}</style>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ec">
+<title>BioHelix · Bosh miya kesimi</title>
+<meta name="claude:search" content="A textbook-style midsagittal section of the human brain drawn as a living, glossy 2.5D image: colour-coded frontal, limbic, parietal and occipital lobes, corpus callosum, thalamus, pituitary, brainstem and a cerebellum with its tree-like white matter. It tilts slightly, has labels with leader lines, and tapping any part explains it. Light anatomy-poster look, in Uzbek, Russian and English.">
+<style>
+:root{--ink:#1d1b19;--mute:#6f6a64;--acc:#e8542e;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#f4f1ec;color:var(--ink);overflow:hidden;font-family:"Inter","Roboto","Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1s}
+#gl.on{opacity:1}
+.chipc{background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,0,0,.08);box-shadow:0 6px 20px rgba(60,40,20,.1)}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--sat)) 16px 0;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#brand .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:800}
+#brand h1{margin:4px 0 0;font-size:26px;line-height:1.05;font-weight:900;letter-spacing:-.01em;text-transform:uppercase}
+#langs{display:flex;gap:4px;padding:4px;border-radius:999px;pointer-events:auto}
+#langs button{border:0;background:transparent;color:var(--mute);font:700 12px/1 inherit;padding:7px 10px;border-radius:999px;cursor:pointer}
+#langs button.on{background:var(--ink);color:#fff}
+#tools{position:fixed;right:12px;top:calc(74px + var(--sat));display:flex;flex-direction:column;gap:8px;z-index:3}
+#tools button{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:var(--mute);cursor:pointer;padding:0}
+#tools button.on{color:var(--ink);border-color:var(--acc)}
+#tools svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools .hd{font:800 11px/1 inherit}
+#lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#lines line{stroke:#2a2622;stroke-width:1.1}
+#lines circle{fill:#2a2622}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tg{position:absolute;left:0;top:0;border:0;padding:0;background:none;cursor:pointer;pointer-events:auto;font:700 10.5px/1.1 inherit;letter-spacing:.03em;text-transform:uppercase;color:#1d1b19;white-space:nowrap;transition:opacity .3s}
+.tg span{display:inline-block;padding:3px 5px;border-radius:6px;background:rgba(244,241,236,.86)}
+.tg.nar{width:104px;white-space:normal;font-size:9.5px;line-height:1.15}
+.tg.nar span{padding:2px 3px}
+.tg.act span{background:var(--acc);color:#fff}
+.lobe{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:900 15px/1.05 inherit;text-transform:uppercase;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 12px rgba(0,0,0,.18);pointer-events:none;white-space:pre;transition:opacity .3s}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;transition:opacity .6s}
+#load.off{opacity:0;pointer-events:none}
+#card{position:fixed;left:12px;right:12px;bottom:calc(74px + var(--sab));border-radius:20px;padding:15px 44px 15px 16px;transform:translateY(16px);opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1);max-width:520px;margin:0 auto;background:rgba(29,27,25,.92);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+#card.on{transform:none;opacity:1;pointer-events:auto}
+#card .chip{font:800 10.5px/1 inherit;letter-spacing:.12em;text-transform:uppercase;color:#ff9a7a}
+#card h3{margin:7px 0 6px;font-size:19px}
+#card p{margin:0;font-size:14px;line-height:1.5;color:#e6e2dc}
+#card .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+#chips{position:fixed;left:0;right:0;bottom:calc(12px + var(--sab));display:flex;gap:8px;overflow-x:auto;padding:4px 12px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;border-radius:999px;padding:12px 14px;color:var(--ink);font:700 13px/1 inherit;cursor:pointer;white-space:nowrap}
+#chips button.on{background:var(--ink);color:#fff;border-color:transparent}
+#chips button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+#err{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px}
+@media (min-width:900px){#card{left:20px;right:auto;width:400px}#chips{justify-content:center}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<svg id="lines"></svg>
+<div id="tags"></div>
+<div id="load" data-t="loading">Tayyorlanmoqda…</div>
+<div id="top">
+ <div id="brand"><div class="k">BioHelix</div><h1 data-t="title">Bosh miya anatomiyasi</h1></div>
+ <div id="langs" class="chipc"><button data-l="uz" class="on">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+</div>
+<div id="tools">
+ <button id="bTags" class="chipc on" aria-label="labels"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg></button>
+ <button id="bReset" class="chipc" aria-label="reset"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+ <button id="bHD" class="chipc on" aria-label="quality"><span class="hd">HD</span></button>
+</div>
+<div id="card"><span class="chip" id="cChip"></span><h3 id="cTitle"></h3><p id="cText"></p><button class="x" id="cClose" aria-label="close">×</button></div>
+<div id="chips"></div>
+<div id="err"></div>
+<script>
+"use strict";
+{
+/* ================= texts ================= */
+const I18N={uz:{title:"Bosh miya anatomiyasi",loading:"Tayyorlanmoqda…",part:"Miya qismi",noGL:"Bu qurilmada WebGL2 ishlamayapti."},
+ ru:{title:"Анатомия головного мозга",loading:"Подготовка…",part:"Отдел мозга",noGL:"На этом устройстве WebGL2 недоступен."},
+ en:{title:"Anatomy of the brain",loading:"Preparing…",part:"Brain part",noGL:"WebGL2 is not available on this device."}};
+const P={
+ 0:{uz:["Peshona bo‘lagi","Ixtiyoriy harakatlarni boshqaradi; fikrlash, rejalashtirish va xulq-atvor bilan bog‘liq. Chap yarimsharda nutqning harakat markazi bor."],ru:["Лобная доля","Управляет произвольными движениями; связана с мышлением, планированием и поведением. В левом полушарии — двигательный центр речи."],en:["Frontal lobe","Controls voluntary movement and is involved in thinking, planning and behaviour; the motor speech centre lies here in the left hemisphere."]},
+ 1:{uz:["Tepa bo‘lagi","Teri va mushaklardan keladigan sezgilarni — teginish, og‘riq, harorat va tana holatini qabul qiladi."],ru:["Теменная доля","Воспринимает кожно-мышечную чувствительность — прикосновение, боль, температуру и положение тела."],en:["Parietal lobe","Receives touch, pain, temperature and body-position signals from the skin and muscles."]},
+ 2:{uz:["Ensa bo‘lagi","Ko‘rish markazi: ko‘zdan kelgan signallar shu yerda tasvirga aylanadi."],ru:["Затылочная доля","Зрительная зона: сигналы от глаз превращаются здесь в изображение."],en:["Occipital lobe","The visual centre, where signals from the eyes become images."]},
+ 3:{uz:["Limbik bo‘lak","Qadoqsimon tanani o‘rab turgan pushtalar. His-tuyg‘ular, xotira va motivatsiya bilan bog‘liq limbik tizimning qismi."],ru:["Лимбическая доля","Извилины, окружающие мозолистое тело; часть лимбической системы, связанной с эмоциями, памятью и мотивацией."],en:["Limbic lobe","The folds wrapping the corpus callosum; part of the limbic system, involved in emotion, memory and motivation."]},
+ 4:{uz:["Qadoqsimon tana","Ikki katta yarimsharni bog‘lovchi nerv tolalari to‘plami; yarimsharlar u orqali axborot almashadi."],ru:["Мозолистое тело","Пучок нервных волокон, соединяющий полушария; через него они обмениваются информацией."],en:["Corpus callosum","The band of nerve fibres joining the two hemispheres so they can share information."]},
+ 5:{uz:["Talamus","Oraliq miyaning asosiy qismi. Deyarli barcha sezgi signallarini katta yarimsharlar po‘stlog‘iga uzatadi."],ru:["Таламус","Основная часть промежуточного мозга; передаёт почти все чувствительные сигналы в кору."],en:["Thalamus","The main part of the diencephalon; it relays almost all sensory signals to the cortex."]},
+ 6:{uz:["Gipotalamus","Tana harorati, ochlik, chanqoq va uyquni boshqaradi; gipofiz orqali ichki sekretsiya bezlariga ta’sir qiladi."],ru:["Гипоталамус","Регулирует температуру тела, голод, жажду и сон; через гипофиз управляет эндокринными железами."],en:["Hypothalamus","Regulates body temperature, hunger, thirst and sleep, and steers the endocrine glands through the pituitary."]},
+ 7:{uz:["Gipofiz","Gipotalamusga osilib turgan kichik bez. O‘sish gormoni va boshqa bezlarni boshqaruvchi gormonlar ishlab chiqaradi."],ru:["Гипофиз","Небольшая железа, подвешенная к гипоталамусу. Выделяет гормон роста и гормоны, управляющие другими железами."],en:["Pituitary gland","A small gland hanging from the hypothalamus; it makes growth hormone and hormones that control other glands."]},
+ 8:{uz:["Ko‘rish nervlari kesishmasi","Ikki ko‘z nervining tolalari shu yerda qisman kesishib, miyaning qarama-qarshi tomoniga o‘tadi."],ru:["Зрительный перекрёст","Здесь волокна зрительных нервов частично перекрещиваются и переходят на противоположную сторону."],en:["Optic chiasm","Where fibres of the two optic nerves partly cross to the opposite side of the brain."]},
+ 9:{uz:["So‘rg‘ichsimon tana","Gipotalamus ostidagi kichik do‘mboqcha; xotira yo‘llarining qismi."],ru:["Сосцевидное тело","Небольшой бугорок под гипоталамусом, часть путей памяти."],en:["Mammillary body","A small bump under the hypothalamus that is part of the memory circuit."]},
+ 10:{uz:["Epifiz","Kichik bez. Melatonin gormonini ishlab chiqarib, uyqu va bedorlik ritmini boshqaradi."],ru:["Эпифиз","Маленькая железа; вырабатывает мелатонин и регулирует ритм сна и бодрствования."],en:["Pineal gland","A tiny gland that makes melatonin and helps set the sleep–wake rhythm."]},
+ 11:{uz:["O‘rta miya","Ko‘rish va eshitish bilan bog‘liq mo‘ljal reflekslari hamda mushak tonusini boshqarish markazlari joylashgan."],ru:["Средний мозг","Здесь находятся центры ориентировочных зрительных и слуховых рефлексов и регуляции мышечного тонуса."],en:["Midbrain","Holds centres for visual and auditory orienting reflexes and for muscle tone."]},
+ 12:{uz:["Varoliy ko‘prigi","Miya ustunining bo‘rtgan qismi. Katta yarimsharlarni miyacha va orqa miya bilan bog‘laydi."],ru:["Мост (варолиев мост)","Выпуклая часть ствола мозга; связывает большие полушария с мозжечком и спинным мозгом."],en:["Pons","The bulging part of the brainstem; it links the cerebrum with the cerebellum and spinal cord."]},
+ 13:{uz:["Uzunchoq miya","Nafas olish, yurak faoliyati, yutish, yo‘talish va aksirish markazlari joylashgan hayotiy muhim bo‘lim."],ru:["Продолговатый мозг","Жизненно важный отдел с центрами дыхания, работы сердца, глотания, кашля и чихания."],en:["Medulla oblongata","A vital part holding the centres for breathing, heartbeat, swallowing, coughing and sneezing."]},
+ 14:{uz:["Orqa miya","Umurtqa kanalida joylashgan; refleks va o‘tkazuvchanlik vazifalarini bajaradi. Undan 31 juft orqa miya nervlari chiqadi."],ru:["Спинной мозг","Лежит в позвоночном канале; выполняет рефлекторную и проводниковую функции. От него отходит 31 пара нервов."],en:["Spinal cord","Lies in the vertebral canal and carries reflexes and signals; 31 pairs of spinal nerves leave it."]},
+ 15:{uz:["Miyacha","Harakatlarni muvofiqlashtiradi, muvozanat va mushak tonusini saqlaydi. Kesimda oq moddasi daraxtga o‘xshaydi — «hayot daraxti»."],ru:["Мозжечок","Координирует движения, поддерживает равновесие и тонус. На разрезе белое вещество похоже на дерево — «древо жизни»."],en:["Cerebellum","Coordinates movement and keeps balance and muscle tone. In section its white matter branches like a tree — the ‘arbor vitae’."]},
+ 16:{uz:["Gumbaz (forniks)","Qadoqsimon tana ostidagi ravoqsimon tolalar tutami; gippokampni so‘rg‘ichsimon tana bilan bog‘laydi."],ru:["Свод (форникс)","Дугообразный пучок волокон под мозолистым телом; соединяет гиппокамп с сосцевидным телом."],en:["Fornix","An arched fibre bundle under the corpus callosum linking the hippocampus to the mammillary body."]},
+ 17:{uz:["Oraliq miya","Talamus, gipotalamus va epifizni o‘z ichiga oladi; katta yarimsharlar bilan miya ustuni orasida joylashgan."],ru:["Промежуточный мозг","Включает таламус, гипоталамус и эпифиз; лежит между полушариями и стволом мозга."],en:["Diencephalon","Includes the thalamus, hypothalamus and pineal gland, between the hemispheres and the brainstem."]}
+};
+const COL={0:[0.18,0.55,0.9],1:[0.2,0.78,0.3],2:[0.86,0.18,0.48],3:[0.66,0.32,0.92],4:[0.95,0.76,0.5],5:[0.96,0.8,0.58],6:[0.85,0.55,0.45],7:[0.95,0.62,0.62],8:[0.95,0.78,0.55],9:[0.92,0.66,0.55],10:[0.95,0.8,0.6],11:[0.94,0.6,0.26],12:[0.95,0.66,0.3],13:[0.94,0.6,0.26],14:[0.93,0.6,0.27],15:[0.62,0.34,0.24],16:[0.82,0.3,0.24],17:[0.8,0.5,0.38]};
+const LOBES=[[0,445,250],[3,585,232],[1,800,250],[2,818,452]];
+const TAGS=[ // id, anchor x,y, side
+ [4,470,330,"l"],[5,560,395,"l"],[8,420,470,"l"],[6,470,497,"l"],[7,440,575,"l"],[9,497,530,"l"],[12,548,590,"l"],[13,578,680,"l"],[14,588,770,"l"],
+ [10,655,442,"r"],[16,700,352,"r"],[11,612,480,"r"],[15,800,640,"r"]];
+const CHIPS=[0,3,1,2,4,5,6,7,15,12,13];
+let LANG="uz";try{const s=localStorage.getItem("bh_brain2d_lang");if(s&&I18N[s])LANG=s;}catch(e){}
+
+/* ================= geometry (design 1000 x 840) ================= */
+const DW=1000,DH=840;
+const CER=[[352,520],[318,470],[296,400],[298,320],[325,245],[372,185],[435,140],[510,110],[590,95],[670,92],[745,105],[810,135],[860,180],[893,240],[905,310],[898,380],[875,440],[838,488],[790,515],[735,520],[690,500],[650,470],[600,455],[540,455],[480,470],[430,500],[395,525]];
+const FRONT_CLIP=[[0,0],[612,0],[612,80],[603,140],[592,200],[580,250],[540,600],[0,600]];
+const OCC=[[700,520],[722,468],[748,420],[786,384],[836,362],[900,352],[960,370],[960,600],[700,600]];
+const LIMB_OUT=[[342,480],[350,385],[392,305],[462,245],[555,212],[655,212],[738,242],[792,296],[812,355],[800,420],[765,462],[700,470],[500,470]];
+const CC_O=[[402,452],[388,395],[405,336],[452,288],[520,262],[592,254],[662,264],[724,293],[768,340],[790,394],[782,434],[752,446],[742,420],[735,382],[709,341],[658,311],[590,300],[524,306],[474,328],[444,362],[436,400],[446,430],[468,444],[446,462],[420,462]];
+const DIEN=[[430,452],[470,352],[560,318],[660,322],[735,366],[748,430],[705,468],[620,468],[560,500],[500,530],[452,512]];
+const CB=[[640,522],[690,492],[762,486],[832,510],[872,560],[874,632],[838,690],[772,716],[700,706],[650,668],[624,612]];
+/* ================= bake ================= */
+let Q=1,TW=0,TH=0,N=0,mc,mx,IDMAP=null;
+function sp(x,pts,closed=true){const n=pts.length,G=i=>closed?pts[(i%n+n)%n]:pts[Math.max(0,Math.min(n-1,i))];x.beginPath();x.moveTo(pts[0][0],pts[0][1]);
+ for(let i=0;i<(closed?n:n-1);i++){const a=G(i-1),b=G(i),c=G(i+1),d=G(i+2);x.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1]);}if(closed)x.closePath();}
+function poly(x,pts){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();}
+function mask(fn){mx.setTransform(1,0,0,1,0,0);mx.clearRect(0,0,TW,TH);mx.setTransform(Q,0,0,Q,0,0);mx.fillStyle=mx.strokeStyle="#fff";mx.lineCap=mx.lineJoin="round";mx.save();fn(mx);mx.restore();
+ const d=mx.getImageData(0,0,TW,TH).data,f=new Float32Array(N);for(let i=0;i<N;i++)f[i]=d[i*4+3]/255;return f;}
+function boxes(s){const w=Math.floor(Math.sqrt(4*s*s+1)),wl=w%2===0?w-1:w,wu=wl+2,m=Math.round((12*s*s-3*wl*wl-12*wl-9)/(-4*wl-4));const b=[];for(let i=0;i<3;i++)b.push(((i<m?wl:wu)-1)>>1);return b;}
+function bH(s,t,r){const k=1/(2*r+1);for(let y=0;y<TH;y++){const o=y*TW;let a=0;for(let x=0;x<=r&&x<TW;x++)a+=s[o+x];for(let x=0;x<TW;x++){t[o+x]=a*k;const xa=x+r+1,xs=x-r;if(xa<TW)a+=s[o+xa];if(xs>=0)a-=s[o+xs];}}}
+function bV(s,t,r){const k=1/(2*r+1);for(let x=0;x<TW;x++){let a=0;for(let y=0;y<=r&&y<TH;y++)a+=s[y*TW+x];for(let y=0;y<TH;y++){t[y*TW+x]=a*k;const ya=y+r+1,ys=y-r;if(ya<TH)a+=s[ya*TW+x];if(ys>=0)a-=s[ys*TW+x];}}}
+function blur(src,sig){sig*=Q;if(sig<0.6)return src;const a=Float32Array.from(src),b=new Float32Array(N);for(const r of boxes(sig)){if(r<1)continue;bH(a,b,r);bV(b,a,r);}return a;}
+const sst=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+const rnd=x=>{x=Math.min(1,Math.max(0,x*1.12));return Math.sqrt(1-(1-x)*(1-x));};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function bake(q){
+ Q=q;TW=Math.round(DW*q);TH=Math.round(DH*q);N=TW*TH;
+ mc=document.createElement("canvas");mc.width=TW;mc.height=TH;mx=mc.getContext("2d",{willReadFrequently:true});
+ const R=rng(5);
+ const mCer=mask(x=>{sp(x,CER);x.fill();});
+ const mFront=mask(x=>{sp(x,CER);x.clip();poly(x,FRONT_CLIP);x.fill();});
+ const mOcc=mask(x=>{sp(x,CER);x.clip();sp(x,OCC);x.fill();});
+ const mLimb=mask(x=>{sp(x,CER);x.clip();sp(x,LIMB_OUT);x.fill();});
+ // sulci: meandering grooves from the outer edge inward
+ const outer=[];{const c=document.createElement("canvas").getContext("2d");}
+ const mSul=mask(x=>{
+  x.save();sp(x,CER);x.clip();
+  const cx=600,cy=340;
+  for(let i=0;i<48;i++){const t=(i+0.5)/48;const a=Math.PI*(1.08+1.16*t)+(R()-0.5)*0.05;
+   let px=cx+Math.cos(a)*330,py=cy+Math.sin(a)*272;let dir=Math.atan2(cy-py,cx-px)+(R()-0.5)*0.35;
+   const L=70+R()*90;x.lineWidth=4.6;x.beginPath();x.moveTo(px,py);let curl=(R()-0.5)*0.12;
+   for(let s=0;s<L;s+=6){dir+=Math.sin(s*0.09+i)*0.32+curl+(R()-0.5)*0.2;px+=Math.cos(dir)*6;py+=Math.sin(dir)*6;x.lineTo(px,py);
+    if(s>30&&R()<0.05){x.stroke();const b=dir+(R()<0.5?1:-1)*1.3;let qx=px,qy=py;x.beginPath();x.moveTo(px,py);for(let k=0;k<5+R()*5;k++){qx+=Math.cos(b+Math.sin(k)*0.3)*6;qy+=Math.sin(b+Math.sin(k)*0.3)*6;x.lineTo(qx,qy);}x.stroke();x.beginPath();x.moveTo(px,py);}}
+   x.stroke();}
+  // short sulci on the limbic lobe
+  for(let i=0;i<9;i++){const t=i/8;const p0=[360+t*430,0];const a=Math.PI*(1.05+0.9*t);let px=585+Math.cos(a)*205,py=355+Math.sin(a)*130;let dir=a+Math.PI+(R()-0.5)*0.4;
+   x.lineWidth=3.5;x.beginPath();x.moveTo(px,py);for(let s=0;s<20+R()*16;s+=5){dir+=(R()-0.5)*0.5;px+=Math.cos(dir)*5;py+=Math.sin(dir)*5;x.lineTo(px,py);}x.stroke();}
+  // cingulate sulcus along the limbic lobe and a few on it
+  x.lineWidth=6;sp(x,LIMB_OUT.slice(0,10),false);x.stroke();
+  x.restore();
+  // mask out the deep interior so grooves stay on the cortex
+  x.globalCompositeOperation="destination-out";sp(x,CC_O);x.fill();sp(x,DIEN);x.fill();x.globalCompositeOperation="source-over";});
+ // cerebellum + folia + arbor vitae
+ const mCb=mask(x=>{sp(x,CB);x.fill();});
+ const mFol=mask(x=>{x.save();sp(x,CB);x.clip();x.lineWidth=2.6;for(let r=36;r<190;r+=8.5){x.beginPath();x.ellipse(655,600,r*1.08,r*0.92,0,-1.35,1.45);x.stroke();}x.restore();});
+ const mTree=mask(x=>{x.save();sp(x,CB);x.clip();
+  const br=(px,py,a,L,w,d)=>{const ex=px+Math.cos(a)*L,ey=py+Math.sin(a)*L;x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo((px+ex)/2+Math.cos(a+1.57)*L*0.12,(py+ey)/2+Math.sin(a+1.57)*L*0.12,ex,ey);x.stroke();
+   if(d>0){const n=d>2?3:2;for(let k=0;k<n;k++)br(ex,ey,a+(k-(n-1)/2)*0.55+(R()-0.5)*0.2,L*(0.62+R()*0.12),w*0.62,d-1);}else{x.beginPath();x.arc(ex,ey,w*1.6,0,7);x.fill();}};
+  x.lineCap="round";br(652,602,-0.05,32,20,0);
+  for(const a of[-1.12,-0.75,-0.38,-0.02,0.34,0.7,1.02])br(668,602,a,50,11,3);
+  x.restore();});
+ // brainstem
+ const mStem=mask(x=>{x.lineWidth=84;x.beginPath();x.moveTo(612,470);x.lineTo(590,530);x.stroke();x.beginPath();x.ellipse(560,592,64,72,0.08,0,7);x.fill();
+  x.lineWidth=58;x.beginPath();x.moveTo(572,640);x.quadraticCurveTo(578,690,584,722);x.stroke();x.lineWidth=40;x.beginPath();x.moveTo(584,712);x.lineTo(590,840);x.stroke();});
+ const mMid=mask(x=>{x.lineWidth=84;x.beginPath();x.moveTo(612,470);x.lineTo(592,526);x.stroke();});
+ const mPons=mask(x=>{x.beginPath();x.ellipse(560,592,64,72,0.08,0,7);x.fill();});
+ const mMed=mask(x=>{x.lineWidth=58;x.beginPath();x.moveTo(572,640);x.quadraticCurveTo(578,690,584,722);x.stroke();});
+ const mDien=mask(x=>{sp(x,DIEN);x.fill();});
+ const mTh=mask(x=>{x.beginPath();x.ellipse(588,398,74,46,-0.06,0,7);x.fill();});
+ const mCC=mask(x=>{sp(x,CC_O);x.fill();x.beginPath();x.ellipse(760,412,28,27,0,0,7);x.fill();});
+ const mFx=mask(x=>{x.lineWidth=9;x.beginPath();x.moveTo(735,372);x.bezierCurveTo(690,330,560,320,505,352);x.quadraticCurveTo(470,380,478,445);x.stroke();});
+ const mHyp=mask(x=>{x.beginPath();x.ellipse(472,494,32,26,0.3,0,7);x.fill();});
+ const mPit=mask(x=>{x.lineWidth=9;x.beginPath();x.moveTo(458,512);x.lineTo(446,558);x.stroke();x.beginPath();x.ellipse(440,574,22,18,0.2,0,7);x.fill();});
+ const mChi=mask(x=>{x.beginPath();x.ellipse(420,470,22,12,0.4,0,7);x.fill();x.lineWidth=8;x.beginPath();x.moveTo(420,470);x.lineTo(392,462);x.stroke();});
+ const mMam=mask(x=>{x.beginPath();x.arc(497,530,12,0,7);x.fill();});
+ const mPin=mask(x=>{x.beginPath();x.ellipse(656,444,15,12,0.2,0,7);x.fill();x.lineWidth=5;x.beginPath();x.moveTo(645,440);x.lineTo(630,430);x.stroke();});
+ // blurs
+ const bCer=blur(mCer,34),bSul=blur(mSul,3.6),bSulN=blur(mSul,1.3),bSulW=blur(mSul,7),bCb=blur(mCb,26),bFol=blur(mFol,1.2),bTree=blur(mTree,1.6),bStem=blur(mStem,24),bDien=blur(mDien,10),bTh=blur(mTh,16),bCC=blur(mCC,7),bFx=blur(mFx,3),bHyp=blur(mHyp,9),bPit=blur(mPit,6),bChi=blur(mChi,4),bMam=blur(mMam,5),bPin=blur(mPin,5);
+ const H=new Float32Array(N),A=new Float32Array(N),C=new Float32Array(N*3),ID=new Uint8Array(N),G=new Float32Array(N);
+ const paint=(i,m,h,col,id,gl_)=>{if(m<=0)return;H[i]+= (h-H[i])*m;for(let k=0;k<3;k++)C[i*3+k]+=(col[k]-C[i*3+k])*m;if(m>0.5)ID[i]=id;G[i]+=(gl_-G[i])*m;};
+ for(let i=0;i<N;i++){
+  ID[i]=255;
+  // cortex
+  if(mCer[i]>0){let id=1;if(mFront[i]>0.5)id=0;if(mLimb[i]>0.5)id=3;if(mOcc[i]>0.5)id=2;
+   const c=COL[id];const sul=sst(0.05,0.7,bSul[i]),core=sst(0.35,0.85,bSulN[i]),wide=sst(0.0,0.5,bSulW[i]);
+   const h=0.62*rnd(bCer[i])+0.14-0.08*sul-0.09*wide-0.05*core;
+   const shade=(1-0.16*sul-0.3*core)*(1+0.07*(1-wide));paint(i,mCer[i],h,[c[0]*shade,c[1]*shade,c[2]*shade],id,0.7);}
+  if(mCb[i]>0){const tr=sst(0.15,0.7,bTree[i]),fo=sst(0.1,0.6,bFol[i])*(1-tr);
+   const h=0.5+0.22*rnd(bCb[i])-0.07*fo+0.05*tr;const c=COL[15],t=[0.93,0.73,0.5];
+   const cc=[c[0]+(t[0]-c[0])*tr,c[1]+(t[1]-c[1])*tr,c[2]+(t[2]-c[2])*tr].map(v=>v*(1-0.35*fo));paint(i,mCb[i],h,cc,15,0.55);}
+  if(mStem[i]>0){const id=mPons[i]>0.5?12:mMid[i]>0.5?11:mMed[i]>0.5?13:14;paint(i,mStem[i],0.5+0.36*rnd(bStem[i]),COL[id],id,0.8);}
+  if(mDien[i]>0)paint(i,mDien[i],0.55+0.08*rnd(bDien[i]),COL[17],17,0.5);
+  if(mTh[i]>0)paint(i,mTh[i],0.6+0.18*rnd(bTh[i]),COL[5],5,0.8);
+  if(mCC[i]>0)paint(i,mCC[i],0.66+0.22*rnd(bCC[i]),COL[4],4,0.85);
+  if(mFx[i]>0)paint(i,mFx[i],0.78+0.08*rnd(bFx[i]),COL[16],16,0.8);
+  if(mHyp[i]>0)paint(i,mHyp[i],0.62+0.12*rnd(bHyp[i]),COL[6],6,0.7);
+  if(mPit[i]>0)paint(i,mPit[i],0.62+0.2*rnd(bPit[i]),COL[7],7,0.9);
+  if(mChi[i]>0)paint(i,mChi[i],0.66+0.14*rnd(bChi[i]),COL[8],8,0.8);
+  if(mMam[i]>0)paint(i,mMam[i],0.66+0.14*rnd(bMam[i]),COL[9],9,0.8);
+  if(mPin[i]>0)paint(i,mPin[i],0.7+0.14*rnd(bPin[i]),COL[10],10,0.85);
+  A[i]=Math.max(mCer[i],mCb[i],mStem[i],mDien[i],mHyp[i],mPit[i],mChi[i],mMam[i],mPin[i]);
+ }
+ // crisp illustration outlines where the structure id changes
+ const Eg=new Float32Array(N),r=Math.max(1,Math.round(1.1*Q));
+ for(let y=r;y<TH-r;y++)for(let x=r;x<TW-r;x++){const i=y*TW+x,a=ID[i];if(A[i]<0.2)continue;
+  const n1=ID[i-r],n2=ID[i+r],n3=ID[i-r*TW],n4=ID[i+r*TW];
+  if(n1!==a||n2!==a||n3!==a||n4!==a)Eg[i]=1;}
+ const bE=blur(Eg,0.7*1.0/Q*Q);
+ for(let i=0;i<N;i++){const e=Math.min(1,bE[i]*1.6);if(e>0){for(let k=0;k<3;k++)C[i*3+k]*=1-0.4*e;}
+  const sil=Math.min(1,Math.max(0,(0.9-A[i])*3.0))*A[i];for(let k=0;k<3;k++)C[i*3+k]*=1-0.55*sil;}
+ const Hb=blur(H,20),bA=blur(A,30);
+ const t1=new Float32Array(N*4),t2=new Uint8Array(N*4),t3=new Uint8Array(N*4);
+ for(let i=0;i<N;i++){t1[i*4]=H[i];t1[i*4+1]=Math.max(0.15,Math.min(1,1-Math.max(0,Hb[i]-H[i])*2.6));t1[i*4+2]=G[i];t1[i*4+3]=A[i];
+  for(let k=0;k<3;k++)t2[i*4+k]=Math.min(255,C[i*3+k]*255);t2[i*4+3]=bA[i]*255;t3[i*4]=ID[i];t3[i*4+3]=255;}
+ IDMAP=ID;mc.width=mc.height=1;return{t1,t2,t3};
+}
+
+/* ================= WebGL ================= */
+const canvas=document.getElementById("gl");
+const gl=canvas.getContext("webgl2",{antialias:false,alpha:false});
+if(!gl){const e=document.getElementById("err");e.style.display="grid";e.textContent=I18N[LANG].noGL;throw new Error("no webgl2");}
+const VS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0.0,1.0);}`;
+const FS=`#version 300 es
+precision highp float;out vec4 o;
+uniform sampler2D uT1,uT2;uniform highp usampler2D uT3;
+uniform vec2 uRes,uC,uP0,uTilt;uniform float uS,uA,uHQ,uPD,uTime;uniform int uSel;
+const vec2 DS=vec2(1000.0,840.0);
+float h3(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(h3(i),h3(i+vec2(1,0)),f.x),mix(h3(i+vec2(0,1)),h3(i+vec2(1,1)),f.x),f.y);}
+float Hh(vec2 d){return texture(uT1,d/DS).r;}
+float D_GGX(float NoH,float a){float a2=a*a;float d=NoH*NoH*(a2-1.0)+1.0;return a2/(3.14159*d*d);}
+void main(){
+ vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);
+ vec2 dd=(px-uC)/uS;float ca=cos(uA),sa=sin(uA);dd=vec2(ca*dd.x+sa*dd.y,-sa*dd.x+ca*dd.y);vec2 d0=uP0+dd;
+ vec2 sq=px/uRes;vec3 bg=mix(vec3(0.955,0.945,0.93),vec3(0.9,0.885,0.86),smoothstep(0.2,1.2,length((sq-vec2(0.5,0.45))*vec2(uRes.x/uRes.y,1.0))));
+ vec2 sd=d0-vec2(14.0,26.0);float shadow=(sd.x>0.0&&sd.y>0.0&&sd.x<DS.x&&sd.y<DS.y)?texture(uT2,sd/DS).a:0.0;bg*=1.0-0.2*shadow;
+ if(d0.x<-40.0||d0.y<-40.0||d0.x>DS.x+40.0||d0.y>DS.y+40.0){o=vec4(bg,1.0);return;}
+ vec2 dir=-uTilt*uPD;float steps=uHQ>0.5?28.0:14.0;float ds_=1.0/steps;float dc=0.0,pdp=0.0,pdiff=1.0-Hh(d0);
+ if(pdiff>0.0){for(int i=1;i<=32;i++){if(float(i)>steps)break;dc=float(i)*ds_;float diff=(1.0-Hh(d0+dir*dc))-dc;if(diff<=0.0){float t=pdiff/(pdiff-diff);dc=mix(pdp,dc,t);break;}pdp=dc;pdiff=diff;}}
+ vec2 p=d0+dir*dc;
+ vec4 a=texture(uT1,p/DS);vec4 m=texture(uT2,p/DS);
+ if(a.a<0.004){o=vec4(bg,1.0);return;}
+ float e=0.9;float hx=Hh(p+vec2(e,0.0))-Hh(p-vec2(e,0.0)),hy=Hh(p+vec2(0.0,e))-Hh(p-vec2(0.0,e));
+ vec3 N=normalize(vec3(-hx*85.0/(2.0*e),-hy*85.0/(2.0*e),1.0));
+ vec3 alb=pow(m.rgb,vec3(2.2));
+ alb*=0.94+0.1*vn(p*0.06);
+ uint id=texelFetch(uT3,ivec2(p/DS*vec2(textureSize(uT3,0))),0).r;
+ float sel=(uSel>=0&&int(id)==uSel)?1.0:0.0;
+ vec3 V=normalize(vec3(uTilt*0.35,1.0));
+ vec3 L1=normalize(vec3(-0.45-uTilt.x*0.3,-0.6-uTilt.y*0.3,0.68)),L2=normalize(vec3(0.7,0.2,0.6));
+ float n1=dot(N,L1),n2=max(dot(N,L2),0.0);
+ vec3 col=alb*(1.25*max((n1+0.4)/1.4,0.0)+0.35*n2+0.32*(0.6+0.4*N.z))*mix(0.55,1.0,a.g);
+ vec3 H1=normalize(L1+V);float gls=a.b;
+ col+=vec3(1.0)*(D_GGX(max(dot(N,H1),0.0),0.09)*0.06+D_GGX(max(dot(N,H1),0.0),0.26)*0.06)*gls*max(n1,0.0);
+ vec3 H2=normalize(L2+V);col+=vec3(0.9,0.95,1.0)*D_GGX(max(dot(N,H2),0.0),0.2)*0.03*gls*n2;
+ col+=vec3(1.0)*pow(1.0-max(N.z,0.0),3.0)*0.06;
+ col=mix(col,col*0.7+vec3(1.0,0.45,0.2)*0.55,sel*(0.55+0.25*sin(uTime*4.0)));
+ col=col/(1.0+col*0.25);
+ vec3 fin=mix(bg,pow(col,vec3(1.0/2.2)),clamp(a.a*1.2,0.0,1.0));
+ o=vec4(fin,1.0);}`;
+function prog(vs,fs){const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;};
+ const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+ const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return{p,u};}
+const PR=prog(VS,FS);const vao=gl.createVertexArray();
+let T1,T2,T3;
+function upload(b){const mk=(f)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t;};
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ T1=mk(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,TW,TH,0,gl.RGBA,gl.FLOAT,b.t1);
+ T2=mk(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,TW,TH,0,gl.RGBA,gl.UNSIGNED_BYTE,b.t2);
+ T3=mk(gl.NEAREST);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8UI,TW,TH,0,gl.RGBA_INTEGER,gl.UNSIGNED_BYTE,b.t3);}
+let W=1,Hh=1,HQ=true;
+function resize(){const dpr=Math.min(devicePixelRatio||1,HQ?2:1.25);let w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);const cap=HQ?3.2e6:1.3e6;if(w*h>cap){const k=Math.sqrt(cap/(w*h));w=Math.round(w*k);h=Math.round(h*k);}
+ W=w;Hh=h;canvas.width=W;canvas.height=Hh;layout();}
+
+/* ================= view ================= */
+const st={tilt:[0,0],tiltT:[0,0],drag:null,lastInput:-1e9,time:0,sel:-1,labels:true,zoom:1,pan:[0,0],v:{s:1,cx:0,cy:0,px:600,py:460},vt:{s:1,cx:0,cy:0,px:600,py:460},rot:0};
+const BB=[290,80,910,840]; // content box
+function layout(){
+ const T=86+Math.max(0,(window.visualViewport?0:0)),B=innerHeight-(st.sel>=0?document.getElementById("card").getBoundingClientRect().height+90:70);
+ const narrow=innerWidth<620&&st.labels;const L=narrow?112:0,R=innerWidth-(narrow?4:0);const aw=R-L,ah=Math.max(120,B-T);
+ const s0=Math.min(aw/(BB[2]-BB[0]+40),ah/(BB[3]-BB[1]+20));
+ const v=st.vt;v.s=s0*st.zoom;v.cx=(L+R)/2;v.cy=(T+B)/2;v.px=(BB[0]+BB[2])/2+st.pan[0];v.py=(BB[1]+BB[3])/2+st.pan[1];}
+const PD=24;
+function toScreen(x,y,h){const qx=x+st.tilt[0]*PD*(1-h),qy=y+st.tilt[1]*PD*(1-h);const v=st.v,c=Math.cos(st.rot),s=Math.sin(st.rot);const dx=(qx-v.px)*v.s,dy=(qy-v.py)*v.s;return[v.cx+c*dx-s*dy,v.cy+s*dx+c*dy];}
+function toDesign(sx,sy){const v=st.v,c=Math.cos(-st.rot),s=Math.sin(-st.rot);const dx=(sx-v.cx)/v.s,dy=(sy-v.cy)/v.s;return[v.px+c*dx-s*dy,v.py+s*dx+c*dy];}
+
+/* ================= labels ================= */
+const tagsEl=document.getElementById("tags"),svg=document.getElementById("lines");
+let TG=[],LB=[];
+function buildTags(){tagsEl.innerHTML="";TG=[];LB=[];
+ for(const[id,x,y,side]of TAGS){const b=document.createElement("button");b.className="tg";b.innerHTML="<span></span>";b.querySelector("span").textContent=P[id][LANG][0];b.onclick=e=>{e.stopPropagation();select(id);};tagsEl.appendChild(b);TG.push({id,x,y,side,el:b});}
+ for(const[id,x,y]of LOBES){const d=document.createElement("div");d.className="lobe";d.textContent=P[id][LANG][0].replace(" ","\n");tagsEl.appendChild(d);LB.push({id,x,y,el:d});}}
+function updateTags(){
+ let lines="";const show=st.labels;
+ const groups={l:[],r:[]};
+ const narrow=innerWidth<620;for(const t of TG){const[ax,ay]=toScreen(t.x,t.y,0.75);t.ax=ax;t.ay=ay;groups[narrow?'l':t.side].push(t);}
+ const[ix0]=toScreen(BB[0]+30,0,1),[ix1]=toScreen(BB[2]-20,0,1);
+ for(const k of["l","r"]){const g=groups[k].sort((a,b)=>a.ay-b.ay);let last=-1e9;
+  const [,yTop]=toScreen(0,BB[1]+60,1),[,yBot]=toScreen(0,BB[3]-30,1);let gi=0;
+  for(const t of g){t.el.classList.toggle('nar',narrow);const w=narrow?104:(t.w||(t.w=t.el.offsetWidth||90));let y=narrow?yTop+(yBot-yTop)*gi/Math.max(1,g.length-1):Math.max(t.ay,last+20);gi++;last=y;
+   let x=narrow?4:(k==="l"?Math.max(4,Math.min(ix0-14-w,t.ax-60-w)):Math.min(innerWidth-w-4,Math.max(ix1+14,t.ax+60)));
+   if(!narrow&&k==="r"&&innerWidth-w-4<t.ax+20)x=innerWidth-w-4;
+   const vis=show&&(st.sel<0||st.sel===t.id);
+   t.el.style.transform=`translate(${x.toFixed(1)}px,${(y-8).toFixed(1)}px)`;t.el.style.opacity=vis?1:0;t.el.style.pointerEvents=vis?"auto":"none";t.el.classList.toggle("act",st.sel===t.id);
+   if(vis){const lx=k==="l"?x+w:x;lines+=`<line x1="${lx.toFixed(1)}" y1="${y.toFixed(1)}" x2="${t.ax.toFixed(1)}" y2="${t.ay.toFixed(1)}"/><circle cx="${t.ax.toFixed(1)}" cy="${t.ay.toFixed(1)}" r="2.2"/>`;}}}
+ svg.innerHTML=lines;
+ for(const l of LB){const[x,y]=toScreen(l.x,l.y,0.8);l.el.style.left=x+"px";l.el.style.top=y+"px";l.el.style.opacity=show&&(st.sel<0||st.sel===l.id)?1:0;l.el.style.fontSize=Math.max(10,Math.min(17,st.v.s*24))+"px";}}
+
+/* ================= UI ================= */
+const card=document.getElementById("card");
+function select(id){st.sel=id;const T=P[id][LANG];document.getElementById("cChip").textContent=I18N[LANG].part;document.getElementById("cTitle").textContent=T[0];document.getElementById("cText").textContent=T[1];card.classList.add("on");
+ document.querySelectorAll("#chips button").forEach(b=>b.classList.toggle("on",+b.dataset.id===id));requestAnimationFrame(layout);}
+function closeCard(){st.sel=-1;card.classList.remove("on");document.querySelectorAll("#chips button").forEach(b=>b.classList.remove("on"));layout();}
+document.getElementById("cClose").onclick=closeCard;
+function buildChips(){const c=document.getElementById("chips");c.innerHTML="";for(const id of CHIPS){const b=document.createElement("button");b.className="chipc"+(st.sel===id?" on":"");b.dataset.id=id;
+ const col=COL[id].map(v=>Math.round(v*255));b.innerHTML=`<i style="background:rgb(${col})"></i>`;b.append(P[id][LANG][0]);b.onclick=()=>{st.sel===id?closeCard():select(id);};c.appendChild(b);}}
+function setTexts(){const T=I18N[LANG];document.documentElement.lang=LANG;document.querySelectorAll("[data-t]").forEach(e=>{if(T[e.dataset.t])e.textContent=T[e.dataset.t];});
+ document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("on",b.dataset.l===LANG));buildChips();buildTags();if(st.sel>=0)select(st.sel);}
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>{LANG=b.dataset.l;try{localStorage.setItem("bh_brain2d_lang",LANG);}catch(e){}setTexts();});
+const bTags=document.getElementById("bTags"),bHD=document.getElementById("bHD");
+bTags.onclick=()=>{st.labels=!st.labels;bTags.classList.toggle("on",st.labels);layout();};
+document.getElementById("bReset").onclick=()=>{st.zoom=1;st.pan=[0,0];closeCard();layout();};
+bHD.onclick=()=>{HQ=!HQ;bHD.classList.toggle("on",HQ);resize();};
+window.addEventListener("resize",resize);
+// input: drag = tilt (±20°), pinch = zoom, tap = select
+const ptrs=new Map();let pinch=null,tap=null;
+canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});st.lastInput=performance.now();tap={x:e.clientX,y:e.clientY,t:performance.now()};
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:st.zoom,m:[(a.x+b.x)/2,(a.y+b.y)/2],p:[...st.pan]};st.drag=null;tap=null;}else st.drag={x:e.clientX,y:e.clientY,t0:[...st.tiltT]};});
+canvas.addEventListener("pointermove",e=>{const p=ptrs.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;st.lastInput=performance.now();
+ if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];st.zoom=Math.min(4,Math.max(1,pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));const m=[(a.x+b.x)/2,(a.y+b.y)/2];const s=st.v.s;
+  st.pan=[pinch.p[0]-(m[0]-pinch.m[0])/s+(pinch.m[0]-st.v.cx)/s*(1-pinch.z/st.zoom),pinch.p[1]-(m[1]-pinch.m[1])/s+(pinch.m[1]-st.v.cy)/s*(1-pinch.z/st.zoom)];
+  const lim=330*(st.zoom-1)/st.zoom;st.pan=st.pan.map(v=>Math.max(-lim,Math.min(lim,v)));if(st.zoom<=1.01)st.pan=[0,0];layout();}
+ else if(st.drag){const k=Math.min(innerWidth,innerHeight)*0.45;st.tiltT=[Math.max(-1,Math.min(1,st.drag.t0[0]-(e.clientX-st.drag.x)/k)),Math.max(-1,Math.min(1,st.drag.t0[1]-(e.clientY-st.drag.y)/k))];}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)st.drag=null;
+ if(tap&&performance.now()-tap.t<260&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<7){const[dx,dy]=toDesign(e.clientX,e.clientY);const ix=Math.round(dx*Q),iy=Math.round(dy*Q);
+  const id=(ix>=0&&iy>=0&&ix<TW&&iy<TH)?IDMAP[iy*TW+ix]:255;if(id!==255)select(id);else closeCard();}tap=null;};
+canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
+canvas.addEventListener("wheel",e=>{e.preventDefault();st.zoom=Math.min(4,Math.max(1,st.zoom*Math.exp(-e.deltaY*0.0015)));if(st.zoom<=1.01)st.pan=[0,0];layout();},{passive:false});
+let g0=null;window.addEventListener("deviceorientation",e=>{if(e.beta==null)return;if(!g0)g0=[e.gamma,e.beta];g0[0]+=(e.gamma-g0[0])*0.004;g0[1]+=(e.beta-g0[1])*0.004;st.gyro=[Math.max(-1,Math.min(1,(e.gamma-g0[0])/18)),Math.max(-1,Math.min(1,(e.beta-g0[1])/18))];});
+
+/* ================= loop ================= */
+let last=performance.now(),fpsN=0,fpsAcc=0,fpsDone=false,started=false;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(0.05,(now-last)/1000);last=now;st.time+=dt;
+ if(!fpsDone&&st.time>1.5){fpsAcc+=dt;if(++fpsN>=60){fpsDone=true;if(fpsAcc/fpsN>1/30&&HQ){HQ=false;bHD.classList.remove("on");resize();}}}
+ if(!st.drag){if(st.gyro)st.tiltT=[st.gyro[0]*0.9,st.gyro[1]*0.9];else if(now-st.lastInput>2500){st.tiltT=[Math.sin(st.time*0.4)*0.6,Math.sin(st.time*0.29+1)*0.35];}}
+ const k=Math.min(1,dt*(st.drag?14:2.5));st.tilt[0]+=(st.tiltT[0]-st.tilt[0])*k;st.tilt[1]+=(st.tiltT[1]-st.tilt[1])*k;st.rot=-st.tilt[0]*0.03;
+ const kv=Math.min(1,dt*6);for(const q of["s","cx","cy","px","py"])st.v[q]+=(st.vt[q]-st.v[q])*kv;
+ const sc=W/innerWidth;gl.viewport(0,0,W,Hh);gl.useProgram(PR.p);const u=PR.u;
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T1);gl.uniform1i(u.uT1,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T2);gl.uniform1i(u.uT2,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,T3);gl.uniform1i(u.uT3,2);
+ gl.uniform2f(u.uRes,W,Hh);gl.uniform2f(u.uC,st.v.cx*sc,st.v.cy*sc);gl.uniform2f(u.uP0,st.v.px,st.v.py);gl.uniform1f(u.uS,st.v.s*sc);gl.uniform1f(u.uA,st.rot);gl.uniform2f(u.uTilt,st.tilt[0],st.tilt[1]);
+ gl.uniform1f(u.uHQ,HQ?1:0);gl.uniform1f(u.uPD,PD);gl.uniform1f(u.uTime,st.time);gl.uniform1i(u.uSel,st.sel);
+ gl.bindVertexArray(vao);gl.drawArrays(gl.TRIANGLES,0,3);
+ updateTags();
+ if(!started){started=true;canvas.classList.add("on");document.getElementById("load").classList.add("off");}}
+setTexts();
+setTimeout(()=>{const t0=performance.now();const small=Math.min(screen.width,screen.height)*(devicePixelRatio||1)<900;upload(bake(small?1.25:1.6));window.__bakeMs=performance.now()-t0;resize();requestAnimationFrame(frame);window.__b={st,select};},30);
+}
+</script>
+</body>
+</html>
