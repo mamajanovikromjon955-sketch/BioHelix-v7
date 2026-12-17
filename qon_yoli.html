@@ -1,0 +1,2059 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0507">
+<title>BioHelix · Qon yo'li</title>
+<style>
+:root{--ink:#fbf1ef;--mute:#d6b9b6;--acc:#ffb347;--ok:#6ff0c8;--bad:#ff6b5e;--o2:#8fe3ff;--glass:rgba(34,8,12,.72);--border:rgba(255,225,220,.16);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0507;color:var(--ink);font-family:"Inter","Roboto","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--sat)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+html.inapp #top{padding-left:64px}
+#brand .k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:800}
+#brand h1{margin:3px 0 0;font-size:clamp(17px,4.6vw,24px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+#stats{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#lives{font-size:17px;letter-spacing:2px}
+#stg,#score{font:800 12px/1 Inter,Roboto,Arial,sans-serif;padding:6px 10px;border-radius:999px}
+#hint{position:fixed;left:14px;right:14px;max-width:460px;margin:0 auto;top:calc(118px + var(--sat));padding:9px 14px;border-radius:16px;font:700 13px/1.35 Inter,Roboto,Arial,sans-serif;text-align:center;z-index:5;display:none}
+#hint.on{display:block}
+#hint b{color:var(--acc)}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.92);padding:12px 18px;border-radius:16px;font:900 20px/1.2 Inter,Roboto,Arial,sans-serif;text-align:center;opacity:0;transition:opacity .25s,transform .25s;z-index:6;pointer-events:none;width:max-content;max-width:86vw}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast.ok{color:var(--ok)}#toast.bad{color:var(--bad)}#toast.info{color:var(--acc)}
+#toast small{display:block;font:600 13px/1.4 Inter,Roboto,Arial,sans-serif;color:var(--ink);margin-top:6px}
+.panel{position:fixed;left:14px;right:14px;bottom:calc(18px + var(--sab));max-width:520px;margin:0 auto;padding:12px 14px 13px;border-radius:20px;z-index:5;display:none}
+.panel.on{display:block}
+.panel .lbl{font:800 11.5px/1.2 Inter,Roboto,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin-bottom:9px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.panel .lbl .r{color:var(--ink);letter-spacing:.02em;text-transform:none;font-weight:700}
+#prog{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+#progF{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ff6b5e,#ffb347);border-radius:999px}
+#o2dots{display:flex;gap:4px}
+#o2dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--o2);display:block}
+#o2dots i.f{background:var(--o2);box-shadow:0 0 8px var(--o2)}
+#ecg{display:block;width:100%;height:70px;border-radius:12px}
+.panel .tap{margin-top:8px;font:700 12px/1.3 Inter,Roboto,Arial,sans-serif;color:var(--mute);text-align:center}
+#fade{position:fixed;inset:0;background:#1a0507;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
+#fade.on{opacity:1}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 120px rgba(255,40,40,.0);transition:box-shadow .3s}
+#flash.on{box-shadow:inset 0 0 140px rgba(255,40,40,.75)}
+.ov{position:fixed;inset:0;display:none;place-items:center;z-index:10;background:rgba(14,3,5,.6);padding:18px;overflow:auto}
+.ov.on{display:grid}
+.ov .card{max-width:430px;width:100%;border-radius:22px;padding:20px 18px}
+.ov h2{margin:0 0 6px;font-size:22px;font-weight:900}
+.ov p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#f3e2df}
+.ov .steps{margin:8px 0 14px;padding:0;list-style:none;font-size:13.5px;line-height:1.4}
+.ov .steps li{display:flex;gap:10px;margin:6px 0;align-items:center}
+.ov .steps b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#2a0a0c;display:grid;place-items:center;font-size:12px}
+.ov .steps .soon{opacity:.45}
+.ov .steps .soon b{background:rgba(255,255,255,.25);color:var(--ink)}
+.ov .stars{font-size:34px;letter-spacing:6px;text-align:center;margin:6px 0 10px}
+.ov .fact{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:8px 0}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:14px;padding:14px 10px;font:800 14px/1.1 Inter,Roboto,Arial,sans-serif;cursor:pointer;background:rgba(255,255,255,.13);color:var(--ink)}
+.btn.p{background:var(--acc);color:#2a0a0c}
+#langs{position:fixed;right:12px;bottom:calc(12px + var(--sab));display:flex;gap:2px;padding:3px;border-radius:999px;z-index:11}
+#langs button{border:0;background:transparent;color:var(--mute);font:700 11px/1 Inter,Roboto,Arial,sans-serif;padding:7px 9px;border-radius:999px}
+#langs button.on{background:var(--ink);color:#2a0a0c}
+#o2dots.co2 i{border-color:#c4c4d4}#o2dots.co2 i.f{background:#c4c4d4;box-shadow:0 0 8px #c4c4d4}
+.flbl{position:fixed;z-index:4;top:60%;max-width:44vw;padding:9px 12px;border-radius:14px;font:800 13px/1.25 Inter,Roboto,Arial,sans-serif;display:none;pointer-events:none;color:#fff}
+.flbl.l{left:12px;text-align:left}.flbl.r{right:12px;text-align:right}
+.flbl b{color:var(--acc);font-size:18px}
+#pumpBtn{position:fixed;right:18px;bottom:calc(98px + var(--sab));width:96px;height:96px;border-radius:50%;border:0;z-index:6;display:none;place-items:center;font:900 15px/1 Inter,Roboto,Arial,sans-serif;color:#2a0a0c;background:rgba(255,179,71,.45);box-shadow:0 0 0 calc(var(--c,0)*14px) rgba(255,179,71,.25),0 8px 22px rgba(0,0,0,.45);transition:background .15s;touch-action:none}
+#pumpBtn.on{background:var(--acc)}
+#pumpBtn span{display:block;font-size:26px;margin-bottom:4px}
+#ovIntro .ph{margin:10px 0 2px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.modes{display:grid;gap:10px;margin:14px 0 8px}
+.mode{position:relative;text-align:left;border:1px solid var(--border);background:rgba(255,255,255,.07);border-radius:16px;padding:14px 14px 13px;color:var(--ink);font:inherit;cursor:pointer}
+.mode b{display:block;font-size:18px;font-weight:900;margin-bottom:4px}
+.mode span{display:block;font-size:12.5px;line-height:1.4;color:var(--mute);padding-right:58px}
+.mode i{position:absolute;right:12px;top:15px;font:800 12px/1 Inter,Roboto,Arial,sans-serif;font-style:normal;color:var(--acc)}
+.mode.rec{background:rgba(255,179,71,.14);border-color:rgba(255,179,71,.45)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.rh{margin:6px 0 8px;font-size:12px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.rtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.rtab th{font-size:10.5px;color:var(--mute);text-align:left;font-weight:700;padding:4px 6px;text-transform:uppercase;letter-spacing:.05em}
+.rtab td{padding:7px 6px;border-top:1px solid rgba(255,255,255,.07)}
+.rtab td.nm{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtab td.dt{color:var(--mute);font-size:11.5px}
+.rtab tr.hi td{background:rgba(255,179,71,.22)}
+.recsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.recsum div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 6px;text-align:center}
+.recsum span{display:block;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.recsum b{font-size:20px;font-weight:900}
+.newrec{color:var(--ok);font-weight:800;text-align:center}
+.nameRow{display:flex;gap:8px}
+.nameRow input{flex:1;min-width:0;border-radius:14px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--ink);font:700 15px/1.2 Inter,Roboto,Arial,sans-serif;padding:12px;user-select:text;-webkit-user-select:text}
+.nameRow .btn{flex:none;padding:12px 16px}
+#nogl{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;font-size:15px;z-index:20;background:#1a0507}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="flash"></div>
+<div id="top">
+ <div id="brand"><div class="k">BioHelix · 3D o‘yin</div><h1 data-t="title">Qon yo‘li</h1></div>
+ <div id="stats"><div id="lives">❤️❤️❤️</div><div id="stg" class="glass">1/4</div><div id="score" class="glass">0</div></div>
+</div>
+<div id="hint" class="glass"></div>
+<div id="toast" class="glass"></div>
+<div id="run" class="panel glass"><div class="lbl"><span id="runT"></span><span class="r" id="runR"></span></div><div id="prog"><div id="progF"></div></div></div>
+<div id="beat" class="panel glass"><div class="lbl"><span id="beatT"></span><span class="r" id="beatR"></span></div><canvas id="ecg"></canvas><div class="tap" id="beatTap"></div></div>
+<button id="pumpBtn"><div><span>👣</span><b id="pumpT">QADAM</b></div></button>
+<div id="fade"></div>
+<div id="ovIntro" class="ov on"><div class="card glass" id="introCard"></div></div>
+<div id="ovEnd" class="ov"><div class="card glass" id="endCard"></div></div>
+<div id="langs" class="glass"><button data-l="uz" class="on">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+<div id="nogl"></div>
+<script>
+(function(){"use strict";
+// ================= math =================
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scl = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const madd = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vlen = a => Math.hypot(a[0], a[1], a[2]);
+const nrm = a => { const l = vlen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const vlerp = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+let seed = 7;
+const srnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+function m4Persp(fov, asp, n, f) {
+  const t = 1 / Math.tan(fov / 2), m = new Float32Array(16);
+  m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f);
+  return m;
+}
+function m4Look(e, c, up) {
+  const z = nrm(sub(e, c)), x = nrm(crs(up, z)), y = crs(z, x), m = new Float32Array(16);
+  m[0] = x[0]; m[4] = x[1]; m[8] = x[2];
+  m[1] = y[0]; m[5] = y[1]; m[9] = y[2];
+  m[2] = z[0]; m[6] = z[1]; m[10] = z[2];
+  m[12] = -dot(x, e); m[13] = -dot(y, e); m[14] = -dot(z, e); m[15] = 1;
+  return m;
+}
+function m4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+    o[c * 4 + r] = s;
+  }
+  return o;
+}
+// model matrix from position + axis vectors (columns, may include scale)
+function m4Basis(p, X, Y, Z) {
+  return new Float32Array([X[0], X[1], X[2], 0, Y[0], Y[1], Y[2], 0, Z[0], Z[1], Z[2], 0, p[0], p[1], p[2], 1]);
+}
+const M_ID = m4Basis([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+function m4Apply(m, p) { return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; }
+// orthonormal frame from one axis
+function frameFrom(Y) {
+  Y = nrm(Y);
+  const a = Math.abs(Y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const X = nrm(crs(a, Y)), Z = crs(X, Y);
+  return [X, Y, Z];
+}
+// segment (unit cylinder 0..1 along Y) from p0 to p1
+function m4Seg(p0, p1, r) {
+  const d = sub(p1, p0), L = vlen(d) || 1e-4;
+  const [X, Y, Z] = frameFrom(d);
+  return m4Basis(p0, scl(X, r), scl(Y, L), scl(Z, r));
+}
+
+// ================= GL =================
+const canvas = document.getElementById("stage");
+const gl = canvas.getContext("webgl", { antialias: true, alpha: false, premultipliedAlpha: false, powerPreference: "high-performance" });
+
+const VS = `
+attribute vec3 aP; attribute vec3 aN; attribute vec2 aU;
+uniform mat4 uM, uVP; uniform float uPulse;
+varying vec3 vW, vN; varying vec2 vU;
+void main(){
+  vec4 w = uM * vec4(aP, 1.0);
+  vec3 n = normalize((uM * vec4(aN, 0.0)).xyz);
+  w.xyz += n * uPulse;
+  vW = w.xyz; vN = n; vU = aU;
+  gl_Position = uVP * w;
+}`;
+const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec3 uCam, uLight, uCol, uFog;
+uniform float uAlpha, uMode, uFogD, uO2, uTime, uAmb, uRing;
+uniform vec2 uUV;
+uniform vec4 uHole[6];
+varying vec3 vW, vN; varying vec2 vU;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 h22(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(h21(i), h21(i+vec2(1.,0.)), f.x), mix(h21(i+vec2(0.,1.)), h21(i+vec2(1.,1.)), f.x), f.y); }
+vec3 voro(vec2 p){
+  vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0, id = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y)); vec2 o = 0.15 + 0.7*h22(i + g); vec2 r = g + o - f; float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; id = h21(i + g); } else if (d < d2) d2 = d;
+  }
+  return vec3(sqrt(d1), sqrt(d2), id);
+}
+void main(){
+  vec3 N = normalize(vN); vec3 V = normalize(uCam - vW);
+  if (dot(N, V) < 0.0) N = -N;
+  // holes: w<0 discard, w>0 dark opening
+  vec3 holeDark = vec3(0.0); float holeK = 0.0, rim = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float w = uHole[i].w;
+    if (w != 0.0) {
+      float d = length(vW - uHole[i].xyz), r = abs(w);
+      if (w < 0.0 && d < r) discard;
+      if (w > 0.0) holeK = max(holeK, 1.0 - smoothstep(r*0.55, r, d));
+      rim = max(rim, smoothstep(r*0.8, r, d) * (1.0 - smoothstep(r, r*1.35, d)));
+    }
+  }
+  vec3 L = uLight - vW; float dl = length(L); L /= dl;
+  float att = 1.0 / (1.0 + 0.012*dl*dl);
+  vec3 base = uCol; float spec = 0.45, sh = 36.0; vec3 emis = vec3(0.0); float a = uAlpha;
+  float wrap = 0.4; float rimK = 0.35;
+  if (uMode < 0.5) {
+    float n = vnoise(vU*vec2(9.0, 9.0));
+    base *= 0.86 + 0.24*n;
+  } else if (uMode < 1.5) { // endothelium
+    vec3 vo = voro(vU*uUV + vec2(0.0, 0.0));
+    float edge = smoothstep(0.02, 0.13, vo.y - vo.x);
+    float nuc = 1.0 - smoothstep(0.12, 0.22, vo.x);
+    base *= mix(0.58, 1.0, edge) * (0.88 + 0.24*vo.z);
+    base = mix(base, base*vec3(0.78, 0.62, 0.82), nuc*0.55);
+    spec = 0.75; sh = 44.0;
+    // wet streaks along flow
+    base *= 0.92 + 0.08*sin(vU.y*60.0 + vnoise(vU*vec2(0.6,6.0))*6.0);
+    base *= 1.0 - uRing*0.32*smoothstep(0.35, 1.0, sin(vU.x*5.5 + vnoise(vU*vec2(1.0,8.0))*1.5));
+  } else if (uMode < 2.5) { // alveolus (air, bright)
+    float fr = pow(1.0 - abs(dot(N, V)), 1.6);
+    vec3 vo = voro(vU*vec2(12.0, 6.0));
+    float cap = 1.0 - smoothstep(0.0, 0.07, vo.y - vo.x);
+    emis = mix(vec3(1.0, 0.88, 0.86), vec3(0.85, 0.32, 0.36), fr);
+    emis = mix(emis, vec3(0.78, 0.14, 0.2), cap*0.75);
+    base = vec3(0.0); spec = 0.0;
+  } else if (uMode < 3.5) { // heart muscle / endocardium
+    vec2 q = vU*uUV + vec2(vnoise(vU*vec2(14.0,9.0)), vnoise(vU*vec2(9.0,14.0)+3.1))*0.6;
+    vec3 vo = voro(q);
+    float ridge = 1.0 - smoothstep(0.0, 0.22, vo.y - vo.x);
+    float pit = smoothstep(0.1, 0.55, vo.x);
+    float n = vnoise(vU*vec2(60.0, 30.0));
+    base *= 0.72 + 0.4*ridge - 0.22*pit + 0.12*n;
+    spec = 0.9; sh = 70.0; rimK = 0.5;
+  } else if (uMode < 4.5) { // valve leaflet
+    float f = 0.95 + 0.05*sin(vU.x*46.0 + vnoise(vU*vec2(10.0,16.0))*5.0) + 0.06*(vnoise(vU*vec2(30.0,9.0))-0.5);
+    base *= f * (0.9 + 0.15*vU.y);
+    spec = 0.55; sh = 50.0; wrap = 0.9;
+    emis = uCol*0.12;
+  } else if (uMode < 5.5) { // erythrocyte
+    base = mix(vec3(0.36, 0.05, 0.16), vec3(0.93, 0.1, 0.11), uO2);
+    base *= 0.72 + 0.4*smoothstep(0.15, 0.9, vU.y);
+    spec = 1.0; sh = 46.0; rimK = 0.6;
+  } else if (uMode < 6.5) { // glossy molecule
+    spec = 1.4; sh = 90.0; emis = uCol*0.35; rimK = 0.8;
+  } else if (uMode < 7.5) { // white cell / platelet: bumpy
+    float n = vnoise(vU*vec2(26.0, 14.0));
+    base *= 0.8 + 0.3*n; spec = 0.5; sh = 24.0; wrap = 0.7;
+  } else { // striated skeletal muscle fibre
+    float str = smoothstep(-0.2, 0.6, sin(vU.y*uUV.y + vnoise(vU*vec2(3.0, 40.0))*1.2));
+    float fib = 0.5 + 0.5*sin(vU.x*uUV.x + vnoise(vU*vec2(10.0, 3.0))*2.5);
+    base *= 0.62 + 0.3*str + 0.12*fib;
+    emis = base*0.32; spec = 0.6; sh = 30.0; wrap = 0.6;
+  }
+  float dif = max((dot(N, L) + wrap) / (1.0 + wrap), 0.0);
+  vec3 H = normalize(L + V);
+  float sp = pow(max(dot(N, H), 0.0), sh) * spec;
+  float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  vec3 col = base*(uAmb + dif*att*1.3) + vec3(1.0, 0.92, 0.9)*sp*att + emis + base*fr*rimK;
+  col = mix(col, uFog*0.25, holeK);
+  col += vec3(0.22, 0.05, 0.05)*rim;
+  float fd = length(uCam - vW);
+  float fog = 1.0 - exp(-fd*fd/(uFogD*uFogD));
+  col = mix(col, uFog, fog);
+  gl_FragColor = vec4(col, a);
+}`;
+const PVS = `
+attribute vec3 aP; attribute vec4 aC;
+uniform mat4 uVP; uniform float uScale;
+varying vec4 vC;
+void main(){ vec4 p = uVP * vec4(aP, 1.0); gl_Position = p; gl_PointSize = clamp(aC.a * uScale / max(p.w, 0.05), 1.0, 220.0); vC = aC; }`;
+const PFS = `
+precision mediump float;
+uniform float uAdd; uniform vec3 uFog; uniform float uFogD;
+varying vec4 vC;
+void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d)*2.0; if (r > 1.0) discard;
+  float a = uAdd > 0.5 ? exp(-r*r*3.5)*(1.0-r) : smoothstep(1.0, 0.55, r)*0.85;
+  vec3 c = vC.rgb*(uAdd > 0.5 ? 1.0 : (1.05 - 0.35*r));
+  gl_FragColor = vec4(c*a, uAdd > 0.5 ? 0.0 : a); }`;
+
+let P, PP, U = {}, PU = {};
+function compile(vs, fs) {
+  const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, "aP"); gl.bindAttribLocation(p, 1, "aN"); gl.bindAttribLocation(p, 2, "aU"); gl.bindAttribLocation(p, 1, "aC");
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+function initGL() {
+  P = compile(VS, FS);
+  ["uM", "uVP", "uPulse", "uCam", "uLight", "uCol", "uFog", "uAlpha", "uMode", "uFogD", "uO2", "uTime", "uAmb", "uUV", "uHole", "uRing"].forEach(n => U[n] = gl.getUniformLocation(P, n));
+  PP = compile(PVS, PFS);
+  ["uVP", "uScale", "uAdd", "uFog", "uFogD"].forEach(n => PU[n] = gl.getUniformLocation(PP, n));
+  gl.enable(gl.DEPTH_TEST);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+
+// ================= meshes =================
+function calcNormals(P3, I) {
+  const N = new Float32Array(P3.length);
+  for (let i = 0; i < I.length; i += 3) {
+    const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
+    const e1 = [P3[b] - P3[a], P3[b + 1] - P3[a + 1], P3[b + 2] - P3[a + 2]];
+    const e2 = [P3[c] - P3[a], P3[c + 1] - P3[a + 1], P3[c + 2] - P3[a + 2]];
+    const n = crs(e1, e2);
+    for (const k of [a, b, c]) { N[k] += n[0]; N[k + 1] += n[1]; N[k + 2] += n[2]; }
+  }
+  for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+  return N;
+}
+function mkMesh(P3, Uv, I, dyn) {
+  const N = calcNormals(P3, I);
+  const m = { n: I.length, dyn: !!dyn };
+  const usage = dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW;
+  m.bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.bufferData(gl.ARRAY_BUFFER, P3, usage);
+  m.bn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.bufferData(gl.ARRAY_BUFFER, N, usage);
+  m.bu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.bu); gl.bufferData(gl.ARRAY_BUFFER, Uv, gl.STATIC_DRAW);
+  m.bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
+  m.I = I;
+  return m;
+}
+function updMesh(m, P3) {
+  const N = calcNormals(P3, m.I);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P3);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.bufferSubData(gl.ARRAY_BUFFER, 0, N);
+}
+// grid indices for (nu+1)x(nv+1) vertices
+function gridIdx(nu, nv) {
+  const I = [];
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const a = i * (nv + 1) + j, b = a + nv + 1;
+    I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  return new Uint16Array(I);
+}
+// generic param surface f(u,v)->[x,y,z], u,v in [0,1]
+function paramMesh(nu, nv, f, uvScale, dyn) {
+  const P3 = new Float32Array((nu + 1) * (nv + 1) * 3), Uv = new Float32Array((nu + 1) * (nv + 1) * 2);
+  let k = 0, q = 0;
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const p = f(i / nu, j / nv); P3[k++] = p[0]; P3[k++] = p[1]; P3[k++] = p[2];
+    Uv[q++] = (uvScale ? uvScale[0] : 1) * i / nu; Uv[q++] = (uvScale ? uvScale[1] : 1) * j / nv;
+  }
+  const m = mkMesh(P3, Uv, gridIdx(nu, nv), dyn);
+  m.nu = nu; m.nv = nv; m.P3 = P3;
+  return m;
+}
+function paramUpdate(m, f) {
+  let k = 0; const P3 = m.P3;
+  for (let i = 0; i <= m.nu; i++) for (let j = 0; j <= m.nv; j++) {
+    const p = f(i / m.nu, j / m.nv); P3[k++] = p[0]; P3[k++] = p[1]; P3[k++] = p[2];
+  }
+  updMesh(m, P3);
+}
+function sphereMesh(nu, nv, disp) {
+  return paramMesh(nu, nv, (u, v) => {
+    const th = v * Math.PI, ph = u * Math.PI * 2;
+    const d = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+    const r = disp ? disp(d, th, ph) : 1;
+    return scl(d, r);
+  });
+}
+// biconcave erythrocyte (Evans–Fung), radius 1, axis Y
+function rbcMesh() {
+  const prof = [], nr = 22;
+  const h = r => { const u = Math.min(r, 1); return Math.sqrt(Math.max(0, 1 - u * u)) * (0.81 + 7.83 * u * u - 4.39 * u * u * u * u) / (2 * 3.91); };
+  for (let i = 0; i <= nr; i++) { const r = Math.sin(i / nr * Math.PI / 2); prof.push([r, h(r) + 0.004, r]); }
+  for (let i = nr; i >= 0; i--) { const r = Math.sin(i / nr * Math.PI / 2); prof.push([r, -h(r) - 0.004, r]); }
+  const na = 40;
+  const m = paramMesh(na, prof.length - 1, (u, v) => {
+    const pr = prof[Math.round(v * (prof.length - 1))], ph = u * Math.PI * 2;
+    return [pr[0] * Math.cos(ph), pr[1], pr[0] * Math.sin(ph)];
+  }, null);
+  return setUV(m, (u, v) => [u, prof[Math.round(v * (prof.length - 1))][2]]);
+}
+// helper to rewrite uv of a param mesh
+function setUV(m, fn) {
+  const Uv = new Float32Array((m.nu + 1) * (m.nv + 1) * 2); let q = 0;
+  for (let i = 0; i <= m.nu; i++) for (let j = 0; j <= m.nv; j++) { const t = fn(i / m.nu, j / m.nv); Uv[q++] = t[0]; Uv[q++] = t[1]; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bu); gl.bufferData(gl.ARRAY_BUFFER, Uv, gl.STATIC_DRAW); return m;
+}
+
+// ================= path (Catmull-Rom + parallel transport) =================
+function makePath(ctrl, ds, n0) {
+  ds = ds || 0.2;
+  const cr = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return [0, 1, 2].map(k => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
+  };
+  const dense = [];
+  for (let i = 0; i < ctrl.length - 1; i++) {
+    const p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(ctrl.length - 1, i + 2)];
+    for (let k = 0; k < 40; k++) dense.push(cr(p0, p1, p2, p3, k / 40));
+  }
+  dense.push(ctrl[ctrl.length - 1]);
+  // resample by arc length
+  const acc = [0];
+  for (let i = 1; i < dense.length; i++) acc.push(acc[i - 1] + vlen(sub(dense[i], dense[i - 1])));
+  const L = acc[acc.length - 1], n = Math.ceil(L / ds) + 1, pts = [];
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const s = Math.min(L, i * ds);
+    while (j < acc.length - 2 && acc[j + 1] < s) j++;
+    const t = (s - acc[j]) / ((acc[j + 1] - acc[j]) || 1);
+    pts.push(vlerp(dense[j], dense[j + 1], t));
+  }
+  const T = [], Nn = [], B = [];
+  for (let i = 0; i < n; i++) T.push(nrm(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])));
+  let [x0] = frameFrom(T[0]);
+  if (n0) x0 = nrm(sub(n0, scl(T[0], dot(n0, T[0]))));
+  Nn.push(x0); B.push(crs(T[0], x0));
+  for (let i = 1; i < n; i++) {
+    let nn = sub(Nn[i - 1], scl(T[i], dot(Nn[i - 1], T[i]))); nn = nrm(nn);
+    Nn.push(nn); B.push(crs(T[i], nn));
+  }
+  const at = s => {
+    const f = clamp(s / ds, 0, n - 1.0001), i = Math.floor(f), t = f - i;
+    return { p: vlerp(pts[i], pts[i + 1], t), t: nrm(vlerp(T[i], T[i + 1], t)), n: nrm(vlerp(Nn[i], Nn[i + 1], t)), b: nrm(vlerp(B[i], B[i + 1], t)) };
+  };
+  return { L, at, n, pts };
+}
+// tube along path: radius fn rad(s); inner wall
+function tubeMesh(path, rad, seg, ringDs, s0, s1) {
+  s0 = s0 || 0; s1 = s1 == null ? path.L : s1;
+  const rings = Math.max(2, Math.ceil((s1 - s0) / ringDs));
+  const m = paramMesh(rings, seg, (u, v) => {
+    const s = s0 + u * (s1 - s0), f = path.at(s), a = v * Math.PI * 2, r = rad(s, a);
+    return add(f.p, add(scl(f.n, Math.cos(a) * r), scl(f.b, Math.sin(a) * r)));
+  });
+  return setUV(m, (u, v) => [s0 + u * (s1 - s0), v]);
+}
+
+function freeMesh(m) { if (!m) return; [m.bp, m.bn, m.bu, m.bi].forEach(b => b && gl.deleteBuffer(b)); }
+// ================= renderer state =================
+const RS = { VP: null, cam: [0, 0, 0], light: [0, 0, 0], fog: [0.17, 0.02, 0.035], fogD: 12, amb: 0.16, t: 0, pScale: 400 };
+const Z6 = new Float32Array(24);
+function beginLit() {
+  gl.useProgram(P);
+  gl.uniformMatrix4fv(U.uVP, false, RS.VP);
+  gl.uniform3fv(U.uCam, RS.cam); gl.uniform3fv(U.uLight, RS.light); gl.uniform3fv(U.uFog, RS.fog);
+  gl.uniform1f(U.uFogD, RS.fogD); gl.uniform1f(U.uAmb, RS.amb); gl.uniform1f(U.uTime, RS.t);
+  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+function draw(m, M, col, mode, o) {
+  o = o || {};
+  gl.uniformMatrix4fv(U.uM, false, M);
+  gl.uniform3fv(U.uCol, col); gl.uniform1f(U.uMode, mode);
+  gl.uniform1f(U.uAlpha, o.a == null ? 1 : o.a); gl.uniform1f(U.uPulse, o.pulse || 0);
+  gl.uniform1f(U.uO2, o.o2 || 0); gl.uniform2fv(U.uUV, o.uv || [1, 1]); gl.uniform1f(U.uRing, o.ring || 0);
+  gl.uniform4fv(U.uHole, o.holes || Z6);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bu); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bi);
+  gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+}
+// points
+const PTS = { buf: null, d: new Float32Array(900 * 7), n: 0 };
+function ptsAdd(p, c, size) {
+  if (PTS.n >= 900) return;
+  const o = PTS.n * 7, d = PTS.d;
+  d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = c[0]; d[o + 4] = c[1]; d[o + 5] = c[2]; d[o + 6] = size; PTS.n++;
+}
+function ptsFlush(additive) {
+  if (!PTS.n) return;
+  if (!PTS.buf) PTS.buf = gl.createBuffer();
+  gl.useProgram(PP);
+  gl.uniformMatrix4fv(PU.uVP, false, RS.VP); gl.uniform1f(PU.uScale, RS.pScale); gl.uniform1f(PU.uAdd, additive ? 1 : 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, PTS.buf); gl.bufferData(gl.ARRAY_BUFFER, PTS.d.subarray(0, PTS.n * 7), gl.DYNAMIC_DRAW);
+  gl.disableVertexAttribArray(2);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.drawArrays(gl.POINTS, 0, PTS.n);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  PTS.n = 0;
+}
+
+// ================= colours =================
+const C = {
+  wallV: [0.8, 0.31, 0.34], wallCap: [0.9, 0.45, 0.47], muscle: [0.66, 0.17, 0.19], atr: [0.74, 0.27, 0.29], atrR: [0.64, 0.23, 0.31],
+  leaf: [0.96, 0.85, 0.76], chord: [0.97, 0.91, 0.85], ring: [0.82, 0.5, 0.44],
+  o2: [0.72, 0.92, 1.0], co2: [0.55, 0.55, 0.6], co2c: [0.25, 0.25, 0.28], wbc: [0.93, 0.9, 0.98], plt: [0.98, 0.84, 0.58]
+};
+
+// ================= heart cycle =================
+let T_CYC = 1.7;
+function cwin(p, a, b, r) { const w = ((b - a) % 1 + 1) % 1, q = ((p - a) % 1 + 1) % 1; return sstep(0, r, q) * (1 - sstep(w - r, w, q)); }
+const mitralOpen = p => cwin(p, 0.54, 0.12, 0.045);
+const aorticOpen = p => cwin(p, 0.16, 0.48, 0.04);
+const ventC = p => sstep(0.12, 0.24, p) * (1 - sstep(0.42, 0.58, p));
+const atrC = p => sstep(0.0, 0.05, p) * (1 - sstep(0.07, 0.14, p));
+function ecgY(p) {
+  const g = (c, w, a) => { let d = p - c; if (d > 0.5) d -= 1; if (d < -0.5) d += 1; return a * Math.exp(-(d / w) * (d / w)); };
+  return g(0.955, 0.022, 0.14) + g(0.083, 0.006, -0.12) + g(0.1, 0.0075, 1.0) + g(0.117, 0.007, -0.3) + g(0.4, 0.045, 0.3);
+}
+
+// ================= valves (local frame: +y = downstream) =================
+const MA = 1.85, MB = 1.45, MZC = -0.38, TH_C = Math.asin(MZC / MB), MXC = MA * Math.cos(TH_C);
+function mitralPt(ant, u, t, o) {
+  const th0 = ant ? Math.PI - TH_C : TH_C, th1 = ant ? 2 * Math.PI + TH_C : Math.PI - TH_C;
+  const th = lerp(th0, th1, u);
+  const A = [MA * Math.cos(th), 0, MB * Math.sin(th)];
+  const xr = clamp(A[0] / MXC, -1, 1);
+  const w = Math.pow(Math.sin(Math.PI * u), 0.6);
+  const Ec = [A[0] * 0.985, -0.3 * (1 - xr * xr), MZC];
+  const Lo = ant ? 2.25 : 1.6 * (0.8 + 0.2 * Math.abs(Math.sin(3 * Math.PI * u)));
+  const Eo = [A[0] * 0.72, Lo, A[2] * 0.72];
+  const E = vlerp(Ec, vlerp(A, Eo, w), o);
+  let S = vlerp(A, E, t);
+  const bl = 4 * t * (1 - t) * w;
+  S[1] -= 0.34 * bl * (1 - o);
+  const rd = nrm([A[0], 0, A[2]]);
+  S = madd(S, rd, 0.22 * bl * o);
+  return S;
+}
+const RA = 1.0;
+function aorticPt(k, u, t, o) {
+  const th = (k + u) * 2 * Math.PI / 3 + 0.52;
+  const crown = 0.55 * (1 - Math.sin(Math.PI * u)) - 0.12;
+  const A = [RA * Math.cos(th), crown, RA * Math.sin(th)];
+  const thA = k * 2 * Math.PI / 3 + 0.52, thB = (k + 1) * 2 * Math.PI / 3 + 0.52;
+  const C1 = [RA * Math.cos(thA), 0.43, RA * Math.sin(thA)], C2 = [RA * Math.cos(thB), 0.43, RA * Math.sin(thB)], ctr = [0, 0.24, 0];
+  const Ec = u < 0.5 ? vlerp(C1, ctr, u * 2) : vlerp(ctr, C2, (u - 0.5) * 2);
+  const w = Math.pow(Math.sin(Math.PI * u), 0.5);
+  const Eo = [A[0] * lerp(1, 0.9, w), lerp(0.43, 1.5, w), A[2] * lerp(1, 0.9, w)];
+  const E = vlerp(Ec, Eo, o);
+  let S = vlerp(A, E, t);
+  const bl = 4 * t * (1 - t) * w;
+  S[1] -= 0.44 * bl * (1 - o);
+  S = madd(S, nrm([A[0], 0, A[2]]), 0.05 * bl * o);
+  return S;
+}
+function ringMesh(cx, cz, tr, n) {
+  return paramMesh(n || 48, 8, (u, v) => {
+    const th = u * Math.PI * 2, c = [cx * Math.cos(th), 0, cz * Math.sin(th)], rd = nrm([c[0], 0, c[2]]), a = v * Math.PI * 2;
+    return add(c, add(scl(rd, Math.cos(a) * tr), [0, Math.sin(a) * tr, 0]));
+  });
+}
+// chordae: mitral free edge -> papillary tips (local)
+const PAP_L = [[MXC * 0.62, 3.0, -0.15], [-MXC * 0.62, 3.0, -0.15]];
+function chordList(o) {
+  const out = [];
+  for (const ant of [true, false]) for (const u of [0.12, 0.27, 0.42, 0.58, 0.73, 0.88]) {
+    const e = mitralPt(ant, u, 1, o), m = mitralPt(ant, u, 0.8, o);
+    const tip = e[0] > 0 ? PAP_L[0] : PAP_L[1];
+    out.push([e, tip], [m, vlerp(e, tip, 0.25)]);
+  }
+  return out;
+}
+
+// ================= shared meshes =================
+const MS = {};
+function chamberMesh(c, r, ridges, amp, clampY, floor) {
+  return paramMesh(96, 48, (u, v) => {
+    const th = v * Math.PI, ph = u * Math.PI * 2;
+    const k = 1 - amp * Math.pow(Math.abs(Math.sin(ph * ridges + Math.sin(th * 4) * 1.6)), 5) * Math.sin(th);
+    const p = [c[0] + r[0] * Math.sin(th) * Math.cos(ph) * k, c[1] + r[1] * Math.cos(th) * k, c[2] + r[2] * Math.sin(th) * Math.sin(ph) * k];
+    if (floor) p[1] = Math.max(p[1], clampY); else p[1] = Math.min(p[1], clampY);
+    return p;
+  });
+}
+function buildShared() {
+  MS.rbc = rbcMesh();
+  MS.sph = sphereMesh(24, 16);
+  MS.bump = sphereMesh(30, 20, (d, th, ph) => 1 + 0.07 * Math.sin(th * 9) * Math.sin(ph * 7) + 0.05 * Math.sin(th * 14 + ph * 5));
+  MS.plt = sphereMesh(16, 10, (d, th, ph) => 1 + 0.2 * Math.sin(ph * 3 + th * 2));
+  MS.seg = paramMesh(8, 1, (u, v) => [Math.cos(u * 2 * Math.PI), v, Math.sin(u * 2 * Math.PI)]);
+  MS.spindle = paramMesh(16, 16, (u, v) => {
+    const r = (1 - 0.7 * Math.pow(v, 1.2)) * (v > 0.9 ? Math.sqrt(Math.max(0, (1 - v) / 0.1)) : 1);
+    return [r * Math.cos(u * 2 * Math.PI), v, r * Math.sin(u * 2 * Math.PI)];
+  });
+  MS.mitA = paramMesh(26, 10, (u, v) => mitralPt(true, u, v, 0), null, true);
+  MS.mitP = paramMesh(26, 10, (u, v) => mitralPt(false, u, v, 0), null, true);
+  MS.aor = [0, 1, 2].map(k => paramMesh(20, 10, (u, v) => aorticPt(k, u, v, 0), null, true));
+  MS.mring = ringMesh(MA + 0.04, MB + 0.04, 0.16);
+  MS.aring = ringMesh(RA + 0.03, RA + 0.03, 0.13);
+}
+function updValves(mo, ao, doMitral, doAortic) {
+  if (doMitral) { paramUpdate(MS.mitA, (u, v) => mitralPt(true, u, v, mo)); paramUpdate(MS.mitP, (u, v) => mitralPt(false, u, v, mo)); }
+  if (doAortic) for (let k = 0; k < 3; k++) paramUpdate(MS.aor[k], (u, v) => aorticPt(k, u, v, ao));
+}
+function scaleM(p, s) { return m4Basis(p, [s, 0, 0], [0, s, 0], [0, 0, s]); }
+function objM(p, axis, s, sy) { const [X, Y, Z] = frameFrom(axis); return m4Basis(p, scl(X, s), scl(Y, sy || s), scl(Z, s)); }
+function drawRBC(p, axis, s, o2, alpha) { draw(MS.rbc, objM(p, axis, s), [1, 0, 0], 5, { o2, a: alpha }); }
+function drawO2(p, ax, s) {
+  const d = scl(nrm(ax), s * 0.75);
+  draw(MS.sph, scaleM(add(p, d), s), C.o2, 6); draw(MS.sph, scaleM(sub(p, d), s), C.o2, 6);
+}
+function drawCO2(p, ax, s) {
+  const d = scl(nrm(ax), s * 1.3);
+  draw(MS.sph, scaleM(p, s * 1.05), C.co2c, 6); draw(MS.sph, scaleM(add(p, d), s * 0.85), C.co2, 6); draw(MS.sph, scaleM(sub(p, d), s * 0.85), C.co2, 6);
+}
+function drawSeg(a, b, r, col, mode) { draw(MS.seg, m4Seg(a, b, r), col, mode == null ? 4 : mode); }
+
+// ================= runner (tube stages) =================
+function crossAt(path, s) { const f = path.at(s); return { f, R: scl(f.n, -1), U: f.b }; }
+function tubePos(path, s, ox, oy) { const c = crossAt(path, s); return add(c.f.p, add(scl(c.R, ox), scl(c.U, oy))); }
+function runnerCam(path, s, off, sway) {
+  const c = crossAt(path, s), cb = crossAt(path, Math.max(0, s - 2.9)), ca = crossAt(path, s + 3.2);
+  const o = add(scl(c.R, off[0]), scl(c.U, off[1]));
+  const eye = add(add(cb.f.p, scl(o, 0.55)), scl(c.U, 0.3 + (sway || 0)));
+  const look = add(ca.f.p, scl(o, 0.5));
+  return { eye, look, up: c.U };
+}
+
+// ---------- stage 1: lung capillary ----------
+const S1 = {};
+function buildS1() {
+  seed = 11;
+  const ctrl = []; for (let i = 0; i <= 12; i++) ctrl.push([Math.sin(i * 0.9) * 1.5, Math.cos(i * 0.65) * 1.0, -i * 6.5]);
+  S1.path = makePath(ctrl, 0.2);
+  S1.rad = s => 1.0;
+  S1.tube = tubeMesh(S1.path, (s, a) => 1.0 + 0.05 * Math.sin(s * 0.8 + a * 2), 32, 0.35);
+  S1.alv = [];
+  for (let s = 0.5; s < S1.path.L + 3; s += 2.3 + srnd() * 1.3) {
+    for (let k = 0; k < 2; k++) {
+      const f = S1.path.at(Math.min(s, S1.path.L)), a = srnd() * Math.PI * 2 + k * Math.PI, R = 1.5 + srnd() * 1.3;
+      const d = add(scl(f.n, Math.cos(a)), scl(f.b, Math.sin(a)));
+      S1.alv.push({ c: madd(add(f.p, scl(f.t, (srnd() - 0.5) * 1.5)), d, 1.12 + R), r: R });
+    }
+  }
+}
+// ---------- stage 2: pulmonary vein ----------
+const S2 = {};
+function buildS2() {
+  seed = 23;
+  const ctrl = []; for (let i = 0; i <= 14; i++) ctrl.push([Math.sin(i * 0.55) * 3.2, Math.sin(i * 0.37 + 1) * 2.4, -i * 8]);
+  S2.path = makePath(ctrl, 0.25);
+  const L = S2.path.L;
+  S2.rad = s => 1.3 + 0.9 * sstep(L * 0.62, L, s);
+  S2.tube = tubeMesh(S2.path, (s, a) => S2.rad(s) + 0.06 * Math.sin(s * 0.5 + a * 3), 36, 0.45);
+}
+// ---------- stage 3: left atrium + mitral ----------
+const S3 = {};
+const M3S = 0.72, MIT3 = m4Basis([0, 0, 0], [M3S, 0, 0], [0, -M3S, 0], [0, 0, M3S]);
+function buildS3() {
+  S3.atr = chamberMesh([0, 2.9, 0], [3.8, 3.6, 3.6], 9, 0.015, 0.03, true);
+  S3.ven = chamberMesh([0, -2.9, 0], [3.2, 3.6, 2.9], 16, 0.02, -0.03, false);
+  const ep = (th, ph) => [3.8 * Math.sin(th) * Math.cos(ph) * 0.99, 2.9 + 3.6 * Math.cos(th) * 0.99, 3.6 * Math.sin(th) * Math.sin(ph) * 0.99];
+  S3.holesAtr = new Float32Array([0, 0, 0, -1.5 * M3S, ...ep(1.05, -2.3), 0.6, ...ep(1.05, -0.85), 0.6, ...ep(1.6, -2.45), 0.56, ...ep(1.6, -0.7), 0.56, 0, 0, 0, 0]);
+  S3.holesVen = new Float32Array([0, 0, 0, -1.5 * M3S, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  S3.papBase = [[1.95, -5.3, -0.4], [-1.95, -5.3, -0.4]];
+}
+// ---------- stage 4: left ventricle + aortic ----------
+const S4 = {};
+const AOC = [1.05, 0, -0.4], MIC = [-1.0, 0, 0.35], MIT_S = 0.66, AOR_S = 0.95;
+const AOR4 = m4Basis(AOC, [AOR_S, 0, 0], [0, AOR_S, 0], [0, 0, AOR_S]);
+const MIT4 = m4Basis(MIC, [0, 0, MIT_S], [0, -MIT_S, 0], [-MIT_S, 0, 0]);
+function buildS4() {
+  S4.ven = chamberMesh([0, -2.6, 0], [3.4, 3.6, 3.0], 16, 0.02, 0, false);
+  S4.holes = new Float32Array([...AOC, -0.97, ...MIC, -0.95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const ctrl = [[1.05, -0.2, -0.4], [1.05, 2, -0.4], [1.2, 4.5, -0.8], [1.0, 7.2, -2.4], [-0.6, 8.7, -4.6], [-3.0, 8.4, -6.0], [-4.6, 6.0, -6.6], [-5.2, 2.5, -6.8], [-5.3, -3, -6.8], [-5.3, -12, -6.8]];
+  S4.path = makePath(ctrl, 0.2);
+  S4.rad = s => 0.97 + 0.18 * sstep(1, 5, s);
+  S4.tube = tubeMesh(S4.path, (s, a) => S4.rad(s) * (1 + 0.2 * sstep(0, 0.5, s) * (1 - sstep(0.9, 1.9, s)) * (0.5 + 0.5 * Math.cos(3 * a))), 36, 0.3);
+  // branch openings on top of arch
+  const hs = [];
+  for (const [s, r] of [[9.0, 0.45], [10.6, 0.36], [12.1, 0.4]]) {
+    const c = crossAt(S4.path, s); let d = sub([0, 1, 0], scl(c.f.t, c.f.t[1])); d = nrm(d);
+    hs.push(...madd(c.f.p, d, S4.rad(s)), r);
+  }
+  S4.holesAo = new Float32Array([...hs, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  S4.papBase = [[-2.6, -4.3, 0.9], [-0.2, -4.9, -1.9]];
+}
+function drawPapillary(Mv, bases, Mc, contract) {
+  for (let i = 0; i < 2; i++) {
+    const tip = m4Apply(Mv, PAP_L[i]);
+    let base = bases[i];
+    if (Mc) base = m4Apply(Mc, base);
+    const d = sub(tip, base), Ld = vlen(d);
+    const [X, Y, Z] = frameFrom(d), r = 0.42 * (1 + 0.15 * (contract || 0));
+    draw(MS.spindle, m4Basis(madd(base, Y, -0.3), scl(X, r), scl(Y, Ld + 0.35), scl(Z, r)), C.muscle, 3, { uv: [6, 5] });
+  }
+}
+function drawChordae(Mv, o) {
+  for (const [a, b] of chordList(o)) drawSeg(m4Apply(Mv, a), m4Apply(Mv, b), 0.022, C.chord, 4);
+}
+// ================= texts =================
+const TX = {
+  uz: {
+    k: "BioHelix · 3D o‘yin", title: "Qon yo‘li", introH: "Qon yo‘li · 1-qism",
+    introP: "Siz — eritrotsitsiz. Vazifa: o‘pkada kislorod olib, yurak orqali aortaga yetib borish.",
+    steps: ["O‘pka kapillyari: O₂ ni ushlang", "O‘pka venasi: hujayralardan qoching", "Mitral klapan: ochiq paytda o‘ting", "Aorta klapani: sistolada otiling", "Arteriya, kapillyar, to‘qima… (2–3-qism)"],
+    ctrl: "Boshqarish: barmoqni ekranda suring · klapan oldida ekranga bosing.", start: "Boshlash",
+    s: ["", "1. O‘pka kapillyari", "2. O‘pka venasi", "3. Mitral klapan", "4. Aorta klapani", "Aorta"],
+    h: ["", "Alveoladan chiqayotgan <b>O₂</b> molekulalarini ushlang — kapillyar tugaguncha <b>8 ta</b> kerak.", "O‘pka venasi bo‘ylab chap bo‘lmachaga suzing. <b>Hujayralarga urilmang!</b>", "Chap bo‘lmachadasiz. Mitral klapan <b>diastolada</b> ochiladi — ochiq paytda ekranga bosing.", "Chap qorinchadasiz. Aorta klapani faqat <b>sistolada</b> ochiladi — o‘sha paytda bosing.", ""],
+    prog: "Yo‘l", tap: "Belgi yashil zonada bo‘lganda ekranga bosing",
+    ph: ["Bo‘lmachalar qisqarmoqda", "Sistola — qorinchalar qisqarmoqda", "Diastola — qorinchalar to‘lmoqda"], sys: "SISTOLA", dia: "DIASTOLA",
+    okO2: ["Gemoglobin to‘ldi!", "CO₂ alveolaga chiqdi, O₂ gemoglobinga birikdi"],
+    noO2: ["Kislorod yetmadi!", "Kapillyar tugadi — qaytadan urinib ko‘ring"],
+    hit: ["Urildingiz!", "Boshqa hujayralardan chetlab o‘ting"],
+    okVein: ["Chap bo‘lmachaga yetdingiz!", "O‘pka venalari — O₂ ga boy qon oqadigan venalar"],
+    okMit: ["O‘tdingiz! +{n}", "Mitral klapan qorincha bo‘shashganda (diastola) ochiladi"],
+    badMit: ["Klapan yopiq!", "Tavaqalar yopiq paytda o‘tib bo‘lmaydi"],
+    okAor: ["Aortaga otildingiz! +{n}", "Aorta klapani qorincha qisqarganda (sistola) ochiladi"],
+    badAor: ["Klapan yopiq!", "Qorincha hali qisqarmadi — sistolani kuting"],
+    endH: "1-qism bajarildi!", endP: "Eritrotsit kislorod bilan aortaga chiqdi. Davomi — arteriyalar, kapillyar va to‘qima — keyingi qismda.",
+    overH: "Eritrotsit yo‘ldan adashdi", overP: "Jonlar tugadi. Shu bosqichdan qayta boshlashingiz mumkin.",
+    again: "Qayta o‘ynash", retry: "Shu bosqichdan", fromStart: "Boshidan", score: "Ball",
+    f: ["🫁 Alveola va kapillyar devori birgalikda 1 mkm dan ham yupqa — O₂ shu parda orqali diffuziya bilan o‘tadi.",
+      "🩸 Bitta eritrotsitda ~270 mln gemoglobin bor, har biri 4 ta O₂ biriktiradi — jami ~1 mlrd O₂ molekulasi.",
+      "❤️ Mitral klapan diastolada, aorta klapani sistolada ochiladi. O‘yinda yurak sekinlashtirilgan: haqiqatda bir sikl ~0,8 s."]
+  },
+  ru: {
+    k: "BioHelix · 3D игра", title: "Путь крови", introH: "Путь крови · Часть 1",
+    introP: "Вы — эритроцит. Задача: получить кислород в лёгких и через сердце попасть в аорту.",
+    steps: ["Капилляр лёгкого: ловите O₂", "Лёгочная вена: уклоняйтесь от клеток", "Митральный клапан: проходите, пока открыт", "Аортальный клапан: вылетайте в систолу", "Артерии, капилляры, ткань… (части 2–3)"],
+    ctrl: "Управление: ведите пальцем по экрану · у клапана — нажмите.", start: "Начать",
+    s: ["", "1. Капилляр лёгкого", "2. Лёгочная вена", "3. Митральный клапан", "4. Аортальный клапан", "Аорта"],
+    h: ["", "Ловите молекулы <b>O₂</b> из альвеол — до конца капилляра нужно <b>8</b>.", "Плывите по лёгочной вене в левое предсердие. <b>Не сталкивайтесь с клетками!</b>", "Вы в левом предсердии. Митральный клапан открыт в <b>диастолу</b> — нажмите, пока он открыт.", "Вы в левом желудочке. Аортальный клапан открывается только в <b>систолу</b> — нажмите в этот момент.", ""],
+    prog: "Путь", tap: "Нажмите, когда метка в зелёной зоне",
+    ph: ["Сокращение предсердий", "Систола — желудочки сокращаются", "Диастола — желудочки наполняются"], sys: "СИСТОЛА", dia: "ДИАСТОЛА",
+    okO2: ["Гемоглобин насыщен!", "CO₂ ушёл в альвеолу, O₂ связался с гемоглобином"],
+    noO2: ["Не хватило кислорода!", "Капилляр закончился — попробуйте снова"],
+    hit: ["Столкновение!", "Обходите другие клетки"],
+    okVein: ["Вы в левом предсердии!", "Лёгочные вены несут кровь, богатую O₂"],
+    okMit: ["Прошли! +{n}", "Митральный клапан открыт, когда желудочек расслаблен (диастола)"],
+    badMit: ["Клапан закрыт!", "Через сомкнутые створки не пройти"],
+    okAor: ["Вы в аорте! +{n}", "Аортальный клапан открывается при сокращении желудочка (систола)"],
+    badAor: ["Клапан закрыт!", "Желудочек ещё не сократился — ждите систолу"],
+    endH: "Часть 1 пройдена!", endP: "Эритроцит с кислородом вышел в аорту. Дальше — артерии, капилляры и ткань — в следующей части.",
+    overH: "Эритроцит сбился с пути", overP: "Жизни закончились. Можно начать этот этап заново.",
+    again: "Играть снова", retry: "С этого этапа", fromStart: "С начала", score: "Очки",
+    f: ["🫁 Стенки альвеолы и капилляра вместе тоньше 1 мкм — O₂ проходит через них диффузией.",
+      "🩸 В эритроците ~270 млн молекул гемоглобина, каждая связывает 4 O₂ — около 1 млрд молекул O₂.",
+      "❤️ Митральный клапан открыт в диастолу, аортальный — в систолу. В игре сердце замедлено: реальный цикл ~0,8 с."]
+  },
+  en: {
+    k: "BioHelix · 3D game", title: "Blood Route", introH: "Blood Route · Part 1",
+    introP: "You are a red blood cell. Goal: pick up oxygen in the lungs and reach the aorta through the heart.",
+    steps: ["Lung capillary: catch O₂", "Pulmonary vein: dodge the cells", "Mitral valve: pass while it’s open", "Aortic valve: launch in systole", "Arteries, capillaries, tissue… (parts 2–3)"],
+    ctrl: "Controls: slide your finger · tap at the valves.", start: "Start",
+    s: ["", "1. Lung capillary", "2. Pulmonary vein", "3. Mitral valve", "4. Aortic valve", "Aorta"],
+    h: ["", "Catch the <b>O₂</b> molecules leaving the alveoli — you need <b>8</b> before the capillary ends.", "Swim through the pulmonary vein to the left atrium. <b>Don’t hit other cells!</b>", "You’re in the left atrium. The mitral valve opens in <b>diastole</b> — tap while it’s open.", "You’re in the left ventricle. The aortic valve opens only in <b>systole</b> — tap then.", ""],
+    prog: "Route", tap: "Tap when the marker is in the green zone",
+    ph: ["Atria contracting", "Systole — ventricles contracting", "Diastole — ventricles filling"], sys: "SYSTOLE", dia: "DIASTOLE",
+    okO2: ["Hemoglobin loaded!", "CO₂ left into the alveolus, O₂ bound to hemoglobin"],
+    noO2: ["Not enough oxygen!", "The capillary ended — try again"],
+    hit: ["Collision!", "Steer around the other cells"],
+    okVein: ["Left atrium reached!", "Pulmonary veins carry oxygen-rich blood"],
+    okMit: ["Through! +{n}", "The mitral valve opens while the ventricle relaxes (diastole)"],
+    badMit: ["Valve closed!", "You can’t pass closed leaflets"],
+    okAor: ["Into the aorta! +{n}", "The aortic valve opens when the ventricle contracts (systole)"],
+    badAor: ["Valve closed!", "The ventricle hasn’t contracted yet — wait for systole"],
+    endH: "Part 1 complete!", endP: "The red cell reached the aorta loaded with oxygen. Arteries, capillaries and tissue come in the next part.",
+    overH: "The red cell got lost", overP: "Out of lives. You can restart this stage.",
+    again: "Play again", retry: "This stage", fromStart: "From start", score: "Score",
+    f: ["🫁 The alveolar and capillary walls together are thinner than 1 µm — O₂ crosses them by diffusion.",
+      "🩸 One red cell holds ~270 million hemoglobin molecules, each binding 4 O₂ — about 1 billion O₂ molecules.",
+      "❤️ The mitral valve opens in diastole, the aortic valve in systole. The game slows the heart: a real cycle lasts ~0.8 s."]
+  }
+};
+let LANG = "uz";
+try { if (new URLSearchParams(location.search).get("app") === "1") document.documentElement.classList.add("inapp"); } catch (e) { }
+try {
+  const q = new URLSearchParams(location.search).get("lang");
+  LANG = (q && TX[q]) ? q : (localStorage.getItem("bh_qon_lang") || localStorage.getItem("bh_lang") || "uz");
+  if (!TX[LANG]) LANG = "uz";
+} catch (e) { }
+const T = () => TX[LANG];
+const $ = id => document.getElementById(id);
+
+// ================= state =================
+const NEED_O2 = 8;
+const isAV = s => s === 3 || s === 8, isSL = s => s === 4 || s === 9, isCh = s => isAV(s) || isSL(s);
+const st = { game: "mis", part: 1, lap: 1, spd: 1, mult: 1, slit: 1, dens: 1, endWhich: 1, stage: 0, mode: "intro", lives: 3, score: 0, time: 0, stT: 0, hb: 0, hold: 0, pt: 0, shake: 0, inv: 0, camBlend: 1, lastEye: null, lastLook: null };
+const run = { path: null, s: 0, v: 0, off: [0, 0], tgt: [0, 0], rad: null, sEnd: 0 };
+let mols = [], co2s = [], obst = [], amb = [], FL = [], CF = [];
+let spawnT = 0, o2n = 0, o2toast = false;
+const phase = () => (st.hb / T_CYC) % 1;
+
+// ================= UI helpers =================
+let toastTO = 0;
+function toast(cls, a, b, dur) {
+  const el = $("toast"); el.className = "glass on " + cls;
+  el.innerHTML = a + (b ? "<small>" + b + "</small>" : "");
+  clearTimeout(toastTO); toastTO = setTimeout(() => el.classList.remove("on"), dur || 1600);
+}
+function flash() { const f = $("flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 320); try { navigator.vibrate && navigator.vibrate(70); } catch (e) { } }
+function hud() {
+  $("lives").textContent = "❤️".repeat(Math.max(0, st.lives)) + "🖤".repeat(Math.max(0, 3 - st.lives));
+  $("stg").textContent = (st.game === "rec" ? "♾️ " + st.lap + " · " : "") + ({ 1: 1, 2: 2, 3: 3, 4: 4, 10: 4, 5: 5, 6: 6, 7: 7, 11: 7, 8: 8, 9: 9, 12: 9 }[st.stage] || 1) + "/9";
+  $("score").textContent = T().score + ": " + st.score;
+}
+function texts() {
+  const t = T();
+  document.documentElement.lang = LANG;
+  document.title = "BioHelix · " + t.title;
+  document.querySelector("#brand .k").textContent = t.k;
+  document.querySelector("[data-t=title]").textContent = t.title;
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.l === LANG));
+  renderIntro();
+  if ($("ovEnd").classList.contains("on")) (st.mode === "over" ? showOver() : showEnd(st.endWhich));
+  $("pumpT").textContent = T().pump;
+  stageUI();
+  hud();
+}
+function renderIntro() { renderMenu(); }
+function o2dots(n, cls) { let h = `<span id="o2dots" class="${cls || ""}">`; for (let i = 0; i < NEED_O2; i++) h += `<i class="${i < n ? "f" : ""}"></i>`; return h + "</span>"; }
+function stageUI() {
+  const t = T(), s = st.stage;
+  const live = st.mode !== "over" && st.mode !== "done", runSt = [1, 2, 5, 6, 7].includes(s);
+  $("run").classList.toggle("on", runSt && live);
+  $("beat").classList.toggle("on", isCh(s) && live);
+  $("pumpBtn").style.display = s === 7 && live ? "grid" : "none";
+  if (runSt) { $("runT").textContent = t.s[s]; $("runR").innerHTML = s === 1 ? o2dots(o2n) : s === 6 ? o2dots(P2.co2n, "co2") : s === 5 ? t.target : s === 7 ? `${t.valves}: ${P2.vIdx}/4` : ""; }
+  if (!live || s !== 5) { if (typeof hideForkLbl === "function") hideForkLbl(); }
+  if (isCh(s)) { $("beatT").textContent = t.s[s]; $("beatTap").textContent = t.tap; }
+  const h = $("hint");
+  if (t.h[s] && st.stT < 7 && st.mode !== "over" && st.mode !== "done") { h.innerHTML = t.h[s]; h.classList.add("on"); } else h.classList.remove("on");
+}
+function stars() { return "⭐".repeat(Math.max(1, st.lives)) + "☆".repeat(3 - Math.max(1, st.lives)); }
+// ================= stage setup =================
+function fadeTo(fn) { st.mode = "trans"; $("fade").classList.add("on"); setTimeout(() => { fn(); $("fade").classList.remove("on"); }, 480); }
+function setStage(n) {
+  st.stage = n; st.stT = 0; st.pt = 0; st.hold = 0; st.inv = 0; st.camBlend = 1;
+  mols = []; co2s = []; obst = []; spawnT = 0;
+  if (n === 1) {
+    o2n = 0; o2toast = false;
+    Object.assign(run, { path: S1.path, s: 2.5, v: 4.1 * st.spd, off: [0, 0], tgt: [0, 0], rad: S1.rad, sEnd: S1.path.L - 4 });
+    initFL(36); st.mode = "run";
+  } else if (n === 2) {
+    Object.assign(run, { path: S2.path, s: 2.5, v: 6.6 * st.spd, off: [0, 0], tgt: [0, 0], rad: S2.rad, sEnd: S2.path.L - 7 });
+    initFL(130); st.mode = "run";
+  } else if (isCh(n)) {
+    st.hb = isAV(n) ? T_CYC * 0.2 : T_CYC * 0.55; st.mode = "aim"; initAmb(isAV(n) ? 3 : 4); initCF();
+  } else if (n === 12) setStage3(n);
+  else setStage2(n);
+  if (typeof hideForkLbl === "function") hideForkLbl();
+  toast("info", T().s[n], "", 1500);
+  stageUI(); hud();
+}
+function initFL(n) { FL = []; for (let i = 0; i < n; i++) FL.push({ init: false }); }
+function initCF() { CF = []; for (let i = 0; i < 150; i++) CF.push({ p: [rnd(-3, 3), rnd(-5.5, 5), rnd(-3, 3)], ph: rnd(0, 6), sz: rnd(0.03, 0.07) }); }
+function initAmb(n) {
+  amb = [];
+  for (let i = 0; i < 8; i++) amb.push(n === 3 ? { p: [rnd(-2, 2), rnd(1, 4.3), rnd(-2.2, 1)], v: [0, 0, 0], ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]), w: rnd(0.5, 1.5) } : { p: [rnd(-2, 2), rnd(-4, -1), rnd(-2, 1.5)], v: [0, 0, 0], ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]), w: rnd(0.5, 1.5) });
+}
+
+// ================= input =================
+let drag = null;
+canvas.addEventListener("pointerdown", e => {
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+  if (isCh(st.stage)) tapValve();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (st.mode === "run") {
+    const k = 2.6 * (run.rad(run.s)) / Math.min(innerWidth, 520);
+    run.tgt[0] += dx * k; run.tgt[1] -= dy * k;
+  }
+});
+const endDrag = () => { drag = null; };
+$("pumpBtn").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); pumpTap(); });
+canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+const keys = {};
+addEventListener("keydown", e => { keys[e.key] = true; if ((e.key === " " || e.key === "Enter") && isCh(st.stage)) { tapValve(); e.preventDefault(); } });
+addEventListener("keyup", e => { keys[e.key] = false; });
+document.querySelectorAll("#langs button").forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem("bh_qon_lang", LANG); } catch (e) { } texts(); });
+
+function clampOff(o, maxR) { const l = Math.hypot(o[0], o[1]); if (l > maxR) { o[0] *= maxR / l; o[1] *= maxR / l; } }
+
+// ================= valve tap =================
+function tapValve() {
+  if (st.mode !== "aim") return;
+  const p = phase(), isM = isAV(st.stage);
+  const f = isM ? mitralOpen : aorticOpen;
+  const o = f(p), oF = f((p + 0.05) % 1);
+  if (o > 0.45 && oF > 0.3) {
+    const pts = Math.round((100 + 100 * o * oF) * st.mult);
+    st.score += pts; st.mode = "pass"; st.pt = 0; st.hold = 1;
+    const m = T()[{ 3: "okMit", 4: "okAor", 8: "okTri", 9: "okPul" }[st.stage]];
+    toast("ok", m[0].replace("{n}", pts), m[1], 2200);
+  } else {
+    st.mode = "bounce"; st.pt = 0; st.lives--; flash();
+    const m = T()[{ 3: "badMit", 4: "badAor", 8: "badTri", 9: "badPul" }[st.stage]];
+    toast("bad", m[0], m[1], 1700);
+  }
+  hud();
+}
+function loseRun(msg) {
+  st.lives--; flash(); hud(); toast("bad", msg[0], msg[1], 1700);
+}
+
+// ================= update =================
+function update(dt) {
+  st.time += dt; st.stT += dt; RS.t = st.time;
+  if (st.inv > 0) st.inv -= dt;
+  if (st.shake > 0) st.shake -= dt;
+  if (st.stT > 7 && $("hint").classList.contains("on")) $("hint").classList.remove("on");
+  const s = st.stage;
+  if (s === 1 || s === 2) updRun(dt);
+  else if (isCh(s)) updChamber(dt);
+  else if (s === 12) updFin3(dt);
+  else if (s === 10) updFinale(dt);
+  else if (s === 5) updArt(dt);
+  else if (s === 6) updMus(dt);
+  else if (s === 7) updVein(dt);
+  else if (s === 11) updFin2(dt);
+}
+function steerKeys(dt) {
+  const k = 2.2 * dt;
+  if (keys.ArrowLeft || keys.a) run.tgt[0] -= k; if (keys.ArrowRight || keys.d) run.tgt[0] += k;
+  if (keys.ArrowUp || keys.w) run.tgt[1] += k; if (keys.ArrowDown || keys.s) run.tgt[1] -= k;
+}
+function updFL(dt, speed) {
+  for (const f of FL) {
+    if (!f.init || f.s < run.s - 3 || f.s > run.s + 34) {
+      f.s = run.s + (f.init ? rnd(22, 32) : rnd(-2, 30)); f.a = rnd(0, 6.283); f.r = Math.sqrt(Math.random()) * (run.rad(f.s) - 0.12); f.sz = rnd(0.04, 0.09); f.init = true;
+    }
+    f.s += speed * dt; f.a += 0.15 * dt;
+  }
+}
+function updRun(dt) {
+  if (st.mode !== "run") { updFL(dt, run.v * 0.4); return; }
+  steerKeys(dt);
+  const maxR = run.rad(run.s) - 0.42;
+  clampOff(run.tgt, maxR);
+  run.off[0] = lerp(run.off[0], run.tgt[0], 1 - Math.exp(-dt * 9));
+  run.off[1] = lerp(run.off[1], run.tgt[1], 1 - Math.exp(-dt * 9));
+  clampOff(run.off, maxR);
+  run.s += run.v * dt;
+  updFL(dt, run.v * (st.stage === 1 ? 0.25 : 0.45));
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  if (st.stage === 1) {
+    spawnT -= dt;
+    if (spawnT <= 0 && run.s < run.sEnd - 8) {
+      spawnT = rnd(0.55, 0.85) / st.spd;
+      const a = rnd(0, 6.283), aim = Math.random() < 0.35;
+      mols.push({ s: run.s + rnd(9, 13), a, r0: 0.95, rt: aim ? Math.min(0.42, Math.hypot(run.tgt[0], run.tgt[1])) : rnd(0, 0.45), at: aim ? Math.atan2(run.tgt[1], run.tgt[0]) : a + rnd(-0.6, 0.6), age: 0, st: 0, ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]) });
+    }
+    for (const m of mols) {
+      m.age += dt;
+      if (m.st === 0) {
+        m.s += 0.3 * dt;
+        const k = sstep(0, 1.4, m.age), r = lerp(m.r0, m.rt, k), a = lerp(m.a, m.at, k);
+        m.pos = tubePos(run.path, m.s, Math.cos(a) * r, Math.sin(a) * r);
+        if (vlen(sub(m.pos, pl)) < 0.5) {
+          m.st = 1; m.t = 0; m.from = m.pos; o2n++; addScore(20);
+          co2s.push({ s: run.s, a: rnd(0, 6.283), age: 0, ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]) });
+          stageUI(); hud();
+          if (o2n === NEED_O2 && !o2toast) { o2toast = true; toast("ok", T().okO2[0], T().okO2[1], 2200); }
+        }
+      } else { m.t += dt * 4.5; m.pos = vlerp(m.from, pl, Math.min(1, m.t)); }
+    }
+    mols = mols.filter(m => !(m.st === 1 && m.t >= 1) && m.s > run.s - 2.5);
+    for (const c of co2s) { c.age += dt; const r = lerp(0.25, 1.0, sstep(0, 1.6, c.age)); c.pos = tubePos(run.path, c.s, Math.cos(c.a) * r, Math.sin(c.a) * r); }
+    co2s = co2s.filter(c => c.age < 1.9);
+    if (run.s >= run.sEnd) {
+      if (o2n >= NEED_O2) { st.mode = "wait"; fadeTo(() => setStage(2)); }
+      else {
+        st.mode = "wait"; loseRun(T().noO2);
+        setTimeout(() => { if (st.lives <= 0) { st.mode = "over"; stageUI(); showOver(); } else fadeTo(() => setStage(1)); }, 1500);
+      }
+    }
+  } else {
+    const prog = run.s / run.path.L;
+    spawnT -= dt;
+    if (spawnT <= 0 && run.s < run.sEnd - 14) {
+      spawnT = lerp(0.62, 0.34, prog) / st.dens;
+      const r = Math.random(), type = r < 0.6 ? 0 : r < 0.9 ? 1 : 2, size = [0.5, 0.24, 0.75][type];
+      const s = run.s + rnd(24, 28), maxR = Math.max(0.05, run.rad(s) - size - 0.08);
+      let ox, oy;
+      if (Math.random() < 0.4) { ox = run.tgt[0] + rnd(-0.3, 0.3); oy = run.tgt[1] + rnd(-0.3, 0.3); }
+      else { const a = rnd(0, 6.283), rr = Math.sqrt(Math.random()) * maxR; ox = Math.cos(a) * rr; oy = Math.sin(a) * rr; }
+      const o = [ox, oy]; clampOff(o, maxR);
+      const cnt = type === 1 ? 3 : 1;
+      for (let i = 0; i < cnt; i++) obst.push({ type, size, s: s + i * 0.6, ox: o[0] + (i ? rnd(-0.35, 0.35) : 0), oy: o[1] + (i ? rnd(-0.35, 0.35) : 0), ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]), w: rnd(-1.5, 1.5), hit: false, passed: false, push: [0, 0] });
+    }
+    for (const b of obst) {
+      b.s += 2.2 * dt;
+      b.ox += b.push[0] * dt; b.oy += b.push[1] * dt; b.push[0] *= 1 - 2 * dt; b.push[1] *= 1 - 2 * dt;
+      b.pos = tubePos(run.path, b.s, b.ox, b.oy);
+      const d = vlen(sub(b.pos, pl));
+      if (!b.hit && st.inv <= 0 && d < 0.27 + b.size * 0.8) {
+        b.hit = true; st.inv = 1.3; st.shake = 0.35;
+        const dir = [b.ox - run.off[0], b.oy - run.off[1]], l = Math.hypot(dir[0], dir[1]) || 1;
+        b.push = [dir[0] / l * 3, dir[1] / l * 3];
+        loseRun(T().hit);
+        if (st.lives <= 0) { st.mode = "over"; setTimeout(() => { stageUI(); showOver(); }, 900); }
+      }
+      if (!b.passed && b.s < run.s - 1) { b.passed = true; if (!b.hit) { addScore(5); } }
+    }
+    obst = obst.filter(b => b.s > run.s - 0.9);
+    if (st.lives > 0 && run.s >= run.sEnd) {
+      st.mode = "wait"; hud();
+      toast("ok", T().okVein[0], T().okVein[1], 2000);
+      setTimeout(() => fadeTo(() => setStage(3)), 900);
+    }
+    if (Math.random() < dt * 4) hud();
+  }
+}
+// chambers
+const REST3 = [0.95, 1.9, 0.9], REST4 = [0.1, -3.4, -0.75];
+const bez = (a, b, c, t) => vlerp(vlerp(a, b, t), vlerp(b, c, t), t);
+function updChamber(dt) {
+  const s = st.stage;
+  st.hb += dt;
+  if (st.hold > 0 && st.mode !== "pass") st.hold = Math.max(0, st.hold - dt * 2);
+  const p = phase();
+  const mo = Math.max(mitralOpen(p), isAV(s) ? st.hold : 0), ao = Math.max(aorticOpen(p), isSL(s) ? st.hold : 0);
+  st.mo = mo; st.ao = ao;
+  // ambient cells
+  for (const a of amb) {
+    let tgt, force;
+    if (isAV(s)) { tgt = [0, -1.6, 0]; force = 0.5 + 2.6 * mo; if (vlen(sub(a.p, [0, 4.5, 2.55])) < 2.2) a.v = add(a.v, scl(nrm(sub(a.p, [0, 4.5, 2.55])), dt * 3)); }
+    else { tgt = ao > 0.3 ? [AOC[0], 1.2, AOC[2]] : [0, -2.4, 0]; force = ao > 0.3 ? 3.2 : 0.6; }
+    const d = sub(tgt, a.p);
+    a.v = add(scl(a.v, 1 - Math.min(1, 1.1 * dt)), scl(nrm(d), dt * force));
+    a.v = add(a.v, scl([Math.sin(st.time * a.w + a.p[2]), 0.3 * Math.cos(st.time * 0.7 * a.w), Math.cos(st.time * a.w + a.p[0])], dt * 0.35));
+    a.p = madd(a.p, a.v, dt);
+    if (isAV(s)) {
+      if (mo < 0.5 && a.p[1] < 0.4 && Math.hypot(a.p[0], a.p[2]) < 1.5) { a.p[1] = 0.4; a.v[1] = Math.max(0, a.v[1]); }
+      if (a.p[1] < -2.4) { a.p = [rnd(-2, 2), rnd(2.8, 4.4), rnd(-2.3, -0.8)]; a.v = [0, -0.3, 0]; }
+    } else {
+      const dx = a.p[0] - AOC[0], dz = a.p[2] - AOC[2];
+      if (ao < 0.5 && a.p[1] > -0.45) { a.p[1] = -0.45; a.v[1] = Math.min(0, a.v[1]); }
+      if (a.p[1] < -3.0) { a.p[1] = -3.0; a.v[1] = Math.abs(a.v[1]); }
+      if (a.p[1] > 1.0 && Math.hypot(dx, dz) < 1.2) { a.p = [MIC[0] + rnd(-0.5, 0.5), -0.8, MIC[2] + rnd(-0.4, 0.4)]; a.v = [rnd(-0.3, 0.3), -0.8, rnd(-0.3, 0.3)]; }
+    }
+  }
+  if (st.mode === "pass") {
+    st.pt += dt / (isAV(s) ? 1.0 : 0.85);
+    if (st.pt >= 1) {
+      st.mode = "wait";
+      if (s === 3) fadeTo(() => setStage(4)); else if (s === 8) fadeTo(() => setStage(9));
+      else if (s === 4) fadeTo(startFinale); else fadeTo(() => setStage(12));
+    }
+  } else if (st.mode === "bounce") {
+    st.pt += dt / 0.75;
+    if (st.pt >= 1) {
+      if (st.lives <= 0) { st.mode = "over"; stageUI(); showOver(); }
+      else st.mode = "aim";
+    }
+  }
+}
+function playerChamber() {
+  const s = st.stage, rest = isAV(s) ? REST3 : REST4;
+  const bob = [Math.sin(st.time * 1.3) * 0.12, Math.sin(st.time * 1.9) * 0.1, Math.cos(st.time * 1.1) * 0.08];
+  const base = add(rest, bob);
+  if (st.mode === "pass") {
+    const t = sstep(0, 1, st.pt);
+    return isAV(s) ? bez(base, [0.05, 0.7, 0], [0, -2.7, -0.2], t) : bez(base, [AOC[0], -0.9, AOC[2]], [AOC[0], 1.6, AOC[2]], t);
+  }
+  if (st.mode === "bounce") {
+    const gate = isAV(s) ? [0.05, 0.42, 0] : [AOC[0], -0.6, AOC[2]];
+    const k = st.pt < 0.3 ? sstep(0, 0.3, st.pt) : 1 - sstep(0.3, 1, st.pt);
+    return vlerp(base, gate, k * 0.92);
+  }
+  return base;
+}
+function startFinale() {
+  st.stage = 10; st.mode = "fin"; st.stT = 0; st.camBlend = 1;
+  Object.assign(run, { path: S4.path, s: 1.4, v: 9, off: [0, 0], tgt: [0, 0], rad: S4.rad, sEnd: 36 });
+  initFL(130); stageUI(); hud();
+}
+function updFinale(dt) {
+  st.hb += dt;
+  st.camBlend = Math.min(1, st.camBlend + dt / 0.9);
+  run.v = lerp(run.v, 12, dt);
+  run.s += run.v * dt;
+  run.off = [Math.sin(st.time * 1.1) * 0.22, Math.cos(st.time * 0.8) * 0.16];
+  updFL(dt, run.v * 0.5);
+  if (st.mode === "fin" && st.stT > (st.game === "rec" ? 2.2 : 3.4)) { st.mode = "wait"; afterFin(10); }
+}
+// ================= PART 2 : arteries → muscle capillary → leg vein =================
+// ---- texts ----
+(function () {
+  const add2 = (L, o) => Object.assign(TX[L], o);
+  add2("uz", {
+    introH: "Qon yo‘li", introP: "Siz — eritrotsitsiz. Qon aylanish yo‘lini bosib o‘ting: o‘pka → yurak → tana a’zosi → yana yurak.",
+    s: ["", "1. O‘pka kapillyari", "2. O‘pka venasi", "3. Mitral klapan", "4. Aorta klapani", "5. Arteriyalar", "6. Muskul kapillyari", "7. Oyoq venasi", "", "", "Aorta", "Pastki kovak vena"],
+    h: ["", TX.uz.h[1], TX.uz.h[2], TX.uz.h[3], TX.uz.h[4],
+      "Manzil — <b>son muskuli</b>. Ayrilishlarda barmoq bilan <b>to‘g‘ri tarmoqqa</b> suring.",
+      "Muskul tolalari kislorod kutmoqda. Ulardan chiqayotgan <b>CO₂</b> ni ushlang — har biriga bitta O₂ berasiz (<b>8 ta</b>).",
+      "Qon oyoqdan yurakka ko‘tariladi. <b>QADAM</b>ni bosing — muskul venani siqadi. Klapan <b>tirqishiga</b> to‘g‘rilaning.", "", "", "", ""],
+    steps9: ["O‘pka kapillyari: O₂ ni ushlang", "O‘pka venasi: hujayralardan qoching", "Mitral klapan: diastolada o‘ting", "Aorta klapani: sistolada otiling", "Arteriyalar: to‘g‘ri tarmoqni tanlang", "Muskul kapillyari: O₂ bering, CO₂ oling", "Oyoq venasi: muskul nasosi va klapanlar", "O‘ng yurak (3-qism)", "O‘pka arteriyasi → o‘pka (3-qism)"],
+    part1: "1-qism", part2: "2-qism", next2: "2-qism ▶", partOf: "qism",
+    target: "Manzil: son muskuli",
+    forks: [["Yonbosh a. → oyoq", "Buyrak a. → buyrak"], ["Son arteriyasi → son", "Ichki yonbosh a. → chanoq"], ["Muskul tarmog‘i", "Teri tarmog‘i"]],
+    forkOk: "To‘g‘ri yo‘l! +50", forkBad: ["Noto‘g‘ri tarmoq!", "Manzil — son muskuli. Qaytadan urinib ko‘ring"],
+    capOk: ["Kapillyarga yetdingiz!", "Arteriolalar qonni kapillyarlarga taqsimlaydi"],
+    okCO2: ["Kislorod topshirildi!", "Muskul O₂ oldi, eritrotsit CO₂ ni oldi"],
+    noCO2: ["Ulgurmadingiz!", "Muskul kislorodsiz qoldi — qaytadan urinib ko‘ring"],
+    vBump: ["Tavaqaga urildingiz!", "Klapan tirqishi bilan bir chiziqda bo‘ling"],
+    vPass: "Klapandan o‘tdingiz! +50", valves: "Klapan", pump: "QADAM",
+    vOk: ["Vena klapanlaridan o‘tdingiz!", "Klapanlar qonni faqat yurak tomon o‘tkazadi"],
+    end2H: "2-qism bajarildi!", end2P: "Eritrotsit kislorodni muskulga berib, CO₂ bilan pastki kovak venaga chiqdi. Davomi — o‘ng yurak va o‘pka — 3-qismda.",
+    f2: ["🫀 Arteriya devori qalin va elastik: har bir yurak urishida kengayib, puls hosil qiladi. Arteriolalar devoridagi silliq muskullar qon oqimini boshqaradi.",
+      "💪 Muskuldagi mioglobin kislorodni zaxirada saqlaydi. CO₂ ning ~70% i qonda bikarbonat (HCO₃⁻) holida tashiladi, faqat bir qismi gemoglobinga birikadi.",
+      "🦵 Oyoq venalarida klapanlar bor: yurganda boldir muskullari venani siqadi va qon faqat yurak tomon itariladi — bu «muskul nasosi»."]
+  });
+  add2("ru", {
+    introH: "Путь крови", introP: "Вы — эритроцит. Пройдите путь кровообращения: лёгкие → сердце → орган → снова сердце.",
+    s: ["", "1. Капилляр лёгкого", "2. Лёгочная вена", "3. Митральный клапан", "4. Аортальный клапан", "5. Артерии", "6. Капилляр мышцы", "7. Вена ноги", "", "", "Аорта", "Нижняя полая вена"],
+    h: ["", TX.ru.h[1], TX.ru.h[2], TX.ru.h[3], TX.ru.h[4],
+      "Цель — <b>мышца бедра</b>. На развилках ведите пальцем в <b>нужную ветвь</b>.",
+      "Мышечные волокна ждут кислород. Ловите <b>CO₂</b> из них — за каждую молекулу отдаёте одну O₂ (<b>8</b>).",
+      "Кровь поднимается от ноги к сердцу. Жмите <b>ШАГ</b> — мышца сжимает вену. Совместитесь со <b>щелью клапана</b>.", "", "", "", ""],
+    steps9: ["Капилляр лёгкого: ловите O₂", "Лёгочная вена: уклоняйтесь от клеток", "Митральный клапан: в диастолу", "Аортальный клапан: в систолу", "Артерии: выберите нужную ветвь", "Капилляр мышцы: отдайте O₂, заберите CO₂", "Вена ноги: мышечный насос и клапаны", "Правое сердце (часть 3)", "Лёгочная артерия → лёгкие (часть 3)"],
+    part1: "Часть 1", part2: "Часть 2", next2: "Часть 2 ▶", partOf: "часть",
+    target: "Цель: мышца бедра",
+    forks: [["Подвздошная а. → нога", "Почечная а. → почка"], ["Бедренная артерия → бедро", "Внутр. подвздошная → таз"], ["Мышечная ветвь", "Кожная ветвь"]],
+    forkOk: "Верный путь! +50", forkBad: ["Не та ветвь!", "Цель — мышца бедра. Попробуйте снова"],
+    capOk: ["Вы в капилляре!", "Артериолы распределяют кровь по капиллярам"],
+    okCO2: ["Кислород отдан!", "Мышца получила O₂, эритроцит забрал CO₂"],
+    noCO2: ["Не успели!", "Мышца осталась без кислорода — попробуйте снова"],
+    vBump: ["Удар о створку!", "Держитесь на линии щели клапана"],
+    vPass: "Клапан пройден! +50", valves: "Клапан", pump: "ШАГ",
+    vOk: ["Венозные клапаны пройдены!", "Клапаны пропускают кровь только к сердцу"],
+    end2H: "Часть 2 пройдена!", end2P: "Эритроцит отдал кислород мышце и с CO₂ вышел в нижнюю полую вену. Дальше — правое сердце и лёгкие — в части 3.",
+    f2: ["🫀 Стенка артерии толстая и эластичная: при каждом ударе сердца она растягивается — это пульс. Гладкие мышцы артериол регулируют кровоток.",
+      "💪 Миоглобин мышц запасает кислород. ~70% CO₂ переносится в крови в виде бикарбоната (HCO₃⁻), лишь часть связывается с гемоглобином.",
+      "🦵 В венах ног есть клапаны: при ходьбе икроножные мышцы сжимают вену, и кровь идёт только к сердцу — это «мышечный насос»."]
+  });
+  add2("en", {
+    introH: "Blood Route", introP: "You are a red blood cell. Travel the circulation: lungs → heart → organ → back to the heart.",
+    s: ["", "1. Lung capillary", "2. Pulmonary vein", "3. Mitral valve", "4. Aortic valve", "5. Arteries", "6. Muscle capillary", "7. Leg vein", "", "", "Aorta", "Inferior vena cava"],
+    h: ["", TX.en.h[1], TX.en.h[2], TX.en.h[3], TX.en.h[4],
+      "Target — <b>thigh muscle</b>. At each fork slide into the <b>right branch</b>.",
+      "Muscle fibres are waiting for oxygen. Catch the <b>CO₂</b> they release — each one trades for one O₂ (<b>8</b>).",
+      "Blood climbs from the leg to the heart. Press <b>STEP</b> — the muscle squeezes the vein. Line up with the <b>valve slit</b>.", "", "", "", ""],
+    steps9: ["Lung capillary: catch O₂", "Pulmonary vein: dodge the cells", "Mitral valve: pass in diastole", "Aortic valve: launch in systole", "Arteries: pick the right branch", "Muscle capillary: give O₂, take CO₂", "Leg vein: muscle pump and valves", "Right heart (part 3)", "Pulmonary artery → lungs (part 3)"],
+    part1: "Part 1", part2: "Part 2", next2: "Part 2 ▶", partOf: "part",
+    target: "Target: thigh muscle",
+    forks: [["Iliac a. → leg", "Renal a. → kidney"], ["Femoral artery → thigh", "Internal iliac → pelvis"], ["Muscle branch", "Skin branch"]],
+    forkOk: "Right way! +50", forkBad: ["Wrong branch!", "The target is the thigh muscle. Try again"],
+    capOk: ["Capillary reached!", "Arterioles share blood out to the capillaries"],
+    okCO2: ["Oxygen delivered!", "The muscle took O₂, the red cell took CO₂"],
+    noCO2: ["Too slow!", "The muscle was left without oxygen — try again"],
+    vBump: ["You hit a cusp!", "Line up with the valve slit"],
+    vPass: "Valve passed! +50", valves: "Valve", pump: "STEP",
+    vOk: ["Through the vein valves!", "Valves let blood flow only toward the heart"],
+    end2H: "Part 2 complete!", end2P: "The red cell gave its oxygen to the muscle and reached the inferior vena cava with CO₂. Right heart and lungs come in part 3.",
+    f2: ["🫀 Artery walls are thick and elastic: they stretch with every heartbeat — that’s the pulse. Smooth muscle in arterioles controls blood flow.",
+      "💪 Myoglobin stores oxygen in muscle. About 70% of CO₂ travels in blood as bicarbonate (HCO₃⁻); only part binds to hemoglobin.",
+      "🦵 Leg veins have valves: when you walk, calf muscles squeeze the veins and blood is pushed only toward the heart — the “muscle pump”."]
+  });
+})();
+
+// ---- extra meshes ----
+function buildPart2Shared() {
+  MS.disc = paramMesh(40, 6, (u, v) => [v * Math.cos(u * Math.PI * 2), 0, v * Math.sin(u * Math.PI * 2)]);
+  MS.fiber = paramMesh(28, 80, (u, v) => [Math.cos(u * Math.PI * 2), v, Math.sin(u * Math.PI * 2)]);
+  setUV(MS.fiber, (u, v) => [u, v]);
+  MS.ven = [];
+  for (let i = 0; i < 4; i++) MS.ven.push([0, 1].map(k => paramMesh(22, 9, (u, v) => venPt(k, u, v, 0), null, true)));
+}
+// venous valve, local frame: axis +y downstream, slit along x, radius 1
+function venPt(k, u, t, o) {
+  const th = (k + u) * Math.PI;
+  const nad = 1 - Math.sin(Math.PI * u);
+  const A = [Math.cos(th), 0.95 * nad - 0.2, Math.sin(th)];
+  const C1 = [0.99, 0.75, 0], C2 = [-0.99, 0.75, 0];
+  const Ec = k === 0 ? vlerp(C1, C2, u) : vlerp(C2, C1, u);
+  const w = Math.sin(Math.PI * u);
+  const Eo = [Ec[0], 0.75 + 0.45 * w, (k === 0 ? 1 : -1) * 0.5 * w];
+  const E = vlerp(Ec, Eo, o);
+  const S = vlerp(A, E, t);
+  const bl = 4 * t * (1 - t) * w;
+  S[1] -= 0.32 * bl * (1 - o);
+  S[2] += (k === 0 ? 1 : -1) * 0.12 * bl;
+  return S;
+}
+
+// ---------- stage 5: arterial tree ----------
+const S5 = { levels: [], cur: 0 };
+const ART_R = [1.55, 1.15, 0.86, 0.66];
+const ART_LEN = [24, 22, 20, 17];
+function childLevel(parent, side, idx, cont) {
+  const P = parent.path, end = P.at(parent.sF), R = scl(end.n, -1), U = end.b, T = end.t, rP = parent.rEnd;
+  const c = madd(end.p, R, side * 0.48 * rP);
+  const td = nrm(add(T, scl(R, side * 0.55)));
+  const len = cont ? ART_LEN[idx] : 13;
+  const ctrl = [madd(c, T, -4), c, madd(c, td, 3)];
+  let p = madd(c, td, 3), t = nrm(add(td, scl(R, -side * 0.42)));
+  const n = cont ? 4 : 2;
+  for (let i = 0; i < n; i++) {
+    t = nrm(add(t, add(scl(U, (srnd() - 0.5) * 0.35), scl(R, (srnd() - 0.5) * 0.25))));
+    p = madd(p, t, (len - 3) / n); ctrl.push(p);
+  }
+  const path = makePath(ctrl, 0.2, end.n);
+  const r0 = 0.5 * rP, r1 = idx < 3 ? ART_R[idx] : ART_R[3];
+  const L = path.L;
+  const rad = idx < 3 ? (s => lerp(r0, r1, sstep(4, 7.5, s))) : (s => lerp(r0, r1, sstep(4, 7.5, s)) * lerp(1, 0.78, sstep(L * 0.6, L, s)));
+  return { path, rad, s0: 4, sF: L, rEnd: r1, side, correct: cont, idx };
+}
+function buildS5() {
+  for (const lv of S5.levels) { freeMesh(lv.tube); freeMesh(lv.cap); }
+  S5.levels = []; S5.kids = [];
+  seed = 31 + Math.floor(Math.random() * 1000);
+  const ctrl = [[0, 0, 4], [0, 0, 0], [0.6, 0.3, -7], [0, -0.4, -14], [-0.5, 0, -21], [0, 0.3, -28]];
+  const path0 = makePath(ctrl, 0.2);
+  const lv0 = { path: path0, rad: s => ART_R[0], s0: 4, sF: path0.L, rEnd: ART_R[0], idx: 0, correct: true };
+  S5.levels.push(lv0);
+  let cur = lv0;
+  for (let f = 0; f < 3; f++) {
+    const goodSide = Math.random() < 0.5 ? 1 : -1;
+    const good = childLevel(cur, goodSide, f + 1, true), bad = childLevel(cur, -goodSide, f + 1, false);
+    cur.kids = goodSide > 0 ? [good, bad] : [bad, good];
+    cur.fork = f;
+    S5.levels.push(good); S5.kids.push(bad);
+    cur = good;
+  }
+  for (const lv of [...S5.levels, ...S5.kids]) {
+    lv.tube = tubeMesh(lv.path, (s, a) => lv.rad(s) * (1 + 0.03 * Math.sin(s * 0.9 + a * 3)), 34, 0.3, lv.s0, lv.sF);
+    if (lv.kids) {
+      const e = lv.path.at(lv.sF), R = scl(e.n, -1), rc = lv.rEnd * 1.12;
+      lv.capM = m4Basis(e.p, scl(R, rc), e.t, scl(e.b, rc));
+      const holes = [];
+      for (const k of lv.kids) holes.push(...madd(e.p, R, k.side * 0.48 * lv.rEnd), -0.5 * lv.rEnd);
+      lv.holes = new Float32Array([...holes, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+  }
+}
+
+// ---------- stage 6: muscle capillary ----------
+const S6 = {};
+function buildS6() {
+  const ctrl = []; for (let i = 0; i <= 12; i++) ctrl.push([Math.sin(i * 0.8) * 0.45, Math.cos(i * 0.6) * 0.35, -i * 6.5]);
+  S6.path = makePath(ctrl, 0.2);
+  S6.rad = s => 1.0;
+  S6.tube = tubeMesh(S6.path, (s, a) => 1.0 + 0.05 * Math.sin(s * 0.8 + a * 2), 32, 0.35);
+  S6.fib = [];
+  const L = S6.path.L;
+  for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2 + 0.3, rf = 1.35 + 0.15 * Math.sin(k * 2.3); S6.fib.push({ a, d: 1.0 + 0.5 + rf + 0.1, r: rf }); }
+  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + 0.05, rf = 1.6; S6.fib.push({ a, d: 6.2, r: rf }); }
+  S6.fibM = S6.fib.map(f => m4Basis([Math.cos(f.a) * f.d, Math.sin(f.a) * f.d, 6], [f.r, 0, 0], [0, 0, -(L + 12)], [0, f.r, 0]));
+}
+// ---------- stage 7: leg vein ----------
+const S7 = {};
+const VALVE_S = [11, 21, 31, 41];
+function buildS7() {
+  const ctrl = []; for (let i = 0; i <= 9; i++) ctrl.push([Math.sin(i * 0.5) * 1.0, Math.sin(i * 0.4 + 0.5) * 0.8, -i * 6]);
+  S7.path = makePath(ctrl, 0.2);
+  S7.rv = 1.35;
+  S7.rad = s => S7.rv;
+  // sinus bulge around each valve
+  S7.tube = tubeMesh(S7.path, (s, a) => { let r = S7.rv; for (const v of VALVE_S) r += 0.18 * Math.exp(-Math.pow((s - v - 0.2) / 0.8, 2)); return r * (1 + 0.025 * Math.sin(s + a * 3)); }, 36, 0.3);
+  S7.vf = VALVE_S.map((sv, i) => {
+    const c = crossAt(S7.path, sv), ps = i % 2 ? Math.PI / 2 : 0;
+    const X = add(scl(c.R, Math.cos(ps)), scl(c.U, Math.sin(ps))), Z = add(scl(c.R, -Math.sin(ps)), scl(c.U, Math.cos(ps)));
+    return { s: sv, X, Z, M: m4Basis(c.f.p, scl(X, S7.rv), scl(c.f.t, S7.rv), scl(Z, S7.rv)) };
+  });
+  // vena cava finale
+  const c2 = []; for (let i = 0; i <= 8; i++) c2.push([Math.sin(i * 0.4) * 1.5, Math.cos(i * 0.5) * 1.2, -i * 7]);
+  S7.cava = makePath(c2, 0.25);
+  S7.cavaR = s => 2.1;
+  S7.cavaTube = tubeMesh(S7.cava, (s, a) => 2.1 + 0.05 * Math.sin(s * 0.6 + a * 3), 40, 0.4);
+  const hs = [];
+  for (const [s, ang, r] of [[14, 0.3, 0.7], [15, 3.4, 0.65], [30, 1.6, 0.6]]) { const c = crossAt(S7.cava, s); hs.push(...add(c.f.p, add(scl(c.R, Math.cos(ang) * 2.1), scl(c.U, Math.sin(ang) * 2.1))), r); }
+  S7.cavaHoles = new Float32Array([...hs, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+}
+function buildPart2() { buildPart2Shared(); buildS6(); buildS7(); }
+
+// ================= part 2 state =================
+const P2 = { lv: null, prev: null, co2n: 0, vIdx: 0, pumpT: 9, c: 0, lab: null };
+function setStage2(n) {
+  if (n === 5) {
+    buildS5();
+    P2.lv = S5.levels[0]; P2.prev = null;
+    Object.assign(run, { path: P2.lv.path, s: 5, v: 5.5, off: [0, 0], tgt: [0, 0], rad: P2.lv.rad, sEnd: 1e9 });
+    st.hb = 0; initFL(110); st.mode = "run";
+  } else if (n === 6) {
+    P2.co2n = 0; P2.okT = false;
+    Object.assign(run, { path: S6.path, s: 2.5, v: 4.1 * st.spd, off: [0, 0], tgt: [0, 0], rad: S6.rad, sEnd: S6.path.L - 4 });
+    initFL(36); st.mode = "run";
+  } else if (n === 7) {
+    P2.vIdx = 0; P2.pumpT = 9; P2.c = 0;
+    Object.assign(run, { path: S7.path, s: 3, v: 0, off: [0, 0], tgt: [0, 0], rad: S7.rad, sEnd: 49 });
+    initFL(90); st.mode = "run";
+  } else if (n === 11) {
+    Object.assign(run, { path: S7.cava, s: 3, v: 6, off: [0, 0], tgt: [0, 0], rad: S7.cavaR, sEnd: 1e9 });
+    initFL(140); st.mode = "fin";
+  }
+}
+function moveRunCommon(dt) {
+  steerKeys(dt);
+  const maxR = Math.max(0.02, run.rad(run.s) - 0.42);
+  clampOff(run.tgt, maxR);
+  run.off[0] = lerp(run.off[0], run.tgt[0], 1 - Math.exp(-dt * 9));
+  run.off[1] = lerp(run.off[1], run.tgt[1], 1 - Math.exp(-dt * 9));
+  clampOff(run.off, maxR);
+}
+// ---- stage 5 update ----
+function updArt(dt) {
+  st.hb += dt;
+  const vc = ventC(phase());
+  if (st.mode !== "run") { updFL(dt, 2); return; }
+  moveRunCommon(dt);
+  run.v = 5.4 * st.spd * (0.72 + 0.65 * vc);
+  run.s += run.v * dt;
+  updFL(dt, run.v * 0.45);
+  const lv = P2.lv;
+  if (lv.kids && run.s >= lv.sF - 0.1) {
+    const side = run.off[0] >= 0 ? 1 : -1;
+    const kid = lv.kids[side > 0 ? 0 : 1];
+    const over = run.s - lv.sF;
+    if (kid.correct) {
+      addScore(50); hud(); toast("ok", T().forkOk, "", 900);
+      P2.prev = lv; P2.lv = kid;
+      const sh = side * 0.48 * lv.rEnd;
+      run.off = [run.off[0] - sh, run.off[1]]; run.tgt = [run.tgt[0] - sh, run.tgt[1]];
+      run.path = kid.path; run.rad = kid.rad; run.s = 4 + over;
+    } else {
+      st.mode = "wait"; loseRun(T().forkBad); st.shake = 0.3;
+      setTimeout(() => {
+        if (st.lives <= 0) { st.mode = "over"; stageUI(); showOver(); return; }
+        fadeTo(() => { run.s = lv.s0 + 1.5; run.off = [0, 0]; run.tgt = [0, 0]; st.mode = "run"; });
+      }, 1100);
+    }
+  }
+  if (!lv.kids && run.s >= lv.sF - 3 && st.mode === "run") {
+    st.mode = "wait"; toast("ok", T().capOk[0], T().capOk[1], 1800);
+    setTimeout(() => fadeTo(() => setStage(6)), 1000);
+  }
+}
+// ---- stage 6 update ----
+function updMus(dt) {
+  if (st.mode !== "run") { updFL(dt, 1); return; }
+  moveRunCommon(dt);
+  run.s += run.v * dt;
+  updFL(dt, run.v * 0.25);
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  spawnT -= dt;
+  if (spawnT <= 0 && run.s < run.sEnd - 8) {
+    spawnT = rnd(0.5, 0.8) / st.spd;
+    const a = rnd(0, 6.283), aim = Math.random() < 0.35;
+    mols.push({ s: run.s + rnd(9, 13), a, r0: 0.95, rt: aim ? Math.min(0.42, Math.hypot(run.tgt[0], run.tgt[1])) : rnd(0, 0.45), at: aim ? Math.atan2(run.tgt[1], run.tgt[0]) : a + rnd(-0.6, 0.6), age: 0, st: 0, ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]) });
+  }
+  for (const m of mols) {
+    m.age += dt;
+    if (m.st === 0) {
+      m.s += 0.3 * dt;
+      const k = sstep(0, 1.4, m.age), r = lerp(m.r0, m.rt, k), a = lerp(m.a, m.at, k);
+      m.pos = tubePos(run.path, m.s, Math.cos(a) * r, Math.sin(a) * r);
+      if (vlen(sub(m.pos, pl)) < 0.5) {
+        m.st = 1; m.t = 0; m.from = m.pos; P2.co2n++; addScore(20);
+        co2s.push({ s: run.s, a: rnd(0, 6.283), age: 0, ax: nrm([rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]) });
+        stageUI(); hud();
+        if (P2.co2n === NEED_O2 && !P2.okT) { P2.okT = true; toast("ok", T().okCO2[0], T().okCO2[1], 2200); }
+      }
+    } else { m.t += dt * 4.5; m.pos = vlerp(m.from, pl, Math.min(1, m.t)); }
+  }
+  mols = mols.filter(m => !(m.st === 1 && m.t >= 1) && m.s > run.s - 2.5);
+  // released O2 flies out through the wall into the fibre
+  for (const c of co2s) { c.age += dt; const r = lerp(0.2, 1.9, sstep(0, 1.5, c.age)); c.pos = tubePos(run.path, c.s + 1.2 + c.age * 1.5, Math.cos(c.a) * r, Math.sin(c.a) * r); }
+  co2s = co2s.filter(c => c.age < 1.6);
+  if (run.s >= run.sEnd) {
+    if (P2.co2n >= NEED_O2) { st.mode = "wait"; fadeTo(() => setStage(7)); }
+    else {
+      st.mode = "wait"; loseRun(T().noCO2);
+      setTimeout(() => { if (st.lives <= 0) { st.mode = "over"; stageUI(); showOver(); } else fadeTo(() => setStage(6)); }, 1500);
+    }
+  }
+}
+// ---- stage 7 update ----
+function pumpTap() {
+  if (st.stage !== 7 || st.mode !== "run") return;
+  if (P2.pumpT < 0.85) return;
+  P2.pumpT = 0; st.shake = 0.12;
+}
+function updVein(dt) {
+  P2.pumpT += dt;
+  const tt = P2.pumpT;
+  P2.c = sstep(0, 0.15, tt) * (1 - sstep(0.45, 0.8, tt));
+  if (st.mode !== "run") { updFL(dt, 0.5); return; }
+  if (keys[" "] || keys.Enter) pumpTap();
+  moveRunCommon(dt);
+  const c = P2.c;
+  const v = 7.5 * c - 1.1 * (1 - c);
+  const prevS = run.s;
+  let ns = run.s + v * dt;
+  const back = P2.vIdx > 0 ? VALVE_S[P2.vIdx - 1] + 1.8 : 2.5;
+  if (ns < back) ns = back;
+  const vi = P2.vIdx;
+  if (vi < VALVE_S.length) {
+    const sv = VALVE_S[vi];
+    if (ns >= sv - 0.55 && prevS < sv) {
+      if (c < 0.35) ns = Math.min(ns, sv - 0.55);
+      else if (ns >= sv) {
+        const vf = S7.vf[vi], cr = crossAt(S7.path, sv);
+        const ov = add(scl(cr.R, run.off[0]), scl(cr.U, run.off[1]));
+        const px = dot(ov, vf.X) / S7.rv, pz = dot(ov, vf.Z) / S7.rv;
+        const hw = 0.5 * c * st.slit * Math.sqrt(Math.max(0, 1 - px * px));
+        if (Math.abs(pz) + 0.11 > hw) {
+          ns = sv - 0.9; loseRun(T().vBump); st.shake = 0.35; P2.pumpT = 9;
+          if (st.lives <= 0) { st.mode = "over"; setTimeout(() => { stageUI(); showOver(); }, 900); }
+        } else {
+          P2.vIdx++; addScore(50); hud(); stageUI(); toast("ok", T().vPass, "", 900);
+        }
+      }
+    }
+  }
+  run.s = ns;
+  updFL(dt, Math.max(0, v) * 0.4);
+  if (P2.vIdx >= VALVE_S.length && run.s >= run.sEnd && st.mode === "run") {
+    st.mode = "wait"; toast("ok", T().vOk[0], T().vOk[1], 2000);
+    setTimeout(() => fadeTo(() => setStage(11)), 1000);
+  }
+}
+function updFin2(dt) {
+  run.v = lerp(run.v, 9, dt);
+  run.s += run.v * dt;
+  run.off = [Math.sin(st.time * 1.1) * 0.4, Math.cos(st.time * 0.8) * 0.3];
+  updFL(dt, run.v * 0.5);
+  if (st.mode === "fin" && st.stT > (st.game === "rec" ? 2.4 : 3.6)) { st.mode = "wait"; afterFin(11); }
+}
+
+// ================= part 2 render =================
+const forkLbl = [document.createElement("div"), document.createElement("div")];
+forkLbl.forEach(el => { el.className = "glass flbl"; document.body.appendChild(el); });
+function project(p) {
+  const m = RS.VP, x = m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], y = m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15];
+  if (w <= 0.05) return null;
+  return [(x / w * 0.5 + 0.5) * innerWidth, (1 - (y / w * 0.5 + 0.5)) * innerHeight];
+}
+function hideForkLbl() { forkLbl.forEach(el => el.style.display = "none"); }
+function drawLevel(lv, pulse) {
+  draw(lv.tube, M_ID, C.wallV, 1, { uv: [0.65, 11], pulse, ring: lv.idx >= 3 ? 1 : 0 });
+  if (lv.kids) {
+    draw(MS.disc, lv.capM, C.wallV, 1, { uv: [0.65, 11], holes: lv.holes });
+    for (const k of lv.kids) draw(k.tube, M_ID, C.wallV, 1, { uv: [0.65, 11], pulse, ring: k.idx >= 3 ? 1 : 0 });
+  }
+}
+function renderArt() {
+  const c = crossAt(run.path, run.s), cam = runnerCam(run.path, run.s, run.off, 0);
+  RS.fog = [0.17, 0.02, 0.035]; RS.fogD = 15; RS.amb = 0.18;
+  RS.light = add(cam.eye, scl(c.U, 0.25)); setCam(cam.eye, cam.look, cam.up);
+  $("progF").style.width = Math.min(100, (S5.levels.indexOf(P2.lv) + run.s / P2.lv.sF) / 4 * 100).toFixed(1) + "%";
+  clear(); beginLit();
+  const pulse = 0.07 * ventC(phase());
+  if (P2.prev) drawLevel(P2.prev, pulse);
+  drawLevel(P2.lv, pulse);
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  drawRBC(pl, rbcAxisRun(c), RBC_R, 1);
+  drawFloatersTube([0.98, 0.78, 0.74]);
+  // fork labels
+  const lv = P2.lv, d = lv.sF - run.s;
+  if (lv.kids && d < 18 && d > 0.6 && st.mode === "run") {
+    const names = T().forks[lv.fork];
+    lv.kids.forEach(k => {
+      const right = k.side > 0, el = forkLbl[right ? 1 : 0];
+      el.className = "glass flbl " + (right ? "r" : "l");
+      el.style.display = "block";
+      el.innerHTML = right ? `${names[k.correct ? 0 : 1]} <b>▶</b>` : `<b>◀</b> ${names[k.correct ? 0 : 1]}`;
+      const mine = (run.off[0] >= 0) === right;
+      el.style.borderColor = mine ? "rgba(255,179,71,.9)" : "";
+      el.style.opacity = (sstep(18, 14, d) * sstep(0.6, 1.8, d)).toFixed(2);
+    });
+  } else hideForkLbl();
+}
+function renderMus() {
+  const c = crossAt(run.path, run.s), cam = runnerCam(run.path, run.s, run.off, 0);
+  RS.fog = [0.18, 0.03, 0.05]; RS.fogD = 10; RS.amb = 0.22;
+  RS.light = add(cam.eye, scl(c.U, 0.25)); setCam(cam.eye, cam.look, cam.up);
+  $("progF").style.width = Math.min(100, run.s / run.sEnd * 100).toFixed(1) + "%";
+  clear(); beginLit();
+  S6.fibM.forEach((M, i) => draw(MS.fiber, M, i < 7 ? [0.78, 0.25, 0.27] : [0.6, 0.17, 0.2], 8, { uv: [6.283 * 14, 6.283 * 95] }));
+  for (const m of mols) drawCO2(m.pos, m.ax, 0.1);
+  for (const k of co2s) drawO2(k.pos, k.ax, 0.09 * (1 - sstep(1.0, 1.6, k.age)) + 0.001);
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  drawRBC(pl, rbcAxisRun(c), RBC_R, 1 - 0.85 * Math.min(1, P2.co2n / NEED_O2));
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  draw(S6.tube, M_ID, C.wallCap, 1, { a: 0.5, uv: [0.75, 6] });
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  drawFloatersTube([0.95, 0.8, 0.78]);
+  for (const m of mols) if (m.st === 0) ptsAdd(m.pos, [0.55, 0.55, 0.68], 0.7);
+  for (const k of co2s) ptsAdd(k.pos, [0.35, 0.75, 1.0], 0.8 * (1 - sstep(0.9, 1.6, k.age)));
+  ptsFlush(true);
+}
+function renderVein() {
+  const c = crossAt(run.path, run.s), cam = runnerCam(run.path, run.s, run.off, 0);
+  RS.fog = [0.12, 0.02, 0.06]; RS.fogD = 13; RS.amb = 0.2;
+  RS.light = add(cam.eye, scl(c.U, 0.25)); setCam(cam.eye, cam.look, cam.up);
+  $("progF").style.width = Math.min(100, run.s / run.sEnd * 100).toFixed(1) + "%";
+  clear(); beginLit();
+  const cc = P2.c;
+  draw(S7.tube, M_ID, [0.66, 0.27, 0.36], 1, { uv: [0.6, 11], pulse: -0.22 * cc });
+  S7.vf.forEach((vf, i) => {
+    if (Math.abs(vf.s - run.s) > 16) return;
+    const passed = i < P2.vIdx, a = passed ? 1 - sstep(0.1, 1.4, run.s - vf.s) : 1;
+    if (a < 0.03) return;
+    const o = passed ? Math.max(cc, 0.6) : cc;
+    paramUpdate(MS.ven[i][0], (u, v) => venPt(0, u, v, o)); paramUpdate(MS.ven[i][1], (u, v) => venPt(1, u, v, o));
+    if (a < 1) { gl.enable(gl.BLEND); gl.depthMask(false); }
+    draw(MS.ven[i][0], vf.M, [0.93, 0.83, 0.82], 4, { a }); draw(MS.ven[i][1], vf.M, [0.93, 0.83, 0.82], 4, { a });
+    if (a < 1) { gl.depthMask(true); gl.disable(gl.BLEND); }
+  });
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  const blink = st.inv > 0 && Math.floor(st.time * 12) % 2 === 0;
+  drawRBC(pl, rbcAxisRun(c), RBC_R, 0.15, blink ? 0.4 : 1);
+  drawFloatersTube([0.9, 0.72, 0.8]);
+  // pump button state
+  $("pumpBtn").classList.toggle("on", P2.pumpT > 0.85);
+  $("pumpBtn").style.setProperty("--c", cc.toFixed(2));
+}
+function renderFin2() {
+  const c = crossAt(run.path, run.s), cam = runnerCam(run.path, run.s, run.off, 0);
+  RS.fog = [0.12, 0.02, 0.06]; RS.fogD = 17; RS.amb = 0.2;
+  RS.light = add(cam.eye, scl(c.U, 0.3)); setCam(cam.eye, cam.look, cam.up);
+  clear(); beginLit();
+  draw(S7.cavaTube, M_ID, [0.66, 0.27, 0.36], 1, { uv: [0.55, 14], holes: S7.cavaHoles });
+  drawRBC(tubePos(run.path, run.s, run.off[0], run.off[1]), rbcAxisRun(c), RBC_R, 0.15);
+  drawFloatersTube([0.9, 0.72, 0.8]);
+}
+// ================= PART 3 (right heart → pulmonary artery) + MODES + RECORDS =================
+(function () {
+  const A = (L, o) => Object.assign(TX[L], o);
+  const sx = (L, arr) => { arr.forEach((v, i) => { if (v) TX[L].s[i] = v; }); };
+  const hx = (L, arr) => { arr.forEach((v, i) => { if (v) TX[L].h[i] = v; }); };
+  sx("uz", [, , , , , , , , "8. Uch tavaqali klapan", "9. O‘pka klapani", , , "O‘pka arteriyasi"]);
+  sx("ru", [, , , , , , , , "8. Трёхстворчатый клапан", "9. Клапан лёгочного ствола", , , "Лёгочная артерия"]);
+  sx("en", [, , , , , , , , "8. Tricuspid valve", "9. Pulmonary valve", , , "Pulmonary artery"]);
+  hx("uz", [, , , , , , , , "O‘ng bo‘lmachadasiz — bu yerga kovak venalar quyiladi. Uch tavaqali klapan <b>diastolada</b> ochiladi — o‘sha paytda bosing.", "O‘ng qorinchadasiz. O‘pka klapani <b>sistolada</b> ochiladi — bosing va o‘pka arteriyasiga otiling."]);
+  hx("ru", [, , , , , , , , "Вы в правом предсердии — сюда впадают полые вены. Трёхстворчатый клапан открыт в <b>диастолу</b> — нажмите в этот момент.", "Вы в правом желудочке. Клапан лёгочного ствола открывается в <b>систолу</b> — нажмите и вылетайте в лёгочную артерию."]);
+  hx("en", [, , , , , , , , "You’re in the right atrium — the venae cavae empty here. The tricuspid valve opens in <b>diastole</b> — tap then.", "You’re in the right ventricle. The pulmonary valve opens in <b>systole</b> — tap to launch into the pulmonary artery."]);
+  A("uz", {
+    introP: "Siz — eritrotsitsiz. Qon aylanish yo‘lini bosib o‘ting: o‘pka → yurak → tana a’zosi → yana yurak va o‘pka.",
+    steps9: ["O‘pka kapillyari: O₂ ni ushlang", "O‘pka venasi: hujayralardan qoching", "Mitral klapan: diastolada o‘ting", "Aorta klapani: sistolada otiling", "Arteriyalar: to‘g‘ri tarmoqni tanlang", "Muskul kapillyari: O₂ bering, CO₂ oling", "Oyoq venasi: muskul nasosi va klapanlar", "Uch tavaqali klapan: diastolada o‘ting", "O‘pka klapani: o‘pka arteriyasiga otiling"],
+    part3: "3-qism", full: "To‘liq aylanish (1–9)", mis: "🎯 Missiya", misD: "9 bosqich, 3 qism — har birida yangi bilim, oxirida fakt kartalari", rec: "♾️ Rekord", recD: "Cheksiz aylanish: har safar yurak tezroq uradi. Eng yaxshi 10 natija saqlanadi", top: "🏆 Rekordlar", back: "← Orqaga", menu: "Menyu", choose: "Qaysi qismni o‘ynaysiz?",
+    okTri: ["O‘tdingiz! +{n}", "Uch tavaqali klapan ham diastolada ochiladi"], badTri: ["Klapan yopiq!", "Tavaqalar yopiq — diastolani kuting"],
+    okPul: ["O‘pka arteriyasiga chiqdingiz! +{n}", "O‘pka klapani sistolada ochiladi"], badPul: ["Klapan yopiq!", "Qorincha hali qisqarmadi — sistolani kuting"],
+    lungs: ["Chap o‘pka", "O‘ng o‘pka"], next3: "3-qism ▶",
+    end3H: "3-qism bajarildi!", end3P: "Eritrotsit CO₂ bilan o‘ng yurakdan o‘tib, o‘pka arteriyasiga chiqdi. O‘pkada CO₂ ni berib, yana O₂ oladi — aylanish yopildi!",
+    endFH: "To‘liq aylanish bajarildi!", endFP: "Siz eritrotsit bilan katta va kichik qon aylanish doiralarini boshidan oxirigacha bosib o‘tdingiz.",
+    f3: ["🫀 O‘ng va chap yurak bir vaqtda ishlaydi: uch tavaqali va mitral klapanlar birga ochiladi, o‘pka va aorta klapanlari ham birga.",
+      "🫁 O‘pka arteriyasida CO₂ ga boy qon oqadi. Arteriya — yurakdan chiqadigan tomir, qonning tarkibidan qat’i nazar.",
+      "💪 O‘ng qorincha devori chapnikidan taxminan 3 marta yupqa: kichik doirada bosim past bo‘ladi."],
+    lap: "Aylanish", lapUp: ["{n}-aylanish!", "Yurak tezlashdi · +1 ❤️"],
+    recOverH: "O‘yin tugadi", yourScore: "Natija", stageReached: "Bosqich", newRec: "🎉 Yangi rekord! Top-10 ga kirdingiz", name: "Ismingiz", save: "Saqlash", noRec: "Hali rekord yo‘q — birinchi bo‘ling!", recT: "Eng yaxshi 10 natija"
+  });
+  A("ru", {
+    introP: "Вы — эритроцит. Пройдите путь кровообращения: лёгкие → сердце → орган → снова сердце и лёгкие.",
+    steps9: ["Капилляр лёгкого: ловите O₂", "Лёгочная вена: уклоняйтесь от клеток", "Митральный клапан: в диастолу", "Аортальный клапан: в систолу", "Артерии: выберите нужную ветвь", "Капилляр мышцы: отдайте O₂, заберите CO₂", "Вена ноги: мышечный насос и клапаны", "Трёхстворчатый клапан: в диастолу", "Клапан лёгочного ствола: в лёгочную артерию"],
+    part3: "Часть 3", full: "Полный круг (1–9)", mis: "🎯 Миссия", misD: "9 этапов, 3 части — новые знания и карточки фактов", rec: "♾️ Рекорд", recD: "Бесконечный круг: сердце бьётся всё чаще. Сохраняются 10 лучших результатов", top: "🏆 Рекорды", back: "← Назад", menu: "Меню", choose: "Какую часть играть?",
+    okTri: ["Прошли! +{n}", "Трёхстворчатый клапан тоже открыт в диастолу"], badTri: ["Клапан закрыт!", "Створки сомкнуты — ждите диастолу"],
+    okPul: ["Вы в лёгочной артерии! +{n}", "Клапан лёгочного ствола открывается в систолу"], badPul: ["Клапан закрыт!", "Желудочек ещё не сократился — ждите систолу"],
+    lungs: ["Левое лёгкое", "Правое лёгкое"], next3: "Часть 3 ▶",
+    end3H: "Часть 3 пройдена!", end3P: "Эритроцит с CO₂ прошёл правое сердце и вышел в лёгочную артерию. В лёгких он отдаст CO₂ и снова возьмёт O₂ — круг замкнулся!",
+    endFH: "Полный круг пройден!", endFP: "Вместе с эритроцитом вы прошли большой и малый круги кровообращения от начала до конца.",
+    f3: ["🫀 Правое и левое сердце работают одновременно: трёхстворчатый и митральный клапаны открываются вместе, лёгочный и аортальный — тоже.",
+      "🫁 По лёгочной артерии течёт кровь, богатая CO₂. Артерия — сосуд, идущий от сердца, независимо от состава крови.",
+      "💪 Стенка правого желудочка примерно в 3 раза тоньше левой: давление в малом круге низкое."],
+    lap: "Круг", lapUp: ["Круг {n}!", "Сердце бьётся чаще · +1 ❤️"],
+    recOverH: "Игра окончена", yourScore: "Результат", stageReached: "Этап", newRec: "🎉 Новый рекорд! Вы в топ-10", name: "Ваше имя", save: "Сохранить", noRec: "Рекордов пока нет — станьте первым!", recT: "10 лучших результатов"
+  });
+  A("en", {
+    introP: "You are a red blood cell. Travel the circulation: lungs → heart → organ → back to the heart and lungs.",
+    steps9: ["Lung capillary: catch O₂", "Pulmonary vein: dodge the cells", "Mitral valve: pass in diastole", "Aortic valve: launch in systole", "Arteries: pick the right branch", "Muscle capillary: give O₂, take CO₂", "Leg vein: muscle pump and valves", "Tricuspid valve: pass in diastole", "Pulmonary valve: into the pulmonary artery"],
+    part3: "Part 3", full: "Full circuit (1–9)", mis: "🎯 Mission", misD: "9 stages, 3 parts — new facts and fact cards", rec: "♾️ Record", recD: "Endless loop: the heart beats faster each lap. Top 10 scores are saved", top: "🏆 Records", back: "← Back", menu: "Menu", choose: "Which part do you want to play?",
+    okTri: ["Through! +{n}", "The tricuspid valve also opens in diastole"], badTri: ["Valve closed!", "The leaflets are shut — wait for diastole"],
+    okPul: ["Into the pulmonary artery! +{n}", "The pulmonary valve opens in systole"], badPul: ["Valve closed!", "The ventricle hasn’t contracted yet — wait for systole"],
+    lungs: ["Left lung", "Right lung"], next3: "Part 3 ▶",
+    end3H: "Part 3 complete!", end3P: "Carrying CO₂, the red cell crossed the right heart into the pulmonary artery. In the lungs it will drop CO₂ and pick up O₂ again — the loop is closed!",
+    endFH: "Full circuit complete!", endFP: "With the red cell you travelled both the systemic and the pulmonary circulation from start to finish.",
+    f3: ["🫀 The right and left heart work at the same time: the tricuspid and mitral valves open together, and so do the pulmonary and aortic valves.",
+      "🫁 The pulmonary artery carries CO₂-rich blood. An artery is any vessel leaving the heart, whatever blood it carries.",
+      "💪 The right ventricle wall is about 3 times thinner than the left: pressure in the pulmonary circuit is low."],
+    lap: "Lap", lapUp: ["Lap {n}!", "The heart speeds up · +1 ❤️"],
+    recOverH: "Game over", yourScore: "Score", stageReached: "Stage", newRec: "🎉 New record! You made the top 10", name: "Your name", save: "Save", noRec: "No records yet — be the first!", recT: "Top 10 scores"
+  });
+})();
+
+// ---------- tricuspid valve (local frame like mitral: +y downstream) ----------
+const TA = 1.9, TB = 1.65, T_SPAN = [2.3, 1.85, 2.133], T_TH0 = [0.25, 0.25 + 2.3, 0.25 + 4.15];
+function tricPt(k, u, t, o) {
+  const th = T_TH0[k] + u * T_SPAN[k];
+  const Aa = [TA * Math.cos(th), 0, TB * Math.sin(th)];
+  const t1 = T_TH0[k], t2 = T_TH0[k] + T_SPAN[k];
+  const C1 = [TA * Math.cos(t1), 0, TB * Math.sin(t1)], C2 = [TA * Math.cos(t2), 0, TB * Math.sin(t2)], ctr = [0.1, -0.22, 0.05];
+  const Ec = u < 0.5 ? vlerp(C1, ctr, u * 2) : vlerp(ctr, C2, (u - 0.5) * 2);
+  const w = Math.pow(Math.sin(Math.PI * u), 0.6);
+  const Lo = [2.0, 1.45, 1.7][k] * (0.85 + 0.15 * Math.abs(Math.sin(2 * Math.PI * u)));
+  const Eo = [Aa[0] * 0.72, Lo, Aa[2] * 0.72];
+  const E = vlerp(Ec, vlerp(Aa, Eo, w), o);
+  let S = vlerp(Aa, E, t);
+  const bl = 4 * t * (1 - t) * w;
+  S[1] -= 0.3 * bl * (1 - o);
+  S = madd(S, nrm([Aa[0], 0, Aa[2]]), 0.2 * bl * o);
+  return S;
+}
+const TIPS_T = T_TH0.map(th => [1.1 * Math.cos(th), 2.9, 0.95 * Math.sin(th)]);
+function chordListT(o) {
+  const out = [];
+  for (let k = 0; k < 3; k++) for (const u of [0.15, 0.32, 0.5, 0.68, 0.85]) {
+    const e = tricPt(k, u, 1, o), tip = TIPS_T[u < 0.5 ? k : (k + 1) % 3];
+    out.push([e, tip]);
+  }
+  return out;
+}
+function updTri(o) { for (let k = 0; k < 3; k++) paramUpdate(MS.tri[k], (u, v) => tricPt(k, u, v, o)); }
+function drawTri(M, o) {
+  draw(MS.tring, M, C.ring, 0);
+  for (let k = 0; k < 3; k++) draw(MS.tri[k], M, C.leaf, 4);
+  for (const [a, b] of chordListT(o)) drawSeg(m4Apply(M, a), m4Apply(M, b), 0.022, C.chord, 4);
+}
+function drawPapT(M, Mc, vc, bases) {
+  const k = 0.5, dy = -2.4; let i = 0;
+  const ctr = m4Apply(M, [0, 0, 0]);
+  for (const tl of TIPS_T) {
+    const tip = m4Apply(M, tl);
+    let base = bases ? bases[i++] : add(tip, [(tip[0] - ctr[0]) * k, dy, (tip[2] - ctr[2]) * k]);
+    if (Mc) base = m4Apply(Mc, base);
+    const d = sub(tip, base), Ld = vlen(d);
+    const [X, Y, Z] = frameFrom(d), r = 0.36 * (1 + 0.15 * vc);
+    draw(MS.spindle, m4Basis(madd(base, Y, -0.3), scl(X, r), scl(Y, Ld + 0.35), scl(Z, r)), C.muscle, 3, { uv: [6, 5] });
+  }
+}
+
+// ---------- worlds ----------
+const S8 = {}, S12 = {};
+function buildPart3() {
+  MS.tri = [0, 1, 2].map(k => paramMesh(22, 10, (u, v) => tricPt(k, u, v, 0), null, true));
+  MS.tring = ringMesh(TA + 0.04, TB + 0.04, 0.16);
+  const ep = (th, ph) => [3.8 * Math.sin(th) * Math.cos(ph) * 0.99, 2.9 + 3.6 * Math.cos(th) * 0.99, 3.6 * Math.sin(th) * Math.sin(ph) * 0.99];
+  S8.holesAtr = new Float32Array([0, 0, 0, -1.5 * M3S, ...ep(0.32, -1.4), 0.95, ...ep(1.95, -1.95), 0.9, ...ep(2.15, -0.85), 0.42, 0, 0, 0, 0, 0, 0, 0, 0]);
+  // pulmonary trunk → bifurcation
+  seed = 77;
+  const ctrl = [[0, 0, 4], [0, 0, 0], [0.4, 0.7, -8], [0.1, 1.2, -16], [-0.3, 0.8, -24], [0, 0.5, -30]];
+  const path = makePath(ctrl, 0.2);
+  const lv = { path, rad: s => 1.5, s0: 0, sF: path.L, rEnd: 1.5, idx: 0 };
+  lv.kids = [childLevel(lv, 1, 1, false), childLevel(lv, -1, 1, false)];
+  for (const l of [lv, ...lv.kids]) l.tube = tubeMesh(l.path, (s, a) => l.rad(s) * (1 + 0.03 * Math.sin(s * 0.9 + a * 3)), 34, 0.3, l.s0, l.sF);
+  const e = path.at(lv.sF), R = scl(e.n, -1), rc = lv.rEnd * 1.12;
+  lv.capM = m4Basis(e.p, scl(R, rc), e.t, scl(e.b, rc));
+  const holes = []; for (const k of lv.kids) holes.push(...madd(e.p, R, k.side * 0.48 * lv.rEnd), -0.5 * lv.rEnd);
+  lv.holes = new Float32Array([...holes, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  S12.lv = lv;
+}
+function setStage3(n) {
+  Object.assign(run, { path: S12.lv.path, s: 3, v: 7, off: [0, 0], tgt: [0, 0], rad: S12.lv.rad, sEnd: 1e9 });
+  initFL(140); st.mode = "fin";
+}
+function updFin3(dt) {
+  run.v = lerp(run.v, 10, dt);
+  run.s += run.v * dt;
+  run.off = [Math.sin(st.time * 1.1) * 0.3, Math.cos(st.time * 0.8) * 0.22];
+  updFL(dt, run.v * 0.5);
+  if (st.mode === "fin" && (st.stT > (st.game === "rec" ? 2.4 : 3.3) || run.s > S12.lv.sF - 2)) { st.mode = "wait"; hideForkLbl(); afterFin(12); }
+}
+function renderFin3() {
+  const c = crossAt(run.path, run.s), cam = runnerCam(run.path, run.s, run.off, 0);
+  RS.fog = [0.12, 0.02, 0.06]; RS.fogD = 16; RS.amb = 0.2;
+  RS.light = add(cam.eye, scl(c.U, 0.3)); setCam(cam.eye, cam.look, cam.up);
+  clear(); beginLit();
+  drawLevel(S12.lv, 0.05 * Math.max(0, Math.sin(st.time * 3.7)));
+  drawRBC(tubePos(run.path, run.s, run.off[0], run.off[1]), rbcAxisRun(c), RBC_R, 0.15);
+  drawFloatersTube([0.9, 0.72, 0.8]);
+  const d = S12.lv.sF - run.s, nm = T().lungs;
+  if (d < 18 && d > 1 && st.mode === "fin") {
+    S12.lv.kids.forEach(k => {
+      const right = k.side > 0, el = forkLbl[right ? 1 : 0];
+      el.className = "glass flbl " + (right ? "r" : "l"); el.style.display = "block"; el.style.borderColor = "";
+      el.innerHTML = right ? `${nm[1]} <b>▶</b>` : `<b>◀</b> ${nm[0]}`;
+      el.style.opacity = sstep(18, 13, d).toFixed(2);
+    });
+  } else hideForkLbl();
+}
+
+// ================= modes =================
+function applyLap() {
+  const d = st.game === "rec" ? st.lap - 1 : 0;
+  T_CYC = Math.max(0.85, 1.7 / (1 + 0.14 * d));
+  st.spd = Math.min(1.6, 1 + 0.1 * d);
+  st.mult = 1 + 0.25 * d;
+  st.slit = Math.max(0.68, 1 - 0.06 * d);
+  st.dens = 1 + 0.18 * d;
+}
+function addScore(n) { st.score += Math.round(n * (st.mult || 1)); }
+const PART_START = { 1: 1, 2: 5, 3: 8, full: 1 };
+function hideOv() { $("ovEnd").classList.remove("on"); $("ovIntro").classList.remove("on"); $("langs").style.display = "none"; }
+function startMission(part, keepScore) {
+  hideOv(); st.game = "mis"; st.part = part; st.lap = 1; applyLap();
+  st.lives = 3; if (!keepScore) st.score = 0;
+  setStage(PART_START[part]);
+}
+function startRecord() {
+  hideOv(); st.game = "rec"; st.part = "rec"; st.lap = 1; applyLap();
+  st.lives = 3; st.score = 0; st.saved = false; st.recIdx = -1;
+  setStage(1);
+}
+function goMenu(screen) {
+  $("ovEnd").classList.remove("on"); hideForkLbl();
+  st.stage = 0; st.mode = "intro"; stageUI(); hud();
+  menuScreen = screen || "home"; renderMenu();
+  $("ovIntro").classList.add("on"); $("langs").style.display = "flex";
+}
+function afterFin(n) {
+  if (st.game === "rec") {
+    if (n === 12) {
+      st.lap++; applyLap(); st.lives = Math.min(3, st.lives + 1); hud();
+      const m = T().lapUp; toast("info", m[0].replace("{n}", st.lap), m[1], 2200);
+    }
+    fadeTo(() => setStage(n === 10 ? 5 : n === 11 ? 8 : 1)); return;
+  }
+  if (st.part === "full" && n !== 12) { fadeTo(() => setStage(n === 10 ? 5 : 8)); return; }
+  st.mode = "done"; stageUI(); hud();
+  setTimeout(() => showEnd(st.part === "full" ? "full" : n === 10 ? 1 : n === 11 ? 2 : 3), 300);
+}
+
+// ================= records =================
+const REC_KEY = "bh_qon_records";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function loadRecs() { try { const a = JSON.parse(localStorage.getItem(REC_KEY) || "[]"); return Array.isArray(a) ? a.filter(r => r && typeof r.s === "number") : []; } catch (e) { return []; } }
+function saveRecs(a) { try { localStorage.setItem(REC_KEY, JSON.stringify(a.slice(0, 10))); } catch (e) { } }
+function qualifies(score) { const a = loadRecs(); return score > 0 && (a.length < 10 || score > a[a.length - 1].s); }
+function addRec(name, score, lap, stage) {
+  const a = loadRecs(), r = { n: name, s: score, l: lap, st: stage, d: Date.now() };
+  a.push(r); a.sort((x, y) => y.s - x.s); const idx = a.indexOf(r); saveRecs(a);
+  return idx < 10 ? idx : -1;
+}
+function recTable(hi) {
+  const t = T(), a = loadRecs();
+  if (!a.length) return `<p style="text-align:center;color:var(--mute);margin:14px 0">${t.noRec}</p>`;
+  const dt = ms => { const d = new Date(ms); return ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2); };
+  return `<table class="rtab"><tr><th>#</th><th>${t.name}</th><th>${t.yourScore}</th><th>♾️</th><th></th></tr>${a.map((r, i) => `<tr class="${i === hi ? "hi" : ""}"><td>${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td class="nm">${esc(r.n)}</td><td><b>${r.s}</b></td><td>${r.l}</td><td class="dt">${dt(r.d)}</td></tr>`).join("")}</table>`;
+}
+const STAGE_NO = { 1: 1, 2: 2, 3: 3, 4: 4, 10: 4, 5: 5, 6: 6, 7: 7, 11: 7, 8: 8, 9: 9, 12: 9 };
+function showRecOver() {
+  const t = T(), q = !st.saved && qualifies(st.score);
+  let last = ""; try { last = localStorage.getItem("bh_qon_name") || ""; } catch (e) { }
+  $("endCard").innerHTML = `<h2>🏁 ${t.recOverH}</h2>
+  <div class="recsum"><div><span>${t.yourScore}</span><b>${st.score}</b></div><div><span>${t.lap}</span><b>${st.lap}</b></div><div><span>${t.stageReached}</span><b>${STAGE_NO[st.stage] || 1}/9</b></div></div>
+  ${q ? `<p class="newrec">${t.newRec}</p><div class="nameRow"><input id="nameIn" maxlength="16" placeholder="${t.name}" value="${esc(last)}"><button class="btn p" id="bSave">${t.save}</button></div>` : `<h3 class="rh">${t.recT}</h3>${recTable(st.recIdx)}`}
+  <div class="btns"><button class="btn" id="bMenu">${t.menu}</button><button class="btn p" id="bRecAgain">↻ ${t.again}</button></div>`;
+  $("ovEnd").classList.add("on"); $("langs").style.display = "flex";
+  $("bMenu").onclick = () => goMenu("home");
+  $("bRecAgain").onclick = startRecord;
+  if (q) {
+    const inp = $("nameIn");
+    const save = () => {
+      const nm = (inp.value || "").trim().slice(0, 16) || "—";
+      try { localStorage.setItem("bh_qon_name", nm); } catch (e) { }
+      st.recIdx = addRec(nm, st.score, st.lap, STAGE_NO[st.stage] || 1); st.saved = true; showRecOver();
+    };
+    $("bSave").onclick = save;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") save(); e.stopPropagation(); });
+    inp.addEventListener("keyup", e => e.stopPropagation());
+  }
+}
+function showOver() {
+  if (st.game === "rec") { showRecOver(); return; }
+  const t = T();
+  $("endCard").innerHTML = `<h2>💔 ${t.overH}</h2><p>${t.overP}</p><p>${t.score}: <b>${st.score}</b></p><div class="btns"><button class="btn" id="bFrom">${t.fromStart}</button><button class="btn p" id="bRetry">↻ ${t.retry}</button></div><div class="btns" style="margin-top:8px"><button class="btn" id="bMenu">${t.menu}</button></div>`;
+  $("ovEnd").classList.add("on"); $("langs").style.display = "flex";
+  $("bRetry").onclick = () => { hideOv(); st.lives = 3; setStage(st.stage); };
+  $("bFrom").onclick = () => startMission(st.part || 1);
+  $("bMenu").onclick = () => goMenu("home");
+}
+function showEnd(which) {
+  const t = T(); which = which || st.endWhich || 1; st.endWhich = which;
+  const cfg = {
+    1: [t.endH, t.endP, t.f, t.next2, () => startMission(2, true)],
+    2: [t.end2H, t.end2P, t.f2, t.next3, () => startMission(3, true)],
+    3: [t.end3H, t.end3P, t.f3, t.menu, () => goMenu("home")],
+    full: [t.endFH, t.endFP, [t.f[1], t.f2[2], t.f3[0], t.f3[1]], t.menu, () => goMenu("home")]
+  }[which];
+  $("endCard").innerHTML = `<h2>🎉 ${cfg[0]}</h2><div class="stars">${stars()}</div><p>${t.score}: <b>${st.score}</b></p><p>${cfg[1]}</p>${cfg[2].map(f => `<div class="fact">${f}</div>`).join("")}<div class="btns"><button class="btn" id="bAgain">↻ ${t.again}</button><button class="btn p" id="bNext">${cfg[3]}</button></div>`;
+  $("ovEnd").classList.add("on"); $("langs").style.display = "flex";
+  $("bAgain").onclick = () => startMission(which === "full" ? "full" : which);
+  $("bNext").onclick = cfg[4];
+}
+
+// ================= menu =================
+let menuScreen = "home";
+function renderMenu() {
+  const t = T(), el = $("introCard");
+  if (menuScreen === "mis") {
+    const hdr = (txt, c) => `<li class="ph" style="color:${c || "var(--acc)"}">${txt}</li>`;
+    el.innerHTML = `<h2>${t.mis}</h2><p>${t.choose}</p><ul class="steps">${t.steps9.map((s, i) => (i === 0 ? hdr(t.part1) : i === 4 ? hdr(t.part2) : i === 7 ? hdr(t.part3) : "") + `<li><b>${i + 1}</b><span>${s}</span></li>`).join("")}</ul>
+    <div class="pgrid"><button class="btn p" data-p="1">${t.part1}</button><button class="btn p" data-p="2">${t.part2}</button><button class="btn p" data-p="3">${t.part3}</button><button class="btn" data-p="full">${t.full}</button></div>
+    <div class="btns"><button class="btn" id="bBack">${t.back}</button></div>`;
+    el.querySelectorAll("[data-p]").forEach(b => b.onclick = () => startMission(b.dataset.p === "full" ? "full" : +b.dataset.p));
+    $("bBack").onclick = () => { menuScreen = "home"; renderMenu(); };
+  } else if (menuScreen === "top") {
+    el.innerHTML = `<h2>${t.top}</h2><h3 class="rh">${t.recT}</h3>${recTable(-1)}<div class="btns"><button class="btn" id="bBack">${t.back}</button><button class="btn p" id="bGoRec">${t.rec}</button></div>`;
+    $("bBack").onclick = () => { menuScreen = "home"; renderMenu(); };
+    $("bGoRec").onclick = startRecord;
+  } else {
+    const a = loadRecs(), best = a.length ? a[0].s : 0;
+    el.innerHTML = `<h2>${t.introH}</h2><p>${t.introP}</p>
+    <div class="modes"><button class="mode" id="mMis"><b>${t.mis}</b><span>${t.misD}</span></button>
+    <button class="mode rec" id="mRec"><b>${t.rec}</b><span>${t.recD}</span>${best ? `<i>🏆 ${best}</i>` : ""}</button></div>
+    <div class="btns" style="margin-top:4px"><button class="btn" id="mTop">${t.top}</button></div>
+    <p style="font-size:12.5px;color:var(--mute);margin-top:12px">${t.ctrl}</p>`;
+    $("mMis").onclick = () => { menuScreen = "mis"; renderMenu(); };
+    $("mRec").onclick = startRecord;
+    $("mTop").onclick = () => { menuScreen = "top"; renderMenu(); };
+  }
+}
+// ================= render =================
+let W = 1, H = 1, DPR = 1, FOV = 1.2;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.7);
+  W = Math.floor(innerWidth * DPR); H = Math.floor(innerHeight * DPR);
+  canvas.width = W; canvas.height = H;
+  gl.viewport(0, 0, W, H);
+  FOV = innerWidth / innerHeight < 0.8 ? 1.42 : 1.05;
+  RS.pScale = H / (2 * Math.tan(FOV / 2));
+}
+function setCam(eye, look, up) {
+  if (st.shake > 0) { const k = st.shake * 0.25; eye = add(eye, [rnd(-k, k), rnd(-k, k), rnd(-k, k)]); }
+  RS.cam = eye;
+  RS.VP = m4Mul(m4Persp(FOV, W / H, 0.04, 80), m4Look(eye, look, up));
+}
+function clear() {
+  gl.clearColor(RS.fog[0], RS.fog[1], RS.fog[2], 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
+}
+function rbcAxisRun(c) { return nrm(add(add(scl(c.f.t, -0.55), scl(c.U, 0.85)), scl(c.R, 0.18 * Math.sin(st.time * 1.3)))); }
+const RBC_R = 0.36;
+function drawFloatersTube(col) {
+  for (const f of FL) if (f.init) ptsAdd(tubePos(run.path, f.s, Math.cos(f.a) * f.r, Math.sin(f.a) * f.r), col, f.sz);
+  ptsFlush(false);
+}
+
+function renderRun() {
+  const s = st.stage, c = crossAt(run.path, run.s);
+  const cam = runnerCam(run.path, run.s, run.off, 0);
+  RS.light = add(cam.eye, scl(c.U, 0.25));
+  setCam(cam.eye, cam.look, cam.up);
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  $("progF").style.width = Math.min(100, run.s / run.sEnd * 100).toFixed(1) + "%";
+  if (s === 1) {
+    RS.fog = [0.2, 0.035, 0.05]; RS.fogD = 9.5; RS.amb = 0.22;
+    clear(); beginLit();
+    for (const a of S1.alv) { if (vlen(sub(a.c, cam.eye)) < 17 + a.r) draw(MS.sph, scaleM(a.c, a.r), [1, 1, 1], 2); }
+    for (const m of mols) drawO2(m.pos, m.ax, 0.12);
+    for (const k of co2s) drawCO2(k.pos, k.ax, 0.1);
+    const blink = st.inv > 0 && Math.floor(st.time * 12) % 2 === 0;
+    drawRBC(pl, rbcAxisRun(c), RBC_R, o2n / NEED_O2, blink ? 0.4 : 1);
+    gl.enable(gl.BLEND); gl.depthMask(false);
+    draw(S1.tube, M_ID, C.wallCap, 1, { a: 0.58, uv: [0.75, 6] });
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    drawFloatersTube([0.95, 0.8, 0.78]);
+    for (const m of mols) if (m.st === 0) ptsAdd(m.pos, [0.35, 0.75, 1.0], 0.85);
+    ptsFlush(true);
+  } else {
+    RS.fog = [0.17, 0.02, 0.035]; RS.fogD = 15; RS.amb = 0.18;
+    clear(); beginLit();
+    const pulse = 0.03 * Math.sin(st.time * 3.7);
+    draw(S2.tube, M_ID, C.wallV, 1, { uv: [0.6, 11], pulse });
+    for (const b of obst) {
+      const ax = nrm(add(b.ax, [Math.sin(st.time * b.w), Math.cos(st.time * b.w * 0.7), 0]));
+      if (b.type === 0) drawRBC(b.pos, ax, 0.5, 1);
+      else if (b.type === 1) draw(MS.plt, objM(b.pos, ax, 0.24, 0.09), C.plt, 7);
+      else draw(MS.bump, scaleM(b.pos, 0.75), C.wbc, 7);
+    }
+    const blink = st.inv > 0 && Math.floor(st.time * 12) % 2 === 0;
+    if (!blink) drawRBC(pl, rbcAxisRun(c), RBC_R, 1);
+    drawFloatersTube([0.98, 0.78, 0.74]);
+  }
+}
+function drawCF(col) {
+  for (const f of CF) {
+    const p = [f.p[0] + Math.sin(st.time * 0.3 + f.ph) * 0.4, ((f.p[1] - st.time * 0.25 + 5.5) % 10.5 + 10.5) % 10.5 - 5.5, f.p[2] + Math.cos(st.time * 0.27 + f.ph) * 0.4];
+    ptsAdd(p, col, f.sz);
+  }
+  ptsFlush(false);
+}
+function renderS3() {
+  const p = phase(), ac = atrC(p), vc = ventC(p), right = st.stage === 8, o2 = right ? 0.15 : 1;
+  if (right) updTri(st.mo); else updValves(st.mo, 0, true, false);
+  RS.fog = right ? [0.12, 0.02, 0.05] : [0.15, 0.02, 0.03]; RS.fogD = 13; RS.amb = 0.2;
+  const pl = playerChamber();
+  let eye = [0, 4.5, 2.55], look = [0, -0.5, -0.25];
+  if (st.mode === "pass") { const t = sstep(0, 1, st.pt); eye = vlerp(eye, [0, 2.4, 1.3], t); look = vlerp(look, pl, t * 0.8); }
+  const qrs = Math.exp(-Math.pow(((p - 0.1 + 1) % 1) / 0.03, 2));
+  eye = add(eye, [0, 0.04 * qrs, 0]);
+  RS.light = add(eye, [0.4, 0.5, 0.2]);
+  setCam(eye, look, [0, 1, 0]);
+  clear(); beginLit();
+  const Ma = m4Basis([0, 0, 0], [1 - 0.05 * ac, 0, 0], [0, 1 - 0.08 * ac, 0], [0, 0, 1 - 0.05 * ac]);
+  const Mv = m4Basis([0, 0, 0], [1 - 0.06 * vc, 0, 0], [0, 1 - 0.12 * vc, 0], [0, 0, 1 - 0.06 * vc]);
+  draw(S3.atr, Ma, right ? C.atrR : C.atr, 3, { holes: right ? S8.holesAtr : S3.holesAtr, uv: [16, 7] });
+  draw(S3.ven, Mv, C.muscle, 3, { holes: S3.holesVen, uv: [34, 12] });
+  if (right) { drawTri(MIT3, st.mo); drawPapT(MIT3, Mv, vc); }
+  else {
+    draw(MS.mring, MIT3, C.ring, 0);
+    draw(MS.mitA, MIT3, C.leaf, 4); draw(MS.mitP, MIT3, C.leaf, 4);
+    drawChordae(MIT3, st.mo);
+    drawPapillary(MIT3, S3.papBase, Mv, vc);
+  }
+  for (const a of amb) drawRBC(a.p, nrm(add(a.ax, [Math.sin(st.time * a.w), 0, Math.cos(st.time * a.w)])), 0.34, o2);
+  const ax = nrm(add(sub(eye, pl), [0.25 * Math.sin(st.time), 0.5, 0]));
+  drawRBC(pl, ax, 0.4, o2);
+  drawCF([1.0, 0.72, 0.7]);
+}
+function renderS4() {
+  const p = phase(), vc = ventC(p), right = st.stage === 9, o2 = right ? 0.15 : 1;
+  if (right) { updValves(0, st.ao, false, true); updTri(st.mo); } else updValves(st.mo, st.ao, true, true);
+  RS.fog = right ? [0.12, 0.02, 0.05] : [0.14, 0.018, 0.028]; RS.fogD = 13; RS.amb = 0.2;
+  const pl = playerChamber();
+  let eye = [0.0, -5.0, 0.5], look = [0.35, 0, -0.05];
+  if (st.mode === "pass") { const t = sstep(0, 1, st.pt); eye = vlerp(eye, [0.95, -2.6, 0.2], t); look = vlerp(look, pl, t * 0.85); }
+  const qrs = Math.exp(-Math.pow(((p - 0.1 + 1) % 1) / 0.03, 2));
+  eye = add(eye, [0, 0.05 * qrs, 0]);
+  st.lastEye = eye; st.lastLook = look;
+  RS.light = add(eye, [0.5, 0.6, 0.3]);
+  setCam(eye, look, [1, 0, 0]);
+  clear(); beginLit();
+  const Mv = m4Basis([0, 0, 0], [1 - 0.05 * vc, 0, 0], [0, 1 - 0.1 * vc, 0], [0, 0, 1 - 0.05 * vc]);
+  draw(S4.ven, Mv, C.muscle, 3, { holes: S4.holes, uv: [34, 12] });
+  draw(S4.tube, M_ID, C.wallV, 1, { uv: [0.7, 12], holes: S4.holesAo });
+  draw(MS.aring, AOR4, C.ring, 0);
+  for (let k = 0; k < 3; k++) draw(MS.aor[k], AOR4, C.leaf, 4);
+  if (right) {
+    drawTri(MIT4, st.mo); drawPapT(MIT4, Mv, vc, [[-2.6, -3.8, 1.9], [-2.8, -3.9, -1.4], [-2.5, -4.6, 0.2]]);
+    draw(MS.seg, m4Seg(m4Apply(Mv, [-2.2, -3.4, -2.2]), m4Apply(Mv, [-2.5, -3.9, 0.2]), 0.18), C.muscle, 3, { uv: [4, 3] });
+  } else {
+    const Mr = m4Basis(MIC, [0, 0, MIT_S], [0, -MIT_S, 0], [-MIT_S, 0, 0]);
+    draw(MS.mring, Mr, C.ring, 0);
+    draw(MS.mitA, MIT4, C.leaf, 4); draw(MS.mitP, MIT4, C.leaf, 4);
+    drawChordae(MIT4, st.mo);
+    drawPapillary(MIT4, S4.papBase, Mv, vc);
+  }
+  for (const a of amb) drawRBC(a.p, nrm(add(a.ax, [Math.sin(st.time * a.w), 0, Math.cos(st.time * a.w)])), 0.34, o2);
+  drawRBC(pl, nrm(add(sub(eye, pl), [0.2 * Math.sin(st.time), 0, 0.5])), 0.4, o2);
+  drawCF([1.0, 0.7, 0.68]);
+}
+function renderFinale() {
+  const c = crossAt(run.path, run.s);
+  const cam = runnerCam(run.path, run.s, run.off, 0);
+  let eye = cam.eye, look = cam.look, up = cam.up;
+  if (st.camBlend < 1 && st.lastEye) {
+    const t = sstep(0, 1, st.camBlend);
+    eye = vlerp(st.lastEye, eye, t); look = vlerp(st.lastLook, look, t); up = nrm(vlerp([0, 1, 0], up, t));
+  }
+  RS.fog = [0.17, 0.02, 0.035]; RS.fogD = 16; RS.amb = 0.2;
+  RS.light = add(eye, scl(c.U, 0.3));
+  setCam(eye, look, up);
+  clear(); beginLit();
+  const pulse = 0.05 * Math.max(0, Math.sin(st.time * 3.7));
+  draw(S4.tube, M_ID, C.wallV, 1, { uv: [0.7, 12], holes: S4.holesAo, pulse });
+  if (st.camBlend < 1) { draw(MS.aring, AOR4, C.ring, 0); for (let k = 0; k < 3; k++) draw(MS.aor[k], AOR4, C.leaf, 4); }
+  const pl = tubePos(run.path, run.s, run.off[0], run.off[1]);
+  drawRBC(pl, rbcAxisRun(c), RBC_R, 1);
+  drawFloatersTube([0.98, 0.78, 0.74]);
+}
+function render() {
+  const s = st.stage;
+  if (s === 0) { renderIntroScene(); return; }
+  if (s === 1 || s === 2) renderRun();
+  else if (isAV(s)) renderS3();
+  else if (isSL(s)) renderS4();
+  else if (s === 12) renderFin3();
+  else if (s === 10) renderFinale();
+  else if (s === 5) renderArt();
+  else if (s === 6) renderMus();
+  else if (s === 7) renderVein();
+  else if (s === 11) renderFin2();
+  if (isCh(s)) drawECG();
+}
+let introS = 3;
+function renderIntroScene() {
+  introS += 0.016 * 1.6; if (introS > S1.path.L - 6) introS = 3;
+  const sv = run.s; run.path = S1.path; run.rad = S1.rad; run.s = introS;
+  if (!FL.length) initFL(36);
+  updFL(0.016, 0.6);
+  const c = crossAt(S1.path, introS), cam = runnerCam(S1.path, introS, [0, 0], 0);
+  RS.light = add(cam.eye, scl(c.U, 0.25)); setCam(cam.eye, cam.look, cam.up);
+  RS.fog = [0.2, 0.035, 0.05]; RS.fogD = 9.5; RS.amb = 0.22;
+  clear(); beginLit();
+  for (const a of S1.alv) { if (vlen(sub(a.c, cam.eye)) < 17 + a.r) draw(MS.sph, scaleM(a.c, a.r), [1, 1, 1], 2); }
+  drawRBC(tubePos(S1.path, introS, 0, 0), rbcAxisRun(c), RBC_R, 0.15);
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  draw(S1.tube, M_ID, C.wallCap, 1, { a: 0.58, uv: [0.75, 6] });
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  drawFloatersTube([0.95, 0.8, 0.78]);
+  run.s = sv;
+}
+// ================= ECG panel =================
+const ecg = $("ecg"), ectx = ecg.getContext("2d");
+function drawECG() {
+  const w = Math.max(10, Math.floor(ecg.clientWidth * DPR)), h = Math.floor(70 * DPR);
+  if (ecg.width !== w || ecg.height !== h) { ecg.width = w; ecg.height = h; }
+  const p = phase(), t = T(), f = isAV(st.stage) ? mitralOpen : aorticOpen;
+  ectx.clearRect(0, 0, w, h);
+  ectx.fillStyle = "rgba(0,0,0,.28)"; ectx.fillRect(0, 0, w, h);
+  ectx.fillStyle = "rgba(255,90,80,.14)"; ectx.fillRect(0.12 * w, 0, 0.38 * w, h);
+  // open zone
+  ectx.fillStyle = "rgba(111,240,200,.30)"; ectx.strokeStyle = "rgba(126,247,220,.95)"; ectx.lineWidth = 1.5 * DPR;
+  let inZ = false, x0 = 0;
+  for (let i = 0; i <= 240; i++) {
+    const q = i / 240, o = i < 240 && f(q) > 0.45;
+    if (o && !inZ) { inZ = true; x0 = q * w; }
+    if ((!o || i === 240) && inZ) { inZ = false; const x1 = q * w; ectx.fillRect(x0, h * 0.3, x1 - x0, h * 0.7); ectx.beginPath(); ectx.moveTo(x0, h * 0.3); ectx.lineTo(x1, h * 0.3); ectx.stroke(); }
+  }
+  ectx.font = `800 ${Math.round(10 * DPR)}px Inter, Roboto, Arial, sans-serif`; ectx.textAlign = "center"; ectx.textBaseline = "top";
+  ectx.fillStyle = "rgba(255,170,160,.95)"; ectx.fillText(t.sys, 0.31 * w, 5 * DPR);
+  ectx.fillStyle = "rgba(170,210,255,.9)"; ectx.fillText(t.dia, 0.75 * w, 5 * DPR);
+  // ECG trace
+  ectx.strokeStyle = "rgba(255,255,255,.9)"; ectx.lineWidth = 1.6 * DPR; ectx.beginPath();
+  for (let i = 0; i <= 200; i++) { const q = i / 200, y = h * 0.74 - ecgY(q) * h * 0.4; i ? ectx.lineTo(q * w, y) : ectx.moveTo(q * w, y); }
+  ectx.stroke();
+  // marker
+  const mx = p * w, my = h * 0.74 - ecgY(p) * h * 0.4;
+  ectx.fillStyle = "#ff6b5e"; ectx.fillRect(mx - 1.5 * DPR, 0, 3 * DPR, h);
+  ectx.beginPath(); ectx.arc(mx, my, 5 * DPR, 0, 7); ectx.fill();
+  const ph = p < 0.12 ? 0 : p < 0.5 ? 1 : 2;
+  $("beatR").textContent = t.ph[ph];
+}
+
+// ================= main =================
+let last = 0, running = true;
+function frame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (running) { update(dt); render(); }
+  requestAnimationFrame(frame);
+}
+function boot() {
+  if (!gl) { $("nogl").style.display = "grid"; $("nogl").textContent = "WebGL is not available on this device."; return; }
+  try {
+    initGL(); buildShared(); buildS1(); buildS2(); buildS3(); buildS4(); buildPart2(); buildPart3();
+  } catch (e) { $("nogl").style.display = "grid"; $("nogl").textContent = "WebGL error: " + e.message; console.error(e); return; }
+  resize(); addEventListener("resize", resize);
+  texts();
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.__q = { st, run, P2, S5, S12, pumpTap, setStage, startRecord, startMission, goMenu, loadRecs, tapValve, update, render, phase, get o2n() { return o2n; }, set o2n(v) { o2n = v; }, mols, obst: () => obst, S1, S2, S4, pause: v => { running = !v; } };
+boot();
+})();
+</script>
+<style>html.inapp #langs{display:none!important}</style>
+<script>
+// BioHelix ilovasi ichida: telefonning «Orqaga» tugmasi avval o'yin ichida bir qadam orqaga qaytaradi
+window.__appBack = function () {
+  var g = window.__q; if (!g) return false;
+  var intro = document.getElementById("ovIntro");
+  if (intro && intro.classList.contains("on")) { var b = document.getElementById("bBack") || document.getElementById("bB"); if (b) { b.click(); return true; } return false; }
+  g.goMenu("home"); return true;
+};
+</script>
+</body></html>

@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060918">
+<title>BioHelix · DNK tikuvchi</title>
+<style>
+:root{--ink:#eef3ff;--mute:#a9b4d6;--acc:#5fe1ff;--gold:#ffc94d;--ok:#6ff0c8;--bad:#ff6b7a;--glass:rgba(10,14,40,.74);--border:rgba(200,215,255,.16);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--cA:#ff5b5b;--cT:#ffd23f;--cG:#43d17a;--cC:#4aa3ff;--cU:#c57bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#060918;color:var(--ink);font-family:"Inter","Roboto","Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.glass{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--sat)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+html.inapp #top{padding-left:64px}
+#brand .k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:800}
+#brand h1{margin:3px 0 0;font-size:clamp(17px,4.6vw,24px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+#stats{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#lives{font-size:17px;letter-spacing:2px}
+.pill{font:800 12px/1 Inter,Roboto,Arial,sans-serif;padding:6px 10px;border-radius:999px}
+#combo{font:900 13px/1 Inter,Roboto,Arial,sans-serif;padding:6px 10px;border-radius:999px;color:var(--gold);opacity:0;transition:opacity .2s,transform .15s}
+#combo.on{opacity:1}
+#combo.pop{transform:scale(1.18)}
+#prog{position:fixed;left:14px;right:14px;top:calc(160px + var(--sat));max-width:460px;margin:0 auto;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;z-index:5;display:none}
+#prog.on{display:block}
+#progF{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--gold));border-radius:99px}
+#hint{position:fixed;left:14px;right:14px;max-width:460px;margin:0 auto;top:calc(174px + var(--sat));padding:9px 14px;border-radius:16px;font:700 13px/1.35 Inter,Roboto,Arial,sans-serif;text-align:center;z-index:5;display:none}
+#hint.on{display:block}
+#hint b{color:var(--gold)}
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.92);padding:12px 18px;border-radius:16px;font:900 20px/1.2 Inter,Roboto,Arial,sans-serif;text-align:center;opacity:0;transition:opacity .25s,transform .25s;z-index:6;pointer-events:none;width:max-content;max-width:86vw}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#toast.ok{color:var(--ok)}#toast.bad{color:var(--bad)}#toast.info{color:var(--acc)}#toast.gold{color:var(--gold)}
+#toast small{display:block;font:600 13px/1.4 Inter,Roboto,Arial,sans-serif;color:var(--ink);margin-top:6px}
+#pad{position:fixed;left:10px;right:10px;bottom:calc(14px + var(--sab));max-width:520px;margin:0 auto;display:none;grid-template-columns:repeat(4,1fr);gap:8px;z-index:6}
+#pad.on{display:grid}
+#pad button{height:84px;border:0;border-radius:20px;font:900 38px/1 Inter,Roboto,Arial,sans-serif;color:#0b0f24;position:relative;touch-action:manipulation;box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35);transition:transform .06s}
+#pad button small{position:absolute;left:0;right:0;bottom:8px;font:800 9.5px/1 Inter,Roboto,Arial,sans-serif;letter-spacing:.04em;opacity:.75;text-transform:uppercase}
+#pad button:active,#pad button.hit{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#pad button.bad{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#mode{position:fixed;left:50%;bottom:calc(110px + var(--sab));transform:translateX(-50%);font:800 11px/1 Inter,Roboto,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:99px;z-index:6;display:none;white-space:nowrap}
+#mode.on{display:block}
+#fade{position:fixed;inset:0;background:#060918;opacity:0;pointer-events:none;z-index:8;transition:opacity .45s}
+#fade.on{opacity:1}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 rgba(255,60,90,0);transition:box-shadow .3s}
+#flash.on{box-shadow:inset 0 0 140px rgba(255,60,90,.75)}
+.ov{position:fixed;inset:0;display:none;place-items:center;z-index:10;background:rgba(4,6,18,.55);padding:18px;overflow:auto}
+.ov.on{display:grid}
+.ov .card{max-width:430px;width:100%;border-radius:22px;padding:20px 18px}
+.ov h2{margin:0 0 6px;font-size:22px;font-weight:900}
+.ov p{margin:0 0 10px;font-size:14px;line-height:1.5;color:#e2e8fb}
+.ov .stars{font-size:34px;letter-spacing:6px;text-align:center;margin:6px 0 10px}
+.ov .fact{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;margin:8px 0}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:14px;padding:14px 10px;font:800 14px/1.1 Inter,Roboto,Arial,sans-serif;cursor:pointer;background:rgba(255,255,255,.13);color:var(--ink)}
+.btn.p{background:var(--acc);color:#04122a}
+.modes{display:grid;gap:10px;margin:14px 0 8px}
+.mode{position:relative;text-align:left;border:1px solid var(--border);background:rgba(255,255,255,.07);border-radius:16px;padding:14px 14px 13px;color:var(--ink);font:inherit;cursor:pointer}
+.mode b{display:block;font-size:18px;font-weight:900;margin-bottom:4px}
+.mode span{display:block;font-size:12.5px;line-height:1.4;color:var(--mute);padding-right:58px}
+.mode i{position:absolute;right:12px;top:15px;font:800 12px/1 Inter,Roboto,Arial,sans-serif;font-style:normal;color:var(--gold)}
+.mode.rec{background:rgba(95,225,255,.12);border-color:rgba(95,225,255,.45)}
+.lvls{display:grid;gap:8px;margin:12px 0 4px}
+.lvl{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--border);background:rgba(255,255,255,.06);border-radius:14px;padding:12px;color:var(--ink);font:inherit;cursor:pointer}
+.lvl b.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#04122a;display:grid;place-items:center;font-size:14px}
+.lvl div b{display:block;font-size:15px}
+.lvl div span{font-size:12px;color:var(--mute)}
+.lvl em{margin-left:auto;font-style:normal;color:var(--gold);font-size:13px;letter-spacing:1px}
+.pairs{display:flex;gap:8px;justify-content:center;margin:8px 0 2px;flex-wrap:wrap}
+.pairs span{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07);font:800 14px/1 inherit}
+.rh{margin:6px 0 8px;font-size:12px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.rtab{width:100%;border-collapse:collapse;font-size:13.5px}
+.rtab th{font-size:10.5px;color:var(--mute);text-align:left;font-weight:700;padding:4px 6px;text-transform:uppercase;letter-spacing:.05em}
+.rtab td{padding:7px 6px;border-top:1px solid rgba(255,255,255,.07)}
+.rtab td.nm{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtab td.dt{color:var(--mute);font-size:11.5px}
+.rtab tr.hi td{background:rgba(95,225,255,.2)}
+.recsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.recsum div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 6px;text-align:center}
+.recsum span{display:block;font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.recsum b{font-size:20px;font-weight:900}
+.newrec{color:var(--ok);font-weight:800;text-align:center}
+.nameRow{display:flex;gap:8px}
+.nameRow input{flex:1;min-width:0;border-radius:14px;border:1px solid var(--border);background:rgba(0,0,0,.3);color:var(--ink);font:700 15px/1.2 Inter,Roboto,Arial,sans-serif;padding:12px;user-select:text;-webkit-user-select:text}
+.nameRow .btn{flex:none;padding:12px 16px}
+#langs{position:fixed;right:12px;bottom:calc(12px + var(--sab));display:flex;gap:2px;padding:3px;border-radius:999px;z-index:11}
+#langs button{border:0;background:transparent;color:var(--mute);font:700 11px/1 Inter,Roboto,Arial,sans-serif;padding:7px 9px;border-radius:999px}
+#langs button.on{background:var(--ink);color:#0b0f24}
+#nogl{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;font-size:15px;z-index:20;background:#060918}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="flash"></div>
+<div id="top">
+ <div id="brand"><div class="k">BioHelix · 3D o‘yin</div><h1 data-t="title">DNK tikuvchi</h1></div>
+ <div id="stats"><div id="lives">❤️❤️❤️</div><div id="cnt" class="glass pill">0</div><div id="score" class="glass pill">0</div><div id="combo" class="glass">×1</div></div>
+</div>
+<div id="prog"><div id="progF"></div></div>
+<div id="hint" class="glass"></div>
+<div id="toast" class="glass"></div>
+<div id="mode" class="glass"></div>
+<div id="pad"></div>
+<div id="fade"></div>
+<div id="ovIntro" class="ov on"><div class="card glass" id="introCard"></div></div>
+<div id="ovEnd" class="ov"><div class="card glass" id="endCard"></div></div>
+<div id="langs" class="glass"><button data-l="uz" class="on">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+<div id="nogl"></div>
+<script>
+(function(){"use strict";
+// ================= math =================
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scl = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const madd = (a, b, s) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const vlen = a => Math.hypot(a[0], a[1], a[2]);
+const nrm = a => { const l = vlen(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const vlerp = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+let seed = 7;
+const srnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+function m4Persp(fov, asp, n, f) {
+  const t = 1 / Math.tan(fov / 2), m = new Float32Array(16);
+  m[0] = t / asp; m[5] = t; m[10] = (f + n) / (n - f); m[11] = -1; m[14] = 2 * f * n / (n - f);
+  return m;
+}
+function m4Look(e, c, up) {
+  const z = nrm(sub(e, c)), x = nrm(crs(up, z)), y = crs(z, x), m = new Float32Array(16);
+  m[0] = x[0]; m[4] = x[1]; m[8] = x[2];
+  m[1] = y[0]; m[5] = y[1]; m[9] = y[2];
+  m[2] = z[0]; m[6] = z[1]; m[10] = z[2];
+  m[12] = -dot(x, e); m[13] = -dot(y, e); m[14] = -dot(z, e); m[15] = 1;
+  return m;
+}
+function m4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+    o[c * 4 + r] = s;
+  }
+  return o;
+}
+// model matrix from position + axis vectors (columns, may include scale)
+function m4Basis(p, X, Y, Z) {
+  return new Float32Array([X[0], X[1], X[2], 0, Y[0], Y[1], Y[2], 0, Z[0], Z[1], Z[2], 0, p[0], p[1], p[2], 1]);
+}
+const M_ID = m4Basis([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]);
+function m4Apply(m, p) { return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; }
+// orthonormal frame from one axis
+function frameFrom(Y) {
+  Y = nrm(Y);
+  const a = Math.abs(Y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const X = nrm(crs(a, Y)), Z = crs(X, Y);
+  return [X, Y, Z];
+}
+// segment (unit cylinder 0..1 along Y) from p0 to p1
+function m4Seg(p0, p1, r) {
+  const d = sub(p1, p0), L = vlen(d) || 1e-4;
+  const [X, Y, Z] = frameFrom(d);
+  return m4Basis(p0, scl(X, r), scl(Y, L), scl(Z, r));
+}
+
+// ================= GL =================
+const canvas = document.getElementById("stage");
+const gl = canvas.getContext("webgl", { antialias: true, alpha: false, premultipliedAlpha: false, powerPreference: "high-performance" });
+
+const VS = `
+attribute vec3 aP; attribute vec3 aN; attribute vec2 aU;
+uniform mat4 uM, uVP; uniform float uPulse;
+varying vec3 vW, vN; varying vec2 vU;
+void main(){
+  vec4 w = uM * vec4(aP, 1.0);
+  vec3 n = normalize((uM * vec4(aN, 0.0)).xyz);
+  w.xyz += n * uPulse;
+  vW = w.xyz; vN = n; vU = aU;
+  gl_Position = uVP * w;
+}`;
+const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec3 uCam, uLight, uCol, uFog;
+uniform float uAlpha, uMode, uFogD, uO2, uTime, uAmb, uRing;
+uniform vec2 uUV;
+uniform vec4 uHole[6];
+varying vec3 vW, vN; varying vec2 vU;
+float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 h22(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(h21(i), h21(i+vec2(1.,0.)), f.x), mix(h21(i+vec2(0.,1.)), h21(i+vec2(1.,1.)), f.x), f.y); }
+vec3 voro(vec2 p){
+  vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0, id = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y)); vec2 o = 0.15 + 0.7*h22(i + g); vec2 r = g + o - f; float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; id = h21(i + g); } else if (d < d2) d2 = d;
+  }
+  return vec3(sqrt(d1), sqrt(d2), id);
+}
+void main(){
+  vec3 N = normalize(vN); vec3 V = normalize(uCam - vW);
+  if (dot(N, V) < 0.0) N = -N;
+  // holes: w<0 discard, w>0 dark opening
+  vec3 holeDark = vec3(0.0); float holeK = 0.0, rim = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float w = uHole[i].w;
+    if (w != 0.0) {
+      float d = length(vW - uHole[i].xyz), r = abs(w);
+      if (w < 0.0 && d < r) discard;
+      if (w > 0.0) holeK = max(holeK, 1.0 - smoothstep(r*0.55, r, d));
+      rim = max(rim, smoothstep(r*0.8, r, d) * (1.0 - smoothstep(r, r*1.35, d)));
+    }
+  }
+  vec3 L = uLight - vW; float dl = length(L); L /= dl;
+  float att = 1.0 / (1.0 + 0.012*dl*dl);
+  vec3 base = uCol; float spec = 0.45, sh = 36.0; vec3 emis = vec3(0.0); float a = uAlpha;
+  float wrap = 0.4; float rimK = 0.35;
+  if (uMode < 0.5) {
+    float n = vnoise(vU*vec2(9.0, 9.0));
+    base *= 0.86 + 0.24*n;
+  } else if (uMode < 1.5) { // endothelium
+    vec3 vo = voro(vU*uUV + vec2(0.0, 0.0));
+    float edge = smoothstep(0.02, 0.13, vo.y - vo.x);
+    float nuc = 1.0 - smoothstep(0.12, 0.22, vo.x);
+    base *= mix(0.58, 1.0, edge) * (0.88 + 0.24*vo.z);
+    base = mix(base, base*vec3(0.78, 0.62, 0.82), nuc*0.55);
+    spec = 0.75; sh = 44.0;
+    // wet streaks along flow
+    base *= 0.92 + 0.08*sin(vU.y*60.0 + vnoise(vU*vec2(0.6,6.0))*6.0);
+    base *= 1.0 - uRing*0.32*smoothstep(0.35, 1.0, sin(vU.x*5.5 + vnoise(vU*vec2(1.0,8.0))*1.5));
+  } else if (uMode < 2.5) { // alveolus (air, bright)
+    float fr = pow(1.0 - abs(dot(N, V)), 1.6);
+    vec3 vo = voro(vU*vec2(12.0, 6.0));
+    float cap = 1.0 - smoothstep(0.0, 0.07, vo.y - vo.x);
+    emis = mix(vec3(1.0, 0.88, 0.86), vec3(0.85, 0.32, 0.36), fr);
+    emis = mix(emis, vec3(0.78, 0.14, 0.2), cap*0.75);
+    base = vec3(0.0); spec = 0.0;
+  } else if (uMode < 3.5) { // heart muscle / endocardium
+    vec2 q = vU*uUV + vec2(vnoise(vU*vec2(14.0,9.0)), vnoise(vU*vec2(9.0,14.0)+3.1))*0.6;
+    vec3 vo = voro(q);
+    float ridge = 1.0 - smoothstep(0.0, 0.22, vo.y - vo.x);
+    float pit = smoothstep(0.1, 0.55, vo.x);
+    float n = vnoise(vU*vec2(60.0, 30.0));
+    base *= 0.72 + 0.4*ridge - 0.22*pit + 0.12*n;
+    spec = 0.9; sh = 70.0; rimK = 0.5;
+  } else if (uMode < 4.5) { // valve leaflet
+    float f = 0.95 + 0.05*sin(vU.x*46.0 + vnoise(vU*vec2(10.0,16.0))*5.0) + 0.06*(vnoise(vU*vec2(30.0,9.0))-0.5);
+    base *= f * (0.9 + 0.15*vU.y);
+    spec = 0.55; sh = 50.0; wrap = 0.9;
+    emis = uCol*0.12;
+  } else if (uMode < 5.5) { // erythrocyte
+    base = mix(vec3(0.36, 0.05, 0.16), vec3(0.93, 0.1, 0.11), uO2);
+    base *= 0.72 + 0.4*smoothstep(0.15, 0.9, vU.y);
+    spec = 1.0; sh = 46.0; rimK = 0.6;
+  } else if (uMode < 6.5) { // glossy molecule
+    spec = 1.4; sh = 90.0; emis = uCol*0.35; rimK = 0.8;
+  } else if (uMode < 7.5) { // white cell / platelet: bumpy
+    float n = vnoise(vU*vec2(26.0, 14.0));
+    base *= 0.8 + 0.3*n; spec = 0.5; sh = 24.0; wrap = 0.7;
+  } else { // striated skeletal muscle fibre
+    float str = smoothstep(-0.2, 0.6, sin(vU.y*uUV.y + vnoise(vU*vec2(3.0, 40.0))*1.2));
+    float fib = 0.5 + 0.5*sin(vU.x*uUV.x + vnoise(vU*vec2(10.0, 3.0))*2.5);
+    base *= 0.62 + 0.3*str + 0.12*fib;
+    emis = base*0.32; spec = 0.6; sh = 30.0; wrap = 0.6;
+  }
+  float dif = max((dot(N, L) + wrap) / (1.0 + wrap), 0.0);
+  vec3 H = normalize(L + V);
+  float sp = pow(max(dot(N, H), 0.0), sh) * spec;
+  float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+  vec3 col = base*(uAmb + dif*att*1.3) + vec3(1.0, 0.92, 0.9)*sp*att + emis + base*fr*rimK;
+  col = mix(col, uFog*0.25, holeK);
+  col += vec3(0.22, 0.05, 0.05)*rim;
+  float fd = length(uCam - vW);
+  float fog = 1.0 - exp(-fd*fd/(uFogD*uFogD));
+  col = mix(col, uFog, fog);
+  gl_FragColor = vec4(col, a);
+}`;
+const PVS = `
+attribute vec3 aP; attribute vec4 aC;
+uniform mat4 uVP; uniform float uScale;
+varying vec4 vC;
+void main(){ vec4 p = uVP * vec4(aP, 1.0); gl_Position = p; gl_PointSize = clamp(aC.a * uScale / max(p.w, 0.05), 1.0, 220.0); vC = aC; }`;
+const PFS = `
+precision mediump float;
+uniform float uAdd; uniform vec3 uFog; uniform float uFogD;
+varying vec4 vC;
+void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d)*2.0; if (r > 1.0) discard;
+  float a = uAdd > 0.5 ? exp(-r*r*3.5)*(1.0-r) : smoothstep(1.0, 0.55, r)*0.85;
+  vec3 c = vC.rgb*(uAdd > 0.5 ? 1.0 : (1.05 - 0.35*r));
+  gl_FragColor = vec4(c*a, uAdd > 0.5 ? 0.0 : a); }`;
+
+let P, PP, U = {}, PU = {};
+function compile(vs, fs) {
+  const mk = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+  const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.bindAttribLocation(p, 0, "aP"); gl.bindAttribLocation(p, 1, "aN"); gl.bindAttribLocation(p, 2, "aU"); gl.bindAttribLocation(p, 1, "aC"); gl.bindAttribLocation(p, 2, "aI");
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+function initGL() {
+  P = compile(VS, FS);
+  ["uM", "uVP", "uPulse", "uCam", "uLight", "uCol", "uFog", "uAlpha", "uMode", "uFogD", "uO2", "uTime", "uAmb", "uUV", "uHole", "uRing"].forEach(n => U[n] = gl.getUniformLocation(P, n));
+  PP = compile(PVS, PFS);
+  ["uVP", "uScale", "uAdd", "uFog", "uFogD"].forEach(n => PU[n] = gl.getUniformLocation(PP, n));
+  gl.enable(gl.DEPTH_TEST);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+
+// ================= meshes =================
+function calcNormals(P3, I) {
+  const N = new Float32Array(P3.length);
+  for (let i = 0; i < I.length; i += 3) {
+    const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
+    const e1 = [P3[b] - P3[a], P3[b + 1] - P3[a + 1], P3[b + 2] - P3[a + 2]];
+    const e2 = [P3[c] - P3[a], P3[c + 1] - P3[a + 1], P3[c + 2] - P3[a + 2]];
+    const n = crs(e1, e2);
+    for (const k of [a, b, c]) { N[k] += n[0]; N[k + 1] += n[1]; N[k + 2] += n[2]; }
+  }
+  for (let i = 0; i < N.length; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+  return N;
+}
+function mkMesh(P3, Uv, I, dyn) {
+  const N = calcNormals(P3, I);
+  const m = { n: I.length, dyn: !!dyn };
+  const usage = dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW;
+  m.bp = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.bufferData(gl.ARRAY_BUFFER, P3, usage);
+  m.bn = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.bufferData(gl.ARRAY_BUFFER, N, usage);
+  m.bu = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, m.bu); gl.bufferData(gl.ARRAY_BUFFER, Uv, gl.STATIC_DRAW);
+  m.bi = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
+  m.I = I;
+  return m;
+}
+function updMesh(m, P3) {
+  const N = calcNormals(P3, m.I);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P3);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.bufferSubData(gl.ARRAY_BUFFER, 0, N);
+}
+// grid indices for (nu+1)x(nv+1) vertices
+function gridIdx(nu, nv) {
+  const I = [];
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const a = i * (nv + 1) + j, b = a + nv + 1;
+    I.push(a, b, a + 1, a + 1, b, b + 1);
+  }
+  return new Uint16Array(I);
+}
+// generic param surface f(u,v)->[x,y,z], u,v in [0,1]
+function paramMesh(nu, nv, f, uvScale, dyn) {
+  const P3 = new Float32Array((nu + 1) * (nv + 1) * 3), Uv = new Float32Array((nu + 1) * (nv + 1) * 2);
+  let k = 0, q = 0;
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const p = f(i / nu, j / nv); P3[k++] = p[0]; P3[k++] = p[1]; P3[k++] = p[2];
+    Uv[q++] = (uvScale ? uvScale[0] : 1) * i / nu; Uv[q++] = (uvScale ? uvScale[1] : 1) * j / nv;
+  }
+  const m = mkMesh(P3, Uv, gridIdx(nu, nv), dyn);
+  m.nu = nu; m.nv = nv; m.P3 = P3;
+  return m;
+}
+function paramUpdate(m, f) {
+  let k = 0; const P3 = m.P3;
+  for (let i = 0; i <= m.nu; i++) for (let j = 0; j <= m.nv; j++) {
+    const p = f(i / m.nu, j / m.nv); P3[k++] = p[0]; P3[k++] = p[1]; P3[k++] = p[2];
+  }
+  updMesh(m, P3);
+}
+function sphereMesh(nu, nv, disp) {
+  return paramMesh(nu, nv, (u, v) => {
+    const th = v * Math.PI, ph = u * Math.PI * 2;
+    const d = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+    const r = disp ? disp(d, th, ph) : 1;
+    return scl(d, r);
+  });
+}
+// biconcave erythrocyte (Evans–Fung), radius 1, axis Y
+function rbcMesh() {
+  const prof = [], nr = 22;
+  const h = r => { const u = Math.min(r, 1); return Math.sqrt(Math.max(0, 1 - u * u)) * (0.81 + 7.83 * u * u - 4.39 * u * u * u * u) / (2 * 3.91); };
+  for (let i = 0; i <= nr; i++) { const r = Math.sin(i / nr * Math.PI / 2); prof.push([r, h(r) + 0.004, r]); }
+  for (let i = nr; i >= 0; i--) { const r = Math.sin(i / nr * Math.PI / 2); prof.push([r, -h(r) - 0.004, r]); }
+  const na = 40;
+  const m = paramMesh(na, prof.length - 1, (u, v) => {
+    const pr = prof[Math.round(v * (prof.length - 1))], ph = u * Math.PI * 2;
+    return [pr[0] * Math.cos(ph), pr[1], pr[0] * Math.sin(ph)];
+  }, null);
+  return setUV(m, (u, v) => [u, prof[Math.round(v * (prof.length - 1))][2]]);
+}
+// helper to rewrite uv of a param mesh
+function setUV(m, fn) {
+  const Uv = new Float32Array((m.nu + 1) * (m.nv + 1) * 2); let q = 0;
+  for (let i = 0; i <= m.nu; i++) for (let j = 0; j <= m.nv; j++) { const t = fn(i / m.nu, j / m.nv); Uv[q++] = t[0]; Uv[q++] = t[1]; }
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bu); gl.bufferData(gl.ARRAY_BUFFER, Uv, gl.STATIC_DRAW); return m;
+}
+
+// ================= path (Catmull-Rom + parallel transport) =================
+function makePath(ctrl, ds, n0) {
+  ds = ds || 0.2;
+  const cr = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return [0, 1, 2].map(k => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
+  };
+  const dense = [];
+  for (let i = 0; i < ctrl.length - 1; i++) {
+    const p0 = ctrl[Math.max(0, i - 1)], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[Math.min(ctrl.length - 1, i + 2)];
+    for (let k = 0; k < 40; k++) dense.push(cr(p0, p1, p2, p3, k / 40));
+  }
+  dense.push(ctrl[ctrl.length - 1]);
+  // resample by arc length
+  const acc = [0];
+  for (let i = 1; i < dense.length; i++) acc.push(acc[i - 1] + vlen(sub(dense[i], dense[i - 1])));
+  const L = acc[acc.length - 1], n = Math.ceil(L / ds) + 1, pts = [];
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const s = Math.min(L, i * ds);
+    while (j < acc.length - 2 && acc[j + 1] < s) j++;
+    const t = (s - acc[j]) / ((acc[j + 1] - acc[j]) || 1);
+    pts.push(vlerp(dense[j], dense[j + 1], t));
+  }
+  const T = [], Nn = [], B = [];
+  for (let i = 0; i < n; i++) T.push(nrm(sub(pts[Math.min(n - 1, i + 1)], pts[Math.max(0, i - 1)])));
+  let [x0] = frameFrom(T[0]);
+  if (n0) x0 = nrm(sub(n0, scl(T[0], dot(n0, T[0]))));
+  Nn.push(x0); B.push(crs(T[0], x0));
+  for (let i = 1; i < n; i++) {
+    let nn = sub(Nn[i - 1], scl(T[i], dot(Nn[i - 1], T[i]))); nn = nrm(nn);
+    Nn.push(nn); B.push(crs(T[i], nn));
+  }
+  const at = s => {
+    const f = clamp(s / ds, 0, n - 1.0001), i = Math.floor(f), t = f - i;
+    return { p: vlerp(pts[i], pts[i + 1], t), t: nrm(vlerp(T[i], T[i + 1], t)), n: nrm(vlerp(Nn[i], Nn[i + 1], t)), b: nrm(vlerp(B[i], B[i + 1], t)) };
+  };
+  return { L, at, n, pts };
+}
+// tube along path: radius fn rad(s); inner wall
+function tubeMesh(path, rad, seg, ringDs, s0, s1) {
+  s0 = s0 || 0; s1 = s1 == null ? path.L : s1;
+  const rings = Math.max(2, Math.ceil((s1 - s0) / ringDs));
+  const m = paramMesh(rings, seg, (u, v) => {
+    const s = s0 + u * (s1 - s0), f = path.at(s), a = v * Math.PI * 2, r = rad(s, a);
+    return add(f.p, add(scl(f.n, Math.cos(a) * r), scl(f.b, Math.sin(a) * r)));
+  });
+  return setUV(m, (u, v) => [s0 + u * (s1 - s0), v]);
+}
+
+function freeMesh(m) { if (!m) return; [m.bp, m.bn, m.bu, m.bi].forEach(b => b && gl.deleteBuffer(b)); }
+
+// ================= letter sprites =================
+const LVS = `
+attribute vec3 aP; attribute vec4 aC; attribute vec2 aI;
+uniform mat4 uVP; uniform float uScale;
+varying vec4 vC; varying vec2 vI;
+void main(){ vec4 p = uVP * vec4(aP, 1.0); gl_Position = p; gl_PointSize = clamp(aC.a * uScale / max(p.w, 0.05), 1.0, 160.0); vC = aC; vI = aI; }`;
+const LFS = `
+precision mediump float;
+uniform sampler2D uTex; varying vec4 vC; varying vec2 vI;
+void main(){ vec2 uv = vec2((vI.x + gl_PointCoord.x) / 5.0, gl_PointCoord.y); vec4 t = texture2D(uTex, uv);
+  gl_FragColor = vec4(mix(t.rgb, t.rgb * vC.rgb, 0.0), t.a * vI.y); }`;
+let LP, LU = {}, LTEX, LBUF;
+const LET = { A: 0, T: 1, G: 2, C: 3, U: 4 };
+function initLetters() {
+  LP = compile(LVS, LFS);
+  ["uVP", "uScale", "uTex"].forEach(n => LU[n] = gl.getUniformLocation(LP, n));
+  const cv = document.createElement("canvas"); cv.width = 640; cv.height = 128;
+  const x = cv.getContext("2d");
+  x.font = "900 96px Inter, Roboto, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  "ATGCU".split("").forEach((ch, i) => { x.lineWidth = 14; x.strokeStyle = "rgba(10,12,30,.92)"; x.strokeText(ch, i * 128 + 64, 70); x.fillStyle = "#fff"; x.fillText(ch, i * 128 + 64, 70); });
+  LTEX = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, LTEX);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  LBUF = gl.createBuffer();
+}
+const LD = { d: new Float32Array(200 * 9), n: 0 };
+function letAdd(p, ch, size, alpha) { if (LD.n >= 200) return; const o = LD.n * 9, d = LD.d; d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = 1; d[o + 4] = 1; d[o + 5] = 1; d[o + 6] = size; d[o + 7] = LET[ch]; d[o + 8] = alpha; LD.n++; }
+function letFlush(VP, scale) {
+  if (!LD.n) return;
+  gl.useProgram(LP); gl.uniformMatrix4fv(LU.uVP, false, VP); gl.uniform1f(LU.uScale, scale);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, LTEX); gl.uniform1i(LU.uTex, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, LBUF); gl.bufferData(gl.ARRAY_BUFFER, LD.d.subarray(0, LD.n * 9), gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 36, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 36, 12); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 36, 28);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST);
+  gl.drawArrays(gl.POINTS, 0, LD.n);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); LD.n = 0;
+}
+// ================= renderer state =================
+const RS = { VP: null, cam: [0, 0, 0], light: [0, 0, 0], fog: [0.17, 0.02, 0.035], fogD: 12, amb: 0.16, t: 0, pScale: 400 };
+const Z6 = new Float32Array(24);
+function beginLit() {
+  gl.useProgram(P);
+  gl.uniformMatrix4fv(U.uVP, false, RS.VP);
+  gl.uniform3fv(U.uCam, RS.cam); gl.uniform3fv(U.uLight, RS.light); gl.uniform3fv(U.uFog, RS.fog);
+  gl.uniform1f(U.uFogD, RS.fogD); gl.uniform1f(U.uAmb, RS.amb); gl.uniform1f(U.uTime, RS.t);
+  gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+}
+function draw(m, M, col, mode, o) {
+  o = o || {};
+  gl.uniformMatrix4fv(U.uM, false, M);
+  gl.uniform3fv(U.uCol, col); gl.uniform1f(U.uMode, mode);
+  gl.uniform1f(U.uAlpha, o.a == null ? 1 : o.a); gl.uniform1f(U.uPulse, o.pulse || 0);
+  gl.uniform1f(U.uO2, o.o2 || 0); gl.uniform2fv(U.uUV, o.uv || [1, 1]); gl.uniform1f(U.uRing, o.ring || 0);
+  gl.uniform4fv(U.uHole, o.holes || Z6);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bp); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bn); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.bu); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.bi);
+  gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+}
+// points
+const PTS = { buf: null, d: new Float32Array(900 * 7), n: 0 };
+function ptsAdd(p, c, size) {
+  if (PTS.n >= 900) return;
+  const o = PTS.n * 7, d = PTS.d;
+  d[o] = p[0]; d[o + 1] = p[1]; d[o + 2] = p[2]; d[o + 3] = c[0]; d[o + 4] = c[1]; d[o + 5] = c[2]; d[o + 6] = size; PTS.n++;
+}
+function ptsFlush(additive) {
+  if (!PTS.n) return;
+  if (!PTS.buf) PTS.buf = gl.createBuffer();
+  gl.useProgram(PP);
+  gl.uniformMatrix4fv(PU.uVP, false, RS.VP); gl.uniform1f(PU.uScale, RS.pScale); gl.uniform1f(PU.uAdd, additive ? 1 : 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, PTS.buf); gl.bufferData(gl.ARRAY_BUFFER, PTS.d.subarray(0, PTS.n * 7), gl.DYNAMIC_DRAW);
+  gl.disableVertexAttribArray(2);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  gl.drawArrays(gl.POINTS, 0, PTS.n);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  PTS.n = 0;
+}
+
+// ================= texts =================
+const TX = {
+  uz: {
+    k: "BioHelix · 3D o‘yin", title: "DNK tikuvchi",
+    introP: "Siz — DNK polimerazasiz. Ochilgan zanjirdagi har bir asosga komplementar nukleotidni ulang.",
+    mis: "🎯 Missiya", misD: "3 bosqich: komplementarlik, tezlik va transkripsiya", rec: "♾️ Rekord", recD: "Cheksiz zanjir — tobora tezlashadi. Eng yaxshi 10 natija saqlanadi",
+    top: "🏆 Rekordlar", back: "← Orqaga", menu: "Menyu", choose: "Bosqichni tanlang",
+    lv: [["Komplementarlik", "A–T, G–C · 20 juft"], ["Tezkor polimeraza", "30 juft · tezlik oshib boradi"], ["Transkripsiya", "RNK: A–U, G–C · 24 juft"]],
+    hint: ["Polimeraza halqasiga yaqinlashayotgan asosga <b>juftini</b> bosing: A↔T, G↔C.", "Polimeraza tezlashmoqda! Ketma-ket to‘g‘ri ulab <b>kombo</b> yig‘ing.", "Endi RNK sintezi: DNKdagi <b>A</b> ga <b>U</b> (urasil) ulanadi, T emas!", "Asosga juftini bosing. Zanjir tobora tezlashadi — <b>xato qilmang!</b>"],
+    mDNA: "Replikatsiya · DNK", mRNA: "Transkripsiya · RNK",
+    wrong: ["Noto‘g‘ri juft!", "{x} faqat {y} bilan juftlashadi"], miss: ["Ulgurmadingiz!", "Asos juftsiz qoldi"],
+    toRNA: ["Transkripsiya!", "Endi T o‘rniga U (urasil)"], toDNA: ["Replikatsiya!", "Yana A–T, G–C"],
+    win: "Zanjir tayyor!", lifeUp: "+1 ❤️", pw: "juft", combo: "kombo",
+    endH: "Bosqich bajarildi!", next: "Keyingi ▶", again: "↻ Qayta", overH: "Zanjir uzildi", overP: "Jonlar tugadi. Qaytadan urinib ko‘ring.", retry: "↻ Qayta urinish",
+    recOverH: "O‘yin tugadi", score: "Ball", yourScore: "Natija", pairsT: "Juftlar", maxCombo: "Kombo", newRec: "🎉 Yangi rekord! Top-10 ga kirdingiz", name: "Ismingiz", save: "Saqlash", noRec: "Hali rekord yo‘q — birinchi bo‘ling!", recT: "Eng yaxshi 10 natija",
+    f: {
+      H: "🧬 A–T juftini 2 ta, G–C juftini 3 ta vodorod bog‘ tutib turadi. Shuning uchun G–C ko‘p bo‘lgan DNK qizdirilganda qiyinroq ajraladi.",
+      Pu: "🧩 A va G — purinlar (ikki halqali, uzunroq), T, C va U — pirimidinlar (bir halqali, kaltaroq). Har juftda bitta purin va bitta pirimidin bo‘ladi.",
+      Sp: "⚡ Odam hujayrasida DNK polimeraza sekundiga ~50 nukleotid qo‘shadi, bakteriyalarda esa ~1000 tagacha.",
+      Pr: "🔍 Polimeraza o‘z xatosini tekshirib tuzatadi. Boshqa tuzatish tizimlari bilan birga taxminan milliard nukleotiddan bittasigina xato qoladi.",
+      Sc: "♻️ Replikatsiya yarim konservativ: har bir yangi DNK molekulasida bitta eski va bitta yangi zanjir bo‘ladi.",
+      Rn: "📜 Transkripsiyada RNK polimeraza DNKdan RNK nusxa oladi. RNKda timin (T) o‘rniga urasil (U) bo‘ladi.",
+      Rb: "🍬 RNKdagi qand — riboza, DNKdagi — dezoksiriboza. RNK odatda bir zanjirli bo‘ladi."
+    }
+  },
+  ru: {
+    k: "BioHelix · 3D игра", title: "ДНК-портной",
+    introP: "Вы — ДНК-полимераза. К каждому основанию раскрытой цепи присоедините комплементарный нуклеотид.",
+    mis: "🎯 Миссия", misD: "3 этапа: комплементарность, скорость и транскрипция", rec: "♾️ Рекорд", recD: "Бесконечная цепь — всё быстрее. Сохраняются 10 лучших результатов",
+    top: "🏆 Рекорды", back: "← Назад", menu: "Меню", choose: "Выберите этап",
+    lv: [["Комплементарность", "A–T, G–C · 20 пар"], ["Быстрая полимераза", "30 пар · скорость растёт"], ["Транскрипция", "РНК: A–U, G–C · 24 пары"]],
+    hint: ["Нажмите <b>пару</b> к основанию, подходящему к кольцу полимеразы: A↔T, G↔C.", "Полимераза ускоряется! Соединяйте без ошибок и копите <b>комбо</b>.", "Теперь синтез РНК: к <b>A</b> в ДНК присоединяется <b>U</b> (урацил), а не T!", "Нажимайте пару к основанию. Цепь всё быстрее — <b>не ошибайтесь!</b>"],
+    mDNA: "Репликация · ДНК", mRNA: "Транскрипция · РНК",
+    wrong: ["Неверная пара!", "{x} образует пару только с {y}"], miss: ["Не успели!", "Основание осталось без пары"],
+    toRNA: ["Транскрипция!", "Теперь вместо T — U (урацил)"], toDNA: ["Репликация!", "Снова A–T, G–C"],
+    win: "Цепь готова!", lifeUp: "+1 ❤️", pw: "пар", combo: "комбо",
+    endH: "Этап пройден!", next: "Дальше ▶", again: "↻ Ещё раз", overH: "Цепь оборвалась", overP: "Жизни закончились. Попробуйте снова.", retry: "↻ Заново",
+    recOverH: "Игра окончена", score: "Очки", yourScore: "Результат", pairsT: "Пары", maxCombo: "Комбо", newRec: "🎉 Новый рекорд! Вы в топ-10", name: "Ваше имя", save: "Сохранить", noRec: "Рекордов пока нет — станьте первым!", recT: "10 лучших результатов",
+    f: {
+      H: "🧬 Пару A–T держат 2 водородные связи, пару G–C — 3. Поэтому ДНК, богатая G–C, труднее разделяется при нагревании.",
+      Pu: "🧩 A и G — пурины (два кольца, длиннее), T, C и U — пиримидины (одно кольцо, короче). В каждой паре один пурин и один пиримидин.",
+      Sp: "⚡ В клетках человека ДНК-полимераза добавляет ~50 нуклеотидов в секунду, у бактерий — до ~1000.",
+      Pr: "🔍 Полимераза проверяет и исправляет свои ошибки. Вместе с другими системами репарации остаётся примерно одна ошибка на миллиард нуклеотидов.",
+      Sc: "♻️ Репликация полуконсервативна: в каждой новой молекуле ДНК одна цепь старая и одна новая.",
+      Rn: "📜 При транскрипции РНК-полимераза снимает с ДНК копию РНК. В РНК вместо тимина (T) — урацил (U).",
+      Rb: "🍬 Сахар РНК — рибоза, ДНК — дезоксирибоза. РНК обычно одноцепочечная."
+    }
+  },
+  en: {
+    k: "BioHelix · 3D game", title: "DNA Stitcher",
+    introP: "You are DNA polymerase. Attach the complementary nucleotide to every base on the unzipped strand.",
+    mis: "🎯 Mission", misD: "3 stages: complementarity, speed and transcription", rec: "♾️ Record", recD: "An endless strand that keeps speeding up. Top 10 scores are saved",
+    top: "🏆 Records", back: "← Back", menu: "Menu", choose: "Choose a stage",
+    lv: [["Complementarity", "A–T, G–C · 20 pairs"], ["Fast polymerase", "30 pairs · speed keeps rising"], ["Transcription", "RNA: A–U, G–C · 24 pairs"]],
+    hint: ["Tap the <b>partner</b> of the base approaching the polymerase ring: A↔T, G↔C.", "The polymerase is speeding up! Chain correct pairs to build a <b>combo</b>.", "Now it’s RNA: <b>A</b> on DNA pairs with <b>U</b> (uracil), not T!", "Tap each base’s partner. The strand keeps speeding up — <b>no mistakes!</b>"],
+    mDNA: "Replication · DNA", mRNA: "Transcription · RNA",
+    wrong: ["Wrong pair!", "{x} pairs only with {y}"], miss: ["Too slow!", "A base was left unpaired"],
+    toRNA: ["Transcription!", "Now U (uracil) instead of T"], toDNA: ["Replication!", "Back to A–T, G–C"],
+    win: "Strand complete!", lifeUp: "+1 ❤️", pw: "pairs", combo: "combo",
+    endH: "Stage complete!", next: "Next ▶", again: "↻ Again", overH: "The strand broke", overP: "Out of lives. Try again.", retry: "↻ Retry",
+    recOverH: "Game over", score: "Score", yourScore: "Score", pairsT: "Pairs", maxCombo: "Combo", newRec: "🎉 New record! You made the top 10", name: "Your name", save: "Save", noRec: "No records yet — be the first!", recT: "Top 10 scores",
+    f: {
+      H: "🧬 An A–T pair is held by 2 hydrogen bonds, a G–C pair by 3. That’s why G–C-rich DNA is harder to separate by heating.",
+      Pu: "🧩 A and G are purines (two rings, longer); T, C and U are pyrimidines (one ring, shorter). Every pair has one purine and one pyrimidine.",
+      Sp: "⚡ In human cells DNA polymerase adds ~50 nucleotides per second; in bacteria up to ~1000.",
+      Pr: "🔍 Polymerase proofreads its own work. Together with other repair systems only about one error per billion nucleotides remains.",
+      Sc: "♻️ Replication is semi-conservative: every new DNA molecule has one old strand and one new strand.",
+      Rn: "📜 In transcription, RNA polymerase copies DNA into RNA. RNA uses uracil (U) instead of thymine (T).",
+      Rb: "🍬 RNA’s sugar is ribose, DNA’s is deoxyribose. RNA is usually single-stranded."
+    }
+  }
+};
+let LANG = "uz";
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get("app") === "1") document.documentElement.classList.add("inapp");
+  const l = q.get("lang");
+  LANG = (l && TX[l]) ? l : (localStorage.getItem("bh_dnk_lang") || localStorage.getItem("bh_lang") || "uz");
+  if (!TX[LANG]) LANG = "uz";
+} catch (e) { }
+const T = () => TX[LANG];
+const $ = id => document.getElementById(id);
+
+// ================= constants =================
+const SP = 0.95, BX = 1.15, Y_POL = -1.6, FORK = 7.3, Y_FORK = Y_POL + FORK * SP;
+const COL = { A: [1.0, 0.36, 0.36], T: [1.0, 0.82, 0.25], G: [0.26, 0.82, 0.48], C: [0.29, 0.64, 1.0], U: [0.77, 0.48, 1.0] };
+const PUR = { A: 1, G: 1 };
+const LEN = b => PUR[b] ? 1.0 : 0.66;
+const COMP_D = { A: "T", T: "A", G: "C", C: "G" }, COMP_R = { A: "U", T: "A", G: "C", C: "G" };
+const HB = b => (b === "G" || b === "C") ? 3 : 2;
+const LEVELS = [
+  { n: 20, v0: 0.72, v1: 0.8, rna: false, facts: ["H", "Pu"] },
+  { n: 30, v0: 0.9, v1: 1.85, rna: false, facts: ["Sp", "Pr", "Sc"] },
+  { n: 24, v0: 0.85, v1: 1.35, rna: true, facts: ["Rn", "Rb"] }
+];
+
+// ================= state =================
+const st = { mode: "intro", game: "mis", lvl: 0, lives: 3, score: 0, combo: 0, maxCombo: 0, good: 0, head: -3, act: 0, v: 0.8, time: 0, stT: 0, shake: 0, saved: false, recIdx: -1, lastRna: false, lifeAt: 40 };
+let seq = [], pairs = {}, flies = [], sparks = [], decor = [], dust = [];
+function isRna(i) { if (st.game === "rec") return (i % 42) >= 30; return LEVELS[st.lvl].rna; }
+let seqN = [];
+const rb = () => { const r = Math.random(); return r < 0.27 ? "A" : r < 0.54 ? "T" : r < 0.77 ? "G" : "C"; };
+function getSeq(i) {
+  if (i < 0) { const j = -i - 1; while (seqN.length <= j) seqN.push(rb()); return seqN[j]; }
+  while (seq.length <= i + 40) { const r = Math.random(); seq.push(r < 0.27 ? "A" : r < 0.54 ? "T" : r < 0.77 ? "G" : "C"); }
+  return seq[i];
+}
+function comp(i) { const b = getSeq(i); return (isRna(i) ? COMP_R : COMP_D)[b]; }
+
+// ================= UI =================
+let toastTO = 0;
+function toast(cls, a, b, dur) { const el = $("toast"); el.className = "glass on " + cls; el.innerHTML = a + (b ? "<small>" + b + "</small>" : ""); clearTimeout(toastTO); toastTO = setTimeout(() => el.classList.remove("on"), dur || 1400); }
+function flash() { const f = $("flash"); f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 300); try { navigator.vibrate && navigator.vibrate(60); } catch (e) { } }
+function hud() {
+  const t = T();
+  $("lives").textContent = "❤️".repeat(Math.max(0, st.lives)) + "🖤".repeat(Math.max(0, 3 - st.lives));
+  $("score").textContent = t.score + ": " + st.score;
+  $("cnt").textContent = st.game === "rec" ? "🧬 " + st.good + " " + t.pw : st.good + "/" + LEVELS[st.lvl].n;
+  const cb = $("combo"); cb.classList.toggle("on", st.combo >= 3); cb.textContent = "×" + comboMult().toFixed(2).replace(/\.?0+$/, "") + " · " + st.combo + " " + t.combo;
+  $("progF").style.width = (st.game === "rec" ? 0 : Math.min(100, st.good / LEVELS[st.lvl].n * 100)) + "%";
+}
+function comboMult() { return 1 + Math.min(2, Math.floor(st.combo / 5) * 0.25); }
+function buildPad() {
+  const rna = isRna(st.act), letters = rna ? ["A", "U", "G", "C"] : ["A", "T", "G", "C"];
+  const names = { A: "adenin", T: "timin", G: "guanin", C: "sitozin", U: "urasil" };
+  const key = letters.join("");
+  if ($("pad").dataset.k === key) return;
+  $("pad").dataset.k = key;
+  $("pad").innerHTML = letters.map(l => `<button data-b="${l}" style="background:var(--c${l})">${l}<small>${names[l]}</small></button>`).join("");
+  $("pad").querySelectorAll("button").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); press(b.dataset.b, b); }));
+  const md = $("mode"); md.textContent = rna ? T().mRNA : T().mDNA; md.style.color = rna ? "var(--cU)" : "var(--acc)";
+}
+function playUI(on) {
+  $("pad").classList.toggle("on", on); $("mode").classList.toggle("on", on);
+  $("prog").classList.toggle("on", on && st.game !== "rec");
+  if (!on) { $("hint").classList.remove("on"); }
+}
+function texts() {
+  const t = T();
+  document.documentElement.lang = LANG; document.title = "BioHelix · " + t.title;
+  document.querySelector("#brand .k").textContent = t.k; document.querySelector("[data-t=title]").textContent = t.title;
+  document.querySelectorAll("#langs button").forEach(b => b.classList.toggle("on", b.dataset.l === LANG));
+  renderMenu();
+  if ($("ovEnd").classList.contains("on")) { if (st.mode === "over") showOver(); else if (st.mode === "won") showWin(); }
+  hud();
+}
+
+// ================= game flow =================
+function resetRun() {
+  seq = []; seqN = []; pairs = {}; flies = []; sparks = [];
+  st.head = -3.2; st.act = 0; st.good = 0; st.combo = 0; st.maxCombo = 0; st.stT = 0; st.lives = 3; st.score = 0; st.lifeAt = 40;
+  for (let i = -16; i < 0; i++) pairs[i] = { b: comp(i), arr: -1, ok: true };
+  st.lastRna = isRna(0);
+  $("pad").dataset.k = ""; buildPad();
+}
+function startLevel(l) {
+  hideOv(); st.game = "mis"; st.lvl = l; resetRun(); st.mode = "play";
+  playUI(true); hintOn(T().hint[l]); hud();
+  toast("info", (l + 1) + ". " + T().lv[l][0], T().lv[l][1], 1600);
+}
+function startRecord() {
+  hideOv(); st.game = "rec"; st.lvl = 0; resetRun(); st.mode = "play"; st.saved = false; st.recIdx = -1;
+  playUI(true); hintOn(T().hint[3]); hud();
+  toast("info", T().rec, "", 1300);
+}
+let hintTO = 0;
+function hintOn(h) { const el = $("hint"); el.innerHTML = h; el.classList.add("on"); clearTimeout(hintTO); hintTO = setTimeout(() => el.classList.remove("on"), 6500); }
+function hideOv() { $("ovEnd").classList.remove("on"); $("ovIntro").classList.remove("on"); $("langs").style.display = "none"; }
+function goMenu(scr) { $("ovEnd").classList.remove("on"); st.mode = "intro"; playUI(false); menuScreen = scr || "home"; renderMenu(); $("ovIntro").classList.add("on"); $("langs").style.display = "flex"; }
+function loseLife(msg) {
+  st.lives--; st.combo = 0; flash(); st.shake = 0.3; hud();
+  toast("bad", msg[0], msg[1], 1500);
+  if (st.lives <= 0) { st.mode = "over"; playUI(false); setTimeout(showOver, 700); }
+}
+function press(ch, btn) {
+  if (st.mode !== "play") return;
+  const i = st.act;
+  if (st.game === "mis" && i >= LEVELS[st.lvl].n) return;
+  if (ypos(i) > Y_FORK - 0.6) return;
+  const need = comp(i), from = [4.2 + rnd(-0.3, 0.6), ypos(i) + rnd(-1.5, 1.5), 2.2];
+  if (ch === need) {
+    pairs[i] = { b: ch, arr: st.time + 0.17, ok: true };
+    flies.push({ b: ch, i, from, t: 0, ok: true });
+    st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo); st.good++;
+    const sp = st.game === "rec" ? 1 + (st.v - 0.85) * 0.5 : 1;
+    st.score += Math.round((HB(ch) === 3 ? 15 : 10) * comboMult() * sp);
+    st.act++;
+    if (btn) { btn.classList.add("hit"); setTimeout(() => btn.classList.remove("hit"), 90); }
+    if (st.combo > 0 && st.combo % 10 === 0) { const cb = $("combo"); cb.classList.add("pop"); setTimeout(() => cb.classList.remove("pop"), 160); }
+    if (st.game === "rec" && st.good >= st.lifeAt) { st.lifeAt += 40; if (st.lives < 3) { st.lives++; toast("gold", T().lifeUp, "", 900); } }
+    if (st.game === "mis" && st.good >= LEVELS[st.lvl].n) { st.mode = "won"; playUI(false); toast("ok", T().win, "", 1500); saveStars(); setTimeout(showWin, 1300); }
+    hud();
+  } else {
+    flies.push({ b: ch, i, from, t: 0, ok: false });
+    if (btn) { btn.classList.add("bad"); setTimeout(() => btn.classList.remove("bad"), 260); }
+    const w = T().wrong; loseLife([w[0], w[1].replace("{x}", getSeq(i)).replace("{y}", need)]);
+  }
+}
+function update(dt) {
+  st.time += dt; st.stT += dt; RS.t = st.time;
+  if (st.shake > 0) st.shake -= dt;
+  for (const d of decor) { d.p = madd(d.p, d.v, dt); d.ang += d.w * dt; if (d.p[1] < -10) d.p[1] = 10; if (d.p[1] > 10) d.p[1] = -10; }
+  for (const f of flies) f.t += dt;
+  flies = flies.filter(f => f.t < (f.ok ? 0.2 : 0.7));
+  for (const s of sparks) s.t += dt;
+  sparks = sparks.filter(s => s.t < 0.6);
+  if (st.mode === "intro") { st.head += dt * 0.6; if (st.head > 30) st.head = 2; return; }
+  if (st.mode !== "play") { st.head += dt * 0.25; return; }
+  // speed
+  if (st.game === "rec") st.v = Math.min(4.0, 0.85 + 0.03 * st.good);
+  else { const L = LEVELS[st.lvl]; st.v = lerp(L.v0, L.v1, Math.min(1, st.good / L.n)); }
+  st.head += st.v * dt;
+  // miss
+  if (st.head > st.act + 0.42) {
+    pairs[st.act] = { b: null, miss: true, t: st.time };
+    st.act++;
+    loseLife(T().miss);
+  }
+  // mode switch notice
+  const r = isRna(st.act);
+  if (r !== st.lastRna) { st.lastRna = r; const m = r ? T().toRNA : T().toDNA; toast(r ? "info" : "info", m[0], m[1], 1600); }
+  buildPad();
+}
+
+// ================= scene =================
+const MD = {};
+function rotY(p, a) { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; }
+const ypos = i => Y_POL + (i - st.head) * SP;
+// returns frames for template, partner(original) and new strand at index i
+function frameAt(i) {
+  const y = ypos(i), rna = isRna(i);
+  const out = { y };
+  if (y > Y_FORK) {
+    const a = (y - Y_FORK) * 0.62;
+    out.tB = rotY([-BX, y, 0], a); out.tD = rotY([1, 0, 0], a);
+    out.pB = rotY([BX, y, 0], a); out.pD = rotY([-1, 0, 0], a); out.helix = true;
+  } else if (y > Y_POL) {
+    out.tB = [-BX, y, 0]; out.tD = [1, 0, 0];
+    const d = Y_FORK - y;
+    out.pB = [BX + d * 0.8, Y_FORK + d * 0.06, -d * 0.9]; out.pD = nrm([-1, 0, 0.35]);
+    out.nB = [BX, y, 0]; out.nD = [-1, 0, 0];
+  } else {
+    const d = Y_POL - y;
+    if (rna) {
+      out.tB = [-BX, y, 0]; out.tD = [1, 0, 0];
+      out.nB = [BX + d * 0.55, y + d * 0.12, d * 0.45]; out.nD = nrm([-1, 0, -0.3]);
+    } else {
+      const a = d * 0.55;
+      out.tB = rotY([-BX, y, 0], -a); out.tD = rotY([1, 0, 0], -a);
+      out.nB = rotY([BX, y, 0], -a); out.nD = rotY([-1, 0, 0], -a);
+    }
+  }
+  return out;
+}
+function baseM(B, D, b) {
+  const L = LEN(b), c = madd(B, D, 0.16 + L / 2), Z = crs(D, [0, 1, 0]);
+  return { M: m4Basis(c, scl(D, L / 2), [0, 0.17, 0], scl(Z, 0.12)), tip: madd(B, D, 0.16 + L), c };
+}
+function buildScene() {
+  MD.box = sphereMesh(16, 10, (d) => 1 / Math.pow(Math.pow(Math.abs(d[0]), 4) + Math.pow(Math.abs(d[1]), 4) + Math.pow(Math.abs(d[2]), 4), 0.25));
+  MD.sph = sphereMesh(14, 10);
+  MD.seg = paramMesh(8, 1, (u, v) => [Math.cos(u * 2 * Math.PI), v, Math.sin(u * 2 * Math.PI)]);
+  MD.torus = paramMesh(48, 14, (u, v) => { const a = u * Math.PI * 2, b = v * Math.PI * 2, R = 1.85, r = 0.34; return [(R + r * Math.cos(b)) * Math.cos(a), r * Math.sin(b), (R + r * Math.cos(b)) * Math.sin(a)]; });
+  MD.blob = sphereMesh(28, 18, (d, th, ph) => 1 + 0.08 * Math.sin(th * 5 + ph * 3) + 0.05 * Math.sin(th * 11 - ph * 4));
+  // chromatin fibres in the background
+  MD.fib = [];
+  seed = 5;
+  for (let k = 0; k < 4; k++) {
+    const ctrl = []; let p = [rnd(-9, 9), -12, rnd(-22, -12)];
+    for (let j = 0; j < 7; j++) { ctrl.push(p); p = add(p, [rnd(-3, 3), 4.2, rnd(-2, 2)]); }
+    const path = makePath(ctrl, 0.3);
+    MD.fib.push(tubeMesh(path, (s, a) => 0.42 + 0.12 * Math.sin(s * 2.2), 10, 0.5));
+  }
+  decor = [];
+  for (let k = 0; k < 16; k++) decor.push({ b: "ATGCU"[k % 5], p: [rnd(-6, 6), rnd(-9, 9), rnd(-9, -2.5)], v: [rnd(-0.15, 0.15), rnd(-0.25, 0.25), 0], ang: rnd(0, 6), w: rnd(-0.6, 0.6) });
+  dust = []; for (let k = 0; k < 140; k++) dust.push({ p: [rnd(-9, 9), rnd(-10, 10), rnd(-14, 4)], ph: rnd(0, 6), sz: rnd(0.03, 0.08) });
+}
+function scaleM(p, s) { return m4Basis(p, [s, 0, 0], [0, s, 0], [0, 0, s]); }
+const C_BB = [0.78, 0.82, 0.96], C_PH = [1.0, 0.68, 0.32], C_RNA = [0.82, 0.6, 1.0];
+function drawNuc(B, D, b, alpha, bbCol) {
+  const bm = baseM(B, D, b);
+  draw(MD.box, bm.M, COL[b], 6, { a: alpha });
+  draw(MD.sph, scaleM(B, 0.15), bbCol || C_BB, 6, { a: alpha });
+  return bm;
+}
+function drawBackbone(pts, col, alpha) {
+  for (let k = 0; k + 1 < pts.length; k++) {
+    const a = pts[k], b = pts[k + 1]; if (!a || !b) continue;
+    draw(MD.seg, m4Seg(a, b, 0.07), col, 0, { a: alpha });
+    draw(MD.sph, scaleM(vlerp(a, b, 0.5), 0.11), C_PH, 6, { a: alpha });
+  }
+}
+
+// ================= render =================
+let W = 1, H = 1, DPR = 1, FOV = 1.2;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.7);
+  W = Math.floor(innerWidth * DPR); H = Math.floor(innerHeight * DPR);
+  canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H);
+  FOV = innerWidth / innerHeight < 0.8 ? 1.42 : 1.0;
+  RS.pScale = H / (2 * Math.tan(FOV / 2));
+}
+function render() {
+  const asp = W / H;
+  let eye = asp < 0.8 ? [2.6, 0.9, 9.8] : [3.4, 0.9, 10.5], look = [0.35, 1.0, 0];
+  if (st.shake > 0) { const k = st.shake * 0.35; eye = add(eye, [rnd(-k, k), rnd(-k, k), 0]); }
+  RS.cam = eye; RS.light = [4, 7, 9]; RS.fog = [0.025, 0.032, 0.095]; RS.fogD = 26; RS.amb = 0.32;
+  RS.VP = m4Mul(m4Persp(FOV, asp, 0.1, 80), m4Look(eye, look, [0, 1, 0]));
+  gl.clearColor(RS.fog[0], RS.fog[1], RS.fog[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
+  beginLit();
+  for (const f of MD.fib) draw(f, M_ID, [0.32, 0.28, 0.62], 0);
+  for (const d of decor) {
+    const D = [Math.cos(d.ang), Math.sin(d.ang) * 0.4, Math.sin(d.ang)];
+    drawNuc(d.p, nrm(D), d.b, 1, d.b === "U" ? C_RNA : C_BB);
+  }
+  for (const d of dust) ptsAdd([d.p[0] + Math.sin(st.time * 0.3 + d.ph) * 0.4, d.p[1] + Math.cos(st.time * 0.2 + d.ph) * 0.4, d.p[2]], [0.45, 0.55, 0.9], d.sz);
+  ptsFlush(false);
+  beginLit();
+  // strands
+  const i0 = Math.floor(st.head) - 13, i1 = Math.ceil(st.head) + 17;
+  const tPts = [], pPts = [], nPts = [];
+  const letters = [];
+  for (let i = i0; i <= i1; i++) {
+    const F = frameAt(i), b = getSeq(i), rnaI = isRna(i);
+    tPts.push(F.tB);
+    const tb = drawNuc(F.tB, F.tD, b, 1);
+    const isAct = i === st.act && st.mode === "play";
+    if (F.y < Y_FORK + 0.3 && F.y > Y_POL - 3.2) letters.push([madd(tb.c, [0, 0, 1], 0.22), b, isAct ? 0.62 : 0.46, 1 - sstep(Y_POL - 0.5, Y_POL - 3.2, F.y)]);
+    if (isAct) {
+      const pulse = 0.75 + 0.25 * Math.sin(st.time * 9);
+      ptsAdd(tb.c, scl(COL[comp(i)], 0.9 * pulse), 1.7);
+    }
+    // original partner (above fork = helix, below fork = leaving lagging strand)
+    if (F.pB) {
+      const pb = COMP_D[b];
+      const dd = F.helix ? 0 : (Y_FORK - F.y);
+      if (dd < 9) {
+        pPts.push(F.pB);
+        const pn = drawNuc(F.pB, F.pD, pb, 1);
+        if (F.helix) { const mid = vlerp(tb.tip, pn.tip, 0.5); for (let k = 0; k < HB(b); k++) ptsAdd(add(mid, [0, (k - (HB(b) - 1) / 2) * 0.11, 0]), [0.55, 0.85, 1.0], 0.2); }
+      } else pPts.push(null);
+    } else pPts.push(null);
+    // new strand
+    const pr = pairs[i];
+    if (F.nB && pr && pr.b && st.time >= pr.arr) {
+      nPts.push(F.nB);
+      const nn = drawNuc(F.nB, F.nD, pr.b, 1, rnaI ? C_RNA : C_BB);
+      if (F.y > Y_POL - 3.2) letters.push([madd(nn.c, [0, 0, 1], 0.22), pr.b, 0.44, 1 - sstep(Y_POL - 0.5, Y_POL - 3.2, F.y)]);
+      if (!(rnaI && F.y < Y_POL)) { const mid = vlerp(tb.tip, nn.tip, 0.5); for (let k = 0; k < HB(b); k++) ptsAdd(add(mid, [0, (k - (HB(b) - 1) / 2) * 0.11, 0]), [0.6, 0.95, 1.0], 0.24); }
+    } else {
+      nPts.push(null);
+      if (pr && pr.miss && F.nB) ptsAdd(madd(F.tB, F.tD, 1.6), [1, 0.2, 0.3], 0.9 * (0.6 + 0.4 * Math.sin(st.time * 10)));
+    }
+  }
+  drawBackbone(tPts, C_BB, 1);
+  drawBackbone(pPts, C_BB, 1);
+  // new strand backbone colour by type of the segment
+  for (let k = 0; k + 1 < nPts.length; k++) if (nPts[k] && nPts[k + 1]) {
+    const col = isRna(i0 + k) ? C_RNA : C_BB;
+    draw(MD.seg, m4Seg(nPts[k], nPts[k + 1], 0.07), col, 0);
+    draw(MD.sph, scaleM(vlerp(nPts[k], nPts[k + 1], 0.5), 0.11), C_PH, 6);
+  }
+  // flying nucleotides
+  for (const f of flies) {
+    const F = frameAt(f.i);
+    if (!F.nB) continue;
+    let p, D = F.nD;
+    if (f.ok) p = vlerp(f.from, F.nB, sstep(0, 0.17, f.t));
+    else {
+      const k = f.t < 0.18 ? sstep(0, 0.18, f.t) : 1 - sstep(0.18, 0.7, f.t) * 1.3;
+      p = vlerp(f.from, madd(F.nB, [1, 0, 0], 0.25), k);
+      D = nrm(add(D, [Math.sin(f.t * 20) * 0.6, Math.cos(f.t * 17) * 0.4, 0]));
+    }
+    drawNuc(p, D, f.b, 1);
+    if (!f.ok) ptsAdd(madd(p, D, 0.5), [1, 0.15, 0.25], 1.1);
+    else if (f.t > 0.12) ptsAdd(madd(F.nB, F.nD, 0.9), [0.6, 0.95, 1.0], 1.6 * (1 - sstep(0.12, 0.2, f.t)));
+  }
+  // helicase hexamer at the fork
+  for (let k = 0; k < 6; k++) {
+    const a = k / 6 * Math.PI * 2 + st.time * 1.4;
+    draw(MD.sph, scaleM([-0.25 + Math.cos(a) * 0.85, Y_FORK + 0.25, Math.sin(a) * 0.85], 0.32), [1.0, 0.72, 0.3], 6);
+  }
+  // glows (active base, bonds, sparks)
+  ptsFlush(true);
+  // translucent polymerase
+  beginLit();
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  const rnaA = isRna(st.act);
+  const pc = rnaA ? [0.7, 0.45, 1.0] : [0.35, 0.75, 1.0];
+  const a0 = st.time * 0.6;
+  draw(MD.torus, m4Basis([0, Y_POL, 0], [Math.cos(a0), 0, Math.sin(a0)], [0, 1, 0], [-Math.sin(a0), 0, Math.cos(a0)]), pc, 6, { a: 0.42 });
+  draw(MD.blob, m4Basis([2.0, Y_POL - 0.3, -1.4], [1.7, 0, 0], [0, 1.35, 0], [0, 0, 1.4]), rnaA ? [0.55, 0.35, 0.9] : [0.35, 0.45, 0.95], 6, { a: 0.2 });
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  // letters
+  for (const L of letters) if (L[3] > 0.02) letAdd(L[0], L[1], L[2], L[3]);
+  letFlush(RS.VP, RS.pScale);
+}
+
+// ================= end screens & records =================
+const REC_KEY = "bh_dnk_records", STAR_KEY = "bh_dnk_stars";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function loadRecs() { try { const a = JSON.parse(localStorage.getItem(REC_KEY) || "[]"); return Array.isArray(a) ? a.filter(r => r && typeof r.s === "number") : []; } catch (e) { return []; } }
+function saveRecs(a) { try { localStorage.setItem(REC_KEY, JSON.stringify(a.slice(0, 10))); } catch (e) { } }
+function qualifies(s) { const a = loadRecs(); return s > 0 && (a.length < 10 || s > a[a.length - 1].s); }
+function addRec(n, s, p, c) { const a = loadRecs(), r = { n, s, p, c, d: Date.now() }; a.push(r); a.sort((x, y) => y.s - x.s); const i = a.indexOf(r); saveRecs(a); return i < 10 ? i : -1; }
+function loadStars() { try { return JSON.parse(localStorage.getItem(STAR_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function saveStars() { const s = loadStars(); s[st.lvl] = Math.max(s[st.lvl] || 0, st.lives); try { localStorage.setItem(STAR_KEY, JSON.stringify(s)); } catch (e) { } }
+function recTable(hi) {
+  const t = T(), a = loadRecs();
+  if (!a.length) return `<p style="text-align:center;color:var(--mute);margin:14px 0">${t.noRec}</p>`;
+  const dt = ms => { const d = new Date(ms); return ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2); };
+  return `<table class="rtab"><tr><th>#</th><th>${t.name}</th><th>${t.score}</th><th>🧬</th><th></th></tr>${a.map((r, i) => `<tr class="${i === hi ? "hi" : ""}"><td>${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</td><td class="nm">${esc(r.n)}</td><td><b>${r.s}</b></td><td>${r.p}</td><td class="dt">${dt(r.d)}</td></tr>`).join("")}</table>`;
+}
+function stars(n) { return "⭐".repeat(n) + "☆".repeat(3 - n); }
+function showWin() {
+  const t = T(), L = LEVELS[st.lvl], last = st.lvl >= 2;
+  $("endCard").innerHTML = `<h2>🎉 ${t.endH}</h2><div class="stars">${stars(Math.max(1, st.lives))}</div><p>${t.score}: <b>${st.score}</b> · ${t.maxCombo}: <b>${st.maxCombo}</b></p>${L.facts.map(k => `<div class="fact">${t.f[k]}</div>`).join("")}<div class="btns"><button class="btn" id="bA">${t.again}</button><button class="btn p" id="bN">${last ? t.menu : t.next}</button></div>`;
+  $("ovEnd").classList.add("on"); $("langs").style.display = "flex";
+  $("bA").onclick = () => startLevel(st.lvl);
+  $("bN").onclick = () => last ? goMenu("home") : startLevel(st.lvl + 1);
+}
+function showOver() {
+  const t = T();
+  if (st.game === "rec") { showRecOver(); return; }
+  $("endCard").innerHTML = `<h2>💔 ${t.overH}</h2><p>${t.overP}</p><p>${t.score}: <b>${st.score}</b> · ${st.good}/${LEVELS[st.lvl].n}</p><div class="fact">${t.f.H}</div><div class="btns"><button class="btn" id="bM">${t.menu}</button><button class="btn p" id="bR">${t.retry}</button></div>`;
+  $("ovEnd").classList.add("on"); $("langs").style.display = "flex";
+  $("bM").onclick = () => goMenu("home"); $("bR").onclick = () => startLevel(st.lvl);
+}
+function showRecOver() {
+  const t = T(), q = !st.saved && qualifies(st.score);
+  let last = ""; try { last = localStorage.getItem("bh_qon_name") || localStorage.getItem("bh_dnk_name") || ""; } catch (e) { }
+  $("endCard").innerHTML = `<h2>🏁 ${t.recOverH}</h2>
+  <div class="recsum"><div><span>${t.yourScore}</span><b>${st.score}</b></div><div><span>${t.pairsT}</span><b>${st.good}</b></div><div><span>${t.maxCombo}</span><b>${st.maxCombo}</b></div></div>
+  ${q ? `<p class="newrec">${t.newRec}</p><div class="nameRow"><input id="nameIn" maxlength="16" placeholder="${t.name}" value="${esc(last)}"><button class="btn p" id="bSave">${t.save}</button></div>` : `<h3 class="rh">${t.recT}</h3>${recTable(st.recIdx)}`}
+  <div class="btns"><button class="btn" id="bM">${t.menu}</button><button class="btn p" id="bR">${t.retry}</button></div>`;
+  $("ovEnd").classList.add("on"); $("langs").style.display = "flex";
+  $("bM").onclick = () => goMenu("home"); $("bR").onclick = startRecord;
+  if (q) {
+    const inp = $("nameIn");
+    const save = () => { const nm = (inp.value || "").trim().slice(0, 16) || "—"; try { localStorage.setItem("bh_dnk_name", nm); } catch (e) { } st.recIdx = addRec(nm, st.score, st.good, st.maxCombo); st.saved = true; showRecOver(); };
+    $("bSave").onclick = save;
+    inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") save(); });
+  }
+}
+let menuScreen = "home";
+function renderMenu() {
+  const t = T(), el = $("introCard");
+  if (menuScreen === "mis") {
+    const s = loadStars();
+    el.innerHTML = `<h2>${t.mis}</h2><p>${t.choose}</p><div class="lvls">${t.lv.map((l, i) => `<button class="lvl" data-l="${i}"><b class="n">${i + 1}</b><div><b>${l[0]}</b><span>${l[1]}</span></div><em>${s[i] ? stars(s[i]) : ""}</em></button>`).join("")}</div><div class="btns"><button class="btn" id="bB">${t.back}</button></div>`;
+    el.querySelectorAll("[data-l]").forEach(b => b.onclick = () => startLevel(+b.dataset.l));
+    $("bB").onclick = () => { menuScreen = "home"; renderMenu(); };
+  } else if (menuScreen === "top") {
+    el.innerHTML = `<h2>${t.top}</h2><h3 class="rh">${t.recT}</h3>${recTable(-1)}<div class="btns"><button class="btn" id="bB">${t.back}</button><button class="btn p" id="bG">${t.rec}</button></div>`;
+    $("bB").onclick = () => { menuScreen = "home"; renderMenu(); }; $("bG").onclick = startRecord;
+  } else {
+    const a = loadRecs(), best = a.length ? a[0].s : 0;
+    el.innerHTML = `<h2>${t.title}</h2><p>${t.introP}</p><div class="pairs"><span style="color:var(--cA)">A</span>–<span style="color:var(--cT)">T</span>&nbsp;&nbsp;<span style="color:var(--cG)">G</span>–<span style="color:var(--cC)">C</span>&nbsp;&nbsp;<span style="color:var(--cA)">A</span>–<span style="color:var(--cU)">U</span></div>
+    <div class="modes"><button class="mode" id="mM"><b>${t.mis}</b><span>${t.misD}</span></button><button class="mode rec" id="mR"><b>${t.rec}</b><span>${t.recD}</span>${best ? `<i>🏆 ${best}</i>` : ""}</button></div>
+    <div class="btns" style="margin-top:4px"><button class="btn" id="mT">${t.top}</button></div>`;
+    $("mM").onclick = () => { menuScreen = "mis"; renderMenu(); }; $("mR").onclick = startRecord; $("mT").onclick = () => { menuScreen = "top"; renderMenu(); };
+  }
+}
+
+// ================= input & loop =================
+addEventListener("keydown", e => {
+  const k = (e.key || "").toUpperCase();
+  if (st.mode === "play" && "ATGCU".includes(k) && k.length === 1) {
+    press(k, document.querySelector(`#pad button[data-b="${k}"]`));
+  }
+});
+document.querySelectorAll("#langs button").forEach(b => b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem("bh_dnk_lang", LANG); } catch (e) { } $("pad").dataset.k = ""; if (st.mode === "play") buildPad(); texts(); });
+let last = 0, running = true;
+function frame(now) { const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; if (running) { update(dt); render(); } requestAnimationFrame(frame); }
+function boot() {
+  if (!gl) { $("nogl").style.display = "grid"; $("nogl").textContent = "WebGL is not available on this device."; return; }
+  try { initGL(); initLetters(); buildScene(); }
+  catch (e) { $("nogl").style.display = "grid"; $("nogl").textContent = "WebGL error: " + e.message; console.error(e); return; }
+  resize(); addEventListener("resize", resize);
+  st.game = "mis"; st.lvl = 0; resetRun(); st.mode = "intro"; st.head = 2;
+  for (let i = -16; i < 40; i++) pairs[i] = { b: comp(i), arr: -1, ok: true };
+  texts(); playUI(false);
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.__d = { st, press, update, render, startLevel, startRecord, goMenu, comp, pause: v => { running = !v; }, loadRecs };
+boot();
+})();
+</script>
+<style>html.inapp #langs{display:none!important}</style>
+<script>
+// BioHelix ilovasi ichida: telefonning «Orqaga» tugmasi avval o'yin ichida bir qadam orqaga qaytaradi
+window.__appBack = function () {
+  var g = window.__d; if (!g) return false;
+  var intro = document.getElementById("ovIntro");
+  if (intro && intro.classList.contains("on")) { var b = document.getElementById("bBack") || document.getElementById("bB"); if (b) { b.click(); return true; } return false; }
+  g.goMenu("home"); return true;
+};
+</script>
+</body></html>
