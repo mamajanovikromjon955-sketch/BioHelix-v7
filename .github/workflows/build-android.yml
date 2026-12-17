@@ -1,4 +1,4 @@
-name: Build BioHelix v10.2 Android (APK & Signed AAB, API 36)
+name: Build BioHelix v10.3 Android (APK & Signed AAB, API 36)
 
 on:
   push:
@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 env:
-  VERSION_CODE: "102"
-  VERSION_NAME: "10.2.0"
+  VERSION_CODE: "103"
+  VERSION_NAME: "10.3.0"
   # Google Play "DEX code optimization" talabi uchun (R8). Kerak bo'lsa "true" qiling va APK ni sinab ko'ring.
   ENABLE_R8: "false"
 
