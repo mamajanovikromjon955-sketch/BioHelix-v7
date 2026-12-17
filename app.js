@@ -426,6 +426,7 @@
           <h3 style="font-size:15px; font-weight:800; color:#074E3C;">🎮 ${translate('games_hubTitle')}</h3>
           <p style="font-size:12px; color:#4A6B62; margin-top:3px;">${translate('games_hubSub')}</p>
         </div>
+        ${typeof window.bhNewGamesHtml === 'function' ? window.bhNewGamesHtml() : ''}
         <div class="games-full-grid">
           ${cardsHtml}
         </div>
@@ -616,60 +617,165 @@
       }
     }
 
-    document.querySelectorAll('.c-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const val = btn.dataset.val;
-        const fn = btn.dataset.fn;
+    // ---- v10.3.0: tezkor, sezgir tugmalar + yumshoq ovoz ----
+    // Ovoz: WebAudio bilan hosil qilinadigan qisqa, past balandlikdagi «tik» (fayl kerak emas).
+    const CalcSound = (() => {
+      let ctx = null, on = true;
+      try { on = localStorage.getItem('bh_calc_sound') !== '0'; } catch (e) {}
+      function ensure() {
+        if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(f0, f1, dur, vol, t0, type) {
+        const t = ctx.currentTime + (t0 || 0);
+        const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6);
+        lp.type = 'lowpass'; lp.frequency.value = 1900;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(lp); lp.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+      function play(kind) {
+        if (!on) return;
+        try {
+          if (!ensure()) return;
+          if (kind === 'eq') { tone(720, 700, 0.09, 0.045); tone(960, 940, 0.12, 0.04, 0.06); }
+          else if (kind === 'ac') tone(420, 300, 0.09, 0.05);
+          else if (kind === 'op') tone(640, 560, 0.055, 0.05, 0, 'triangle');
+          else tone(780, 620, 0.045, 0.05, 0, 'triangle');
+        } catch (e) {}
+      }
+      return {
+        play,
+        get on() { return on; },
+        toggle() { on = !on; try { localStorage.setItem('bh_calc_sound', on ? '1' : '0'); } catch (e) {} if (on) play('num'); return on; }
+      };
+    })();
 
-        if (val !== undefined) {
+    const OPS = '+-*/';
+    let justEvaluated = false;
+    function setPreview() {
+      const preview = safeEvaluate(exprStr);
+      if (preview !== 'Error') calcResult.textContent = preview;
+    }
+    function scrollEnd() { calcExpr.scrollLeft = calcExpr.scrollWidth; }
+    function applyCalcKey(val, fn) {
+      if (val !== undefined) {
+        const last = exprStr.slice(-1);
+        if (OPS.includes(val)) {
+          if (!exprStr) { if (val !== '-') return; }                       // boshida faqat minus
+          else if (OPS.includes(last)) exprStr = exprStr.slice(0, -1);       // ketma-ket amal: oxirgisini almashtiramiz
+          justEvaluated = false;
           exprStr += val;
-          updateCalcDisplay();
-          const preview = safeEvaluate(exprStr);
-          if (preview !== 'Error') calcResult.textContent = preview;
-        } else if (fn === 'ac') {
-          exprStr = '';
-          calcExpr.textContent = '0';
-          calcResult.textContent = '0';
-        } else if (fn === 'back') {
-          exprStr = exprStr.slice(0, -1);
-          updateCalcDisplay();
-          const preview = safeEvaluate(exprStr);
-          calcResult.textContent = preview === 'Error' ? (exprStr || '0') : preview;
-        } else if (fn === 'percent') {
-          const cur = parseFloat(safeEvaluate(exprStr));
-          if (!isNaN(cur)) {
-            exprStr = String(cur / 100);
-            updateCalcDisplay();
-            calcResult.textContent = exprStr;
+        } else {
+          if (justEvaluated && /[0-9.(]/.test(val)) exprStr = '';           // natijadan keyin yangi son yoziladi
+          justEvaluated = false;
+          if (val === '.') {
+            const seg = exprStr.split(/[+\-*/()]/).pop();
+            if (seg.includes('.')) return;                                  // bitta sonda ikkita vergul bo'lmaydi
+            if (!seg) exprStr += '0';
           }
-        } else if (fn === 'sqrt') {
-          const cur = parseFloat(safeEvaluate(exprStr));
-          if (!isNaN(cur) && cur >= 0) {
-            exprStr = String(Math.round(Math.sqrt(cur) * 1e10) / 1e10);
-            updateCalcDisplay();
-            calcResult.textContent = exprStr;
-          }
-        } else if (fn === 'pow2') {
-          const cur = parseFloat(safeEvaluate(exprStr));
-          if (!isNaN(cur)) {
-            exprStr = String(Math.round(cur * cur * 1e10) / 1e10);
-            updateCalcDisplay();
-            calcResult.textContent = exprStr;
-          }
-        } else if (fn === 'log10') {
-          const cur = parseFloat(safeEvaluate(exprStr));
-          if (!isNaN(cur) && cur > 0) {
-            exprStr = String(Math.round(Math.log10(cur) * 1e10) / 1e10);
-            updateCalcDisplay();
-            calcResult.textContent = exprStr;
-          }
-        } else if (fn === 'eq') {
-          const res = safeEvaluate(exprStr);
-          calcResult.textContent = res;
-          if (res !== 'Error') exprStr = res;
+          exprStr += val;
+        }
+        updateCalcDisplay(); scrollEnd(); setPreview();
+        return;
+      }
+      if (fn === 'ac') {
+        exprStr = ''; justEvaluated = false;
+        calcExpr.textContent = '0'; calcResult.textContent = '0';
+      } else if (fn === 'back') {
+        if (justEvaluated) { justEvaluated = false; }
+        exprStr = exprStr.slice(0, -1);
+        updateCalcDisplay(); scrollEnd();
+        const preview = safeEvaluate(exprStr);
+        calcResult.textContent = preview === 'Error' ? (exprStr || '0') : preview;
+      } else if (fn === 'percent' || fn === 'sqrt' || fn === 'pow2' || fn === 'log10') {
+        const cur = parseFloat(safeEvaluate(exprStr));
+        if (isNaN(cur)) return;
+        let v = null;
+        if (fn === 'percent') v = cur / 100;
+        else if (fn === 'sqrt' && cur >= 0) v = Math.sqrt(cur);
+        else if (fn === 'pow2') v = cur * cur;
+        else if (fn === 'log10' && cur > 0) v = Math.log10(cur);
+        if (v === null) return;
+        exprStr = String(Math.round(v * 1e10) / 1e10); justEvaluated = true;
+        updateCalcDisplay(); calcResult.textContent = exprStr;
+      } else if (fn === 'eq') {
+        const res = safeEvaluate(exprStr);
+        calcResult.textContent = res;
+        calcResult.classList.remove('flash'); void calcResult.offsetWidth; calcResult.classList.add('flash');
+        if (res !== 'Error') { exprStr = res; justEvaluated = true; }
+      }
+    }
+    function soundKind(btn) {
+      const fn = btn.dataset.fn, val = btn.dataset.val;
+      if (fn === 'eq') return 'eq';
+      if (fn === 'ac') return 'ac';
+      if (fn || (val && OPS.includes(val)) || btn.classList.contains('c-op')) return 'op';
+      return 'num';
+    }
+    // Barmoq tekkan zahoti (pointerdown) ishlaydi: «click» kutilmaydi, shuning uchun tez yozishda bosishlar yo'qolmaydi.
+    document.querySelectorAll('#calcModal .c-btn').forEach((btn) => {
+      let lastPtr = 0, repT = null, repI = null;
+      const stopRep = () => { clearTimeout(repT); clearInterval(repI); repT = repI = null; };
+      const release = () => { btn.classList.remove('pressed'); stopRep(); };
+      const act = () => {
+        CalcSound.play(soundKind(btn));
+        if (btn.dataset.val !== undefined || btn.dataset.fn) applyCalcKey(btn.dataset.val, btn.dataset.fn);
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        lastPtr = Date.now();
+        btn.classList.add('pressed');
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        if (btn.id === 'btnToggleSci') { CalcSound.play('op'); return; }   // ochish/yopishni eski click tinglovchisi bajaradi
+        act();
+        if (btn.dataset.fn === 'back') {                                   // ⌫ bosib turilsa — ketma-ket o'chiradi
+          repT = setTimeout(() => { repI = setInterval(() => { if (!exprStr) { stopRep(); return; } applyCalcKey(undefined, 'back'); }, 70); }, 420);
         }
       });
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('lostpointercapture', release);
+      // Klaviatura (Enter/Space) yoki yordamchi texnologiyalar uchun: pointer bo'lmasa click ishlaydi
+      btn.addEventListener('click', (e) => {
+        if (btn.id === 'btnToggleSci') return;                              // eski click tinglovchisi bajaradi
+        if (Date.now() - lastPtr < 700) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        act();
+      }, true);
     });
+    // Jismoniy klaviatura
+    document.addEventListener('keydown', (e) => {
+      if (calcModal.classList.contains('hidden')) return;
+      const k = e.key;
+      let val, fn;
+      if (/^[0-9]$/.test(k) || k === '(' || k === ')') val = k;
+      else if (k === '.' || k === ',') val = '.';
+      else if (k === '+' || k === '-' || k === '*' || k === '/') val = k;
+      else if (k === 'Enter' || k === '=') fn = 'eq';
+      else if (k === 'Backspace') fn = 'back';
+      else if (k === 'Escape' || k === 'Delete') fn = 'ac';
+      else return;
+      e.preventDefault();
+      CalcSound.play(fn === 'eq' ? 'eq' : fn === 'ac' ? 'ac' : (val && OPS.includes(val)) || fn ? 'op' : 'num');
+      applyCalcKey(val, fn);
+    });
+    // Ovozni yoqish / o'chirish tugmasi (tanlov saqlanadi)
+    (function () {
+      const actions = document.querySelector('#calcModal .calc-actions');
+      if (!actions || document.getElementById('btnCalcSound')) return;
+      const sb = document.createElement('button');
+      sb.type = 'button'; sb.id = 'btnCalcSound'; sb.className = 'calc-mini-btn';
+      const paint = () => { sb.textContent = CalcSound.on ? '🔈' : '🔇'; sb.setAttribute('aria-label', CalcSound.on ? 'sound on' : 'sound off'); };
+      paint();
+      sb.addEventListener('click', () => { CalcSound.toggle(); paint(); });
+      actions.insertBefore(sb, actions.firstChild);
+    })();
 
     document.getElementById('btnCopyCalc').addEventListener('click', () => {
       const text = calcResult.textContent;

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'biohelix-v10.2.0-cache';
+const CACHE_NAME = 'biohelix-v10.3.0-cache';
 
 const ASSETS_TO_CACHE = [
     './',
@@ -47,6 +47,10 @@ const ASSETS_TO_CACHE = [
     './anatomy/hazm.html',
     './anatomy/bakteriya.html',
     './anatomy/bakteriofag.html',
+    './games_hub.js',
+    './games/qon_yoli.html',
+    './games/dnk_tikuvchi.html',
+    './games/bog_qoriqchilari.html',
     './fonts/Inter-400.woff',
     './fonts/Inter-600.woff',
     './fonts/Inter-700.woff',

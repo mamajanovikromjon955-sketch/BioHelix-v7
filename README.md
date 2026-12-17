@@ -1,4 +1,4 @@
-# BioHelix 3D (v10.2.0)
+# BioHelix 3D (v10.3.0)
 
 BioHelix v9.0 — 8 ta biologiya boʻlimi, 9 ta interaktiv 3D oʻyin, **BioChess 3D** multik organlar shaxmati, genetika kalkulyatori va 3 tillik (UZ / EN / RU) oflayn taʼlim ilovasi.
 
@@ -10,6 +10,13 @@ BioHelix v9.0 — 8 ta biologiya boʻlimi, 9 ta interaktiv 3D oʻyin, **BioChess
 ## Talablar (Google Play, API 36)
 Loyiha Capacitor 8 (Android target SDK 36) da yigʻiladi. GitHub Actions: Node 22, Java 21, Gradle 8.14.3.
 
+
+## v10.3.0 — 3 ta yangi o‘yin va qulayliklar
+- **Yangi o‘yinlar** («O‘yinlar» bo‘limi tepasida, ✨ Yangi o‘yinlar): *Qon yo‘li* (3D, 9 bosqich), *DNK tikuvchi* (3D, replikatsiya va transkripsiya), *Bog‘ qo‘riqchilari* (strategiya, 12 bosqich). Har birida Missiya va cheksiz Rekord rejimi, eng yaxshi 10 natija saqlanadi.
+- O‘yinlar `games/*.html` da: mustaqil, oflayn. To‘liq ekranli oynada (iframe) ochiladi, til `?lang=` orqali uzatiladi. Telefonning «Orqaga» tugmasi avval o‘yin ichida bir qadam qaytaradi (`window.__appBack`), keyin oynani yopadi. Yopilganda iframe bo‘shatiladi (WebGL va ovoz to‘xtaydi).
+- Bosh ekran: «60 FPS 3D O‘yinlar» tasmasi va yashil «Masala» suzuvchi tugmasi olib tashlandi (o‘yinlar pastki paneldagi «3D O‘yinlar» tugmasida). Aylanadigan DNK orqasidagi maydon och kulrang.
+- **Kalkulyator**: tugmalar barmoq tekkan zahoti ishlaydi (pointerdown), tez yozishda bosish yo‘qolmaydi; ⌫ bosib turilsa ketma-ket o‘chiradi; ketma-ket amallar to‘g‘rilanadi; natijadan keyin yangi son yoziladi. Tugmalarga past, yumshoq ovoz (🔈/🔇 bilan o‘chiriladi). Oldingi hisob oyna yopilganda o‘chmaydi.
+- Yangi fayllar: `games_hub.js`, `games/`. `build:web` va `sw.js` yangilandi.
 
 ## v10.2.0 — «Anatomiya 3D» bo‘limi (9 ta interaktiv model)
 - **Yangi bo‘lim** (menyuda «🫀 Anatomiya 3D» va bosh ekranda tezkor kartalar): Yurak kesimi, O‘pka (nafas animatsiyasi, alveolalar), Buyrak (nefron, siydik hosil bo‘lishi), Ko‘z (yorug‘lik yo‘li), Bosh miya kesimi, Odam skeleti, Hazm qilish tizimi, Bakteriya (basilla), T4 bakteriofag.

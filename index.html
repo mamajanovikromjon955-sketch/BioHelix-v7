@@ -139,8 +139,8 @@
         <button type="button" class="menu-card-3d menu-card-games-span" data-section="oyin">
           <span class="mc-icon">🎮</span>
           <div class="mc-info">
-            <strong data-i18n="sec_games">60 FPS 3D O‘yinlar &amp; BioChess 3D</strong>
-            <small data-i18n="sec_games_sub">8 ta biologik 3D o‘yin + Multik Organlar Shaxmati (3 AI)</small>
+            <strong data-i18n="sec_games">3D O‘yinlar &amp; BioChess 3D</strong>
+            <small data-i18n="sec_games_sub">Yangi: Qon yo‘li, DNK tikuvchi, Bog‘ qo‘riqchilari + 7 ta 3D o‘yin va BioChess 3D</small>
           </div>
         </button>
       </div>
@@ -253,67 +253,6 @@
         </div>
       </section>
 
-      <!-- 9 TA 3D O'YINLAR TEZKOR HUB KARTALARI -->
-      <section class="home-games-hub-strip">
-        <div class="hub-strip-header">
-          <div>
-            <h3 class="hub-strip-title" data-i18n="games_hubTitle">60 FPS 3D Biologik O‘yinlar va BioChess 3D</h3>
-            <p class="hub-strip-sub" data-i18n="games_hubSub">Oflayn Three.js dvigatelida ishlovchi 9 ta interaktiv 3D o‘yin</p>
-          </div>
-          <button type="button" class="hub-all-btn" data-section="oyin">9 🎮 →</button>
-        </div>
-
-        <div class="games-hub-carousel">
-          <button type="button" class="game-hub-card" data-open-game="1">
-            <span class="ghc-badge">3D • 2048</span>
-            <span class="ghc-icon">🧬</span>
-            <strong class="ghc-title" data-i18n="game_1_title">1. Evolyutsiya 2048 (3D Kublar)</strong>
-          </button>
-
-          <button type="button" class="game-hub-card" data-open-game="2">
-            <span class="ghc-badge">3D • MATCH</span>
-            <span class="ghc-icon">⚛️</span>
-            <strong class="ghc-title" data-i18n="game_2_title">2. Bio Match-3 (3D Molekulalar)</strong>
-          </button>
-
-
-          <button type="button" class="game-hub-card" data-open-game="4">
-            <span class="ghc-badge">3D • RUN</span>
-            <span class="ghc-icon">⚡</span>
-            <strong class="ghc-title" data-i18n="game_4_title">4. DNK Sprint (3D Nukleotidlar)</strong>
-          </button>
-
-          <button type="button" class="game-hub-card" data-open-game="5">
-            <span class="ghc-badge">3D • CLUE</span>
-            <span class="ghc-icon">🕵️</span>
-            <strong class="ghc-title" data-i18n="game_5_title">5. Bio-Detektiv (3D Dalillar)</strong>
-          </button>
-
-          <button type="button" class="game-hub-card" data-open-game="6">
-            <span class="ghc-badge">3D • CELL</span>
-            <span class="ghc-icon">🦠</span>
-            <strong class="ghc-title" data-i18n="game_6_title">6. Mikro-Dunyo: Fagotsit Ovi</strong>
-          </button>
-
-          <button type="button" class="game-hub-card" data-open-game="7">
-            <span class="ghc-badge">3D • BLOCK</span>
-            <span class="ghc-icon">🧱</span>
-            <strong class="ghc-title" data-i18n="game_7_title">7. Bio-Blok (3D Organoidlar)</strong>
-          </button>
-
-          <button type="button" class="game-hub-card" data-open-game="8">
-            <span class="ghc-badge">3D • BEAT</span>
-            <span class="ghc-icon">🧠</span>
-            <strong class="ghc-title" data-i18n="game_8_title">8. Neyron Ritmi (3D Akson)</strong>
-          </button>
-
-          <button type="button" class="game-hub-card ghc-featured-chess" data-open-game="9">
-            <span class="ghc-badge">3D • AI CHESS</span>
-            <span class="ghc-icon">🫀</span>
-            <strong class="ghc-title" data-i18n="game_9_title">9. BioChess 3D (Ichki Organlar Shaxmati)</strong>
-          </button>
-        </div>
-      </section>
     </main>
 
     <!-- ==================== 4. FAOL BO'LIM ISHCHI OYNASI ==================== -->
@@ -452,27 +391,8 @@
   <script src="masala_report.js"></script>
   <script src="masala_yozma.js"></script>
   <script src="anatomy_hub.js"></script>
+  <script src="games_hub.js"></script>
   <script src="app.js"></script>
   <script src="nav_back.js"></script>
-  <!-- Masala yechishni o'rganish: eski AI tugmasi o'rnidagi suzuvchi tugma -->
-  <script>
-    (function () {
-      function build() {
-        var st = document.createElement('style');
-        st.textContent = '#bhMasalaFab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:8000;width:54px;height:54px;border-radius:50%;border:0;background:linear-gradient(145deg,#159D7B,#074E3C);color:#fff;font-weight:800;font-size:11px;box-shadow:0 6px 16px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.1}#bhMasalaFab small{font-size:18px}';
-        document.head.appendChild(st);
-        var b = document.createElement('button');
-        b.id = 'bhMasalaFab'; b.type = 'button';
-        b.setAttribute('aria-label', 'Masala yechishni o\u2018rganish');
-        b.innerHTML = '<small>\uD83C\uDF93</small>Masala';
-        b.addEventListener('click', function () {
-          var c = document.querySelector('.menu-card-3d[data-section="masala"]');
-          if (c) c.click();
-        });
-        document.body.appendChild(b);
-      }
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
-    })();
-  </script>
 </body>
 </html>
